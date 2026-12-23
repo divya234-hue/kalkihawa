@@ -1,0 +1,210 @@
+{
+  "frozen_on": "2026-12-23",
+  "purpose": "Final setup for the one-time 2026 test (Phase 3B). Chosen on the 4 validation folds of 2025.",
+  "cities": [
+    {
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "latitude": 26.91962,
+      "longitude": 75.78781,
+      "csv_name": "Jaipur",
+      "pdf_name": "Jaipur"
+    },
+    {
+      "name": "Delhi",
+      "state": "Delhi (NCT)",
+      "latitude": 28.65195,
+      "longitude": 77.23149,
+      "csv_name": "Delhi",
+      "pdf_name": "Delhi"
+    },
+    {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "latitude": 19.07283,
+      "longitude": 72.88261,
+      "csv_name": "Mumbai",
+      "pdf_name": "Mumbai"
+    },
+    {
+      "name": "Kolkata",
+      "state": "West Bengal",
+      "latitude": 22.56263,
+      "longitude": 88.36304,
+      "csv_name": "Kolkata",
+      "pdf_name": "Kolkata"
+    },
+    {
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "latitude": 13.08784,
+      "longitude": 80.27847,
+      "csv_name": "Chennai",
+      "pdf_name": "Chennai"
+    },
+    {
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "latitude": 12.97194,
+      "longitude": 77.59369,
+      "csv_name": "Bengaluru",
+      "pdf_name": "Bengaluru"
+    },
+    {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "latitude": 17.38405,
+      "longitude": 78.45636,
+      "csv_name": "Hyderabad",
+      "pdf_name": "Hyderabad"
+    },
+    {
+      "name": "Lucknow",
+      "state": "Uttar Pradesh",
+      "latitude": 26.83928,
+      "longitude": 80.92313,
+      "csv_name": "Lucknow",
+      "pdf_name": "Lucknow"
+    },
+    {
+      "name": "Patna",
+      "state": "Bihar",
+      "latitude": 25.59408,
+      "longitude": 85.13563,
+      "csv_name": "Patna",
+      "pdf_name": "Patna"
+    },
+    {
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "latitude": 23.02579,
+      "longitude": 72.58727,
+      "csv_name": "Ahmedabad",
+      "pdf_name": "Ahmedabad"
+    }
+  ],
+  "timing": {
+    "prediction_hour_ist": 18,
+    "weather_window": {
+      "start_hour_on_D": 16,
+      "end_hour_on_T": 12
+    },
+    "weather_source": "https://previous-runs-api.open-meteo.com/v1/forecast",
+    "weather_variables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "wind_speed_10m",
+      "wind_direction_10m",
+      "precipitation"
+    ],
+    "weather_lead": "_previous_day1"
+  },
+  "features": {
+    "aqi": [
+      "aqi_today",
+      "aqi_lag1",
+      "aqi_lag2",
+      "aqi_lag6",
+      "aqi_mean7",
+      "aqi_max7",
+      "aqi_change1"
+    ],
+    "weather": [
+      "temp_mean",
+      "humidity_mean",
+      "wind_speed_mean",
+      "wind_dir_sin",
+      "wind_dir_cos",
+      "precip_total",
+      "temp_change",
+      "humidity_change",
+      "wind_speed_change",
+      "precip_change"
+    ],
+    "season": [
+      "doy_sin",
+      "doy_cos"
+    ],
+    "city": "one-hot (shared model)"
+  },
+  "model": {
+    "setup": "xgboost | change | shared | weather",
+    "model": "xgboost",
+    "target": "change",
+    "scope": "shared",
+    "weather": true,
+    "params": {
+      "max_depth": 5,
+      "learning_rate": 0.03,
+      "n_estimators": 400
+    },
+    "fixed_params": {
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 5,
+      "reg_lambda": 1.0
+    },
+    "seed": 42,
+    "preprocessing": "median fill + standard scaling fitted on training rows; city one-hot; change target adds today's AQI back; predictions clipped to 0-500"
+  },
+  "warnings": {
+    "levels": {
+      "Caution": 100,
+      "Alert": 200
+    },
+    "alert_cutoff_model": 195,
+    "alert_cutoff_persistence": 200,
+    "cutoff_rule": "max F1 over 120..200 step 5 on all four folds' out-of-fold predictions, all cities pooled, ties -> higher",
+    "min_warning_days_per_city": 20
+  },
+  "baselines": {
+    "persistence": "AQI on D",
+    "mean7": "mean of D-6..D, needs today and >= 5 of 7"
+  },
+  "rows_rule": "target AQI present, forecast window complete, both baselines present (Phase 2 rule)",
+  "training_target_dates": [
+    "2024-01-20",
+    "2025-12-31"
+  ],
+  "test_target_dates": [
+    "2026-01-01",
+    "2026-12-23"
+  ],
+  "evaluation": {
+    "bootstrap_reps": 2000,
+    "bootstrap_block_days": 7,
+    "bootstrap_seed": 42
+  },
+  "criteria": {
+    "a": "Lower average-city MAE than persistence, and the 95% block-bootstrap interval of the improvement is above 0",
+    "b": "Lower MAE than persistence in at least 7 of 10 cities",
+    "c": "Excluding Delhi: Alert precision AND recall (model at the frozen cutoff) both >= persistence (at its frozen cutoff, 200)",
+    "d": "More new Alert days caught (model at the frozen cutoff) than the 7-day mean (at > 200)"
+  },
+  "package_versions": {
+    "python": "3.12.10",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.5.0",
+    "scipy": "1.18.1",
+    "requests": "2.34.2",
+    "pypdf": "7.4.2",
+    "python-dotenv": "1.2.4",
+    "pytest": "9.2.0"
+  },
+  "input_files_sha256": {
+    "data/processed/all_cities.csv": "69f2f6f5cace7ee0752d0593484d873a0b8a60462d4d106989e0c395d0fbae6e",
+    "data/processed/aqi_all_cities_full_history.csv": "be7f5a09c96b922feca28998a21fec09e1f30199cd9264b16738fa4f46849f32",
+    "data/raw/open_meteo/jaipur_previous_day1_hourly.csv": "3dfb8e446223fe46ada68f49d99e0a0079d9b0686328548b29ec92db5024e0b0",
+    "data/raw/open_meteo/delhi_previous_day1_hourly.csv": "93b3f1f4f557df151ef1b773ec8347299ae3d4ed3570e609e9ac0cf0a6f68fb6",
+    "data/raw/open_meteo/mumbai_previous_day1_hourly.csv": "06fc8087097470084aa296c04bd47456e209412d8af638daeb5b0143beaf86fa",
+    "data/raw/open_meteo/kolkata_previous_day1_hourly.csv": "a902194c7f4280446354d91c351ea50db8e18e6f463b89b03f5d5d81eb7386a1",
+    "data/raw/open_meteo/chennai_previous_day1_hourly.csv": "66ddc9801cb2df4676403c3c43ad8253703aabb7ae75b312d15fe25205a942d0",
+    "data/raw/open_meteo/bengaluru_previous_day1_hourly.csv": "4b7b6f1ef6b97ffbd2ee82f77f9e48639c40d2df92e2817db14ef2b369f38c34",
+    "data/raw/open_meteo/hyderabad_previous_day1_hourly.csv": "2c9cc4d46802882f84904869713ef3ddb90fb894f5c0cec0cec329efb7859aba",
+    "data/raw/open_meteo/lucknow_previous_day1_hourly.csv": "6e0091716537c9238174b1444d33c8ffbee6170b841164858a80c99894afcfbf",
+    "data/raw/open_meteo/patna_previous_day1_hourly.csv": "78e5d8c5a98c1d337cfe17abf5d8d08b69465b5cbb1d925a19860582b0f8d7ec",
+    "data/raw/open_meteo/ahmedabad_previous_day1_hourly.csv": "334a6f386898b5df9efd9e373cfa7780c679d468e6f14904bde7f203bf9c9be4"
+  }
+}

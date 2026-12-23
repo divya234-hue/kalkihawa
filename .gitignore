@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+/.venv/
+/.pytest_cache/
+
+# Secrets
+.env
+
+# Data and model files (anchored to the repo root so src/kalkihawa/models/ etc. are NOT ignored)
+/data/raw/
+/data/processed/
+/models/
+
+# Frontend (later phases)
+/web/node_modules/
+/web/dist/

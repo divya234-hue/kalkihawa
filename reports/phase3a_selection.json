@@ -1,0 +1,15 @@
+{
+  "setup": "xgboost | change | shared | weather",
+  "model": "xgboost",
+  "target": "change",
+  "scope": "shared",
+  "weather": true,
+  "params": {
+    "max_depth": 5,
+    "learning_rate": 0.03,
+    "n_estimators": 400
+  },
+  "alert_cutoff": 195,
+  "persistence_alert_cutoff": 200,
+  "fold_avg_city_mae": 14.2671
+}

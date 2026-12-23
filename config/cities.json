@@ -1,0 +1,15 @@
+{
+  "_about": "One entry per city. To add a city, add an entry here; no code changes needed. Coordinates: Open-Meteo geocoding API (GeoNames ids), checked 2026-12-23. csv_name = spelling in the UrbanEmissions CSV, pdf_name = spelling in the CPCB bulletin PDF.",
+  "cities": [
+    {"name": "Jaipur",    "state": "Rajasthan",     "latitude": 26.91962, "longitude": 75.78781, "csv_name": "Jaipur",    "pdf_name": "Jaipur"},
+    {"name": "Delhi",     "state": "Delhi (NCT)",   "latitude": 28.65195, "longitude": 77.23149, "csv_name": "Delhi",     "pdf_name": "Delhi"},
+    {"name": "Mumbai",    "state": "Maharashtra",   "latitude": 19.07283, "longitude": 72.88261, "csv_name": "Mumbai",    "pdf_name": "Mumbai"},
+    {"name": "Kolkata",   "state": "West Bengal",   "latitude": 22.56263, "longitude": 88.36304, "csv_name": "Kolkata",   "pdf_name": "Kolkata"},
+    {"name": "Chennai",   "state": "Tamil Nadu",    "latitude": 13.08784, "longitude": 80.27847, "csv_name": "Chennai",   "pdf_name": "Chennai"},
+    {"name": "Bengaluru", "state": "Karnataka",     "latitude": 12.97194, "longitude": 77.59369, "csv_name": "Bengaluru", "pdf_name": "Bengaluru"},
+    {"name": "Hyderabad", "state": "Telangana",     "latitude": 17.38405, "longitude": 78.45636, "csv_name": "Hyderabad", "pdf_name": "Hyderabad"},
+    {"name": "Lucknow",   "state": "Uttar Pradesh", "latitude": 26.83928, "longitude": 80.92313, "csv_name": "Lucknow",   "pdf_name": "Lucknow"},
+    {"name": "Patna",     "state": "Bihar",         "latitude": 25.59408, "longitude": 85.13563, "csv_name": "Patna",     "pdf_name": "Patna"},
+    {"name": "Ahmedabad", "state": "Gujarat",       "latitude": 23.02579, "longitude": 72.58727, "csv_name": "Ahmedabad", "pdf_name": "Ahmedabad"}
+  ]
+}
