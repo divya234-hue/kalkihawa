@@ -1,0 +1,343 @@
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+1 Agartala Moderate 138 PM10 1/2
+2 Agra Moderate 145 PM10 5/6
+3 Ahmedabad Moderate 111 PM10 5/9
+4 Ahmednagar Moderate 109 PM10 1/1
+5 Aizawl Good 33 PM10 1/1
+6 Ajmer Moderate 125 PM10 1/1
+7 Akola Moderate 112 PM10 1/1
+8 Alibaug Moderate 112 PM10 1/1
+9 Alwar Moderate 142 PM2.5 2/2
+10 Amaravati Moderate 142 PM10 1/1
+11 Ambala Moderate 166 PM2.5 1/1
+12 Ambernath Moderate 160 PM10 1/1
+13 Amravati Moderate 107 PM10 1/2
+14 Amritsar Moderate 177 PM10 1/1
+15 Anantapur Satisfactory 82 PM10 1/1
+16 Angul Satisfactory 77 O3 1/1
+17 Ankleshwar Moderate 134 PM10 1/1
+18 Anpara Poor 222 PM2.5 1/1
+19 Araria Poor 272 PM2.5 1/1
+20 Arrah Poor 207 PM2.5 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+21 Asansol Moderate 177 PM2.5 4/4
+22 Aurangabad (Bihar) Moderate 188 PM2.5 1/1
+23 Aurangabad (Maharashtra) Moderate 118 O3, PM10 3/3
+24 Baddi Very Poor 339 PM2.5 1/1
+25 Badlapur Moderate 123 PM10 1/1
+26 Bagalkot Satisfactory 57 PM10 1/1
+27 Baghpat Moderate 189 PM2.5 1/1
+28 Bahadurgarh Poor 278 PM2.5 1/1
+29 Balasore Moderate 105 PM2.5 1/1
+30 Ballabgarh Satisfactory 99 PM10 1/1
+31 Banka Poor 203 PM10 1/1
+32 Banswara Satisfactory 98 O3 1/1
+33 Baran Moderate 120 PM10 1/1
+34 Barbil Satisfactory 64 O3 1/1
+35 Bareilly Satisfactory 87 PM2.5, CO 2/2
+36 Baripada Moderate 151 PM2.5 1/1
+37 Barmer Moderate 129 PM10 1/1
+38 Barrackpore Moderate 175 PM2.5 1/1
+39 Beed Satisfactory 93 PM10 1/1
+40 Begusarai Moderate 137 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+41 Belapur Moderate 143 PM10 1/1
+42 Bengaluru Moderate 114 PM2.5, PM10 7/14
+43 Bettiah Moderate 116 PM2.5 1/1
+44 Bhagalpur Moderate 194 PM2.5 2/2
+45 Bharatpur Moderate 129 PM10 1/1
+46 Bhavnagar Satisfactory 78 PM10 1/1
+47 Bhilai Satisfactory 88 PM10 2/3
+48 Bhiwadi Poor 216 PM2.5 2/2
+49 Bhiwani Poor 246 PM2.5 1/1
+50 Bhopal Moderate 113 PM2.5, O3, PM10 3/3
+51 Bhubaneswar Satisfactory 95 PM2.5, O3 2/2
+52 Bihar sharif Moderate 159 PM2.5 1/1
+53 Bikaner Poor 214 PM10 1/1
+54 Bilaspur Good 45 PM2.5 1/1
+55 Bileipada Moderate 113 PM10 1/1
+56 Boisar Satisfactory 93 PM2.5 1/1
+57 Brajrajnagar Moderate 110 CO 1/1
+58 Bulandshahr Poor 231 PM2.5 1/1
+59 Bundi Moderate 156 PM10 1/1
+60 Byasanagar Poor 218 O3 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+61 Byrnihat (Assam) Moderate 179 PM2.5 1/1
+62 Byrnihat (Meghalaya) Moderate 138 PM10 1/1
+63 Chamarajanagar Good 45 PM10 1/1
+64 Chandigarh Poor 208 PM2.5 3/3
+65 Chandrapur Moderate 144 PM2.5 2/2
+66 Charkhi dadri Poor 239 PM2.5 1/1
+67 Chennai Moderate 123 PM2.5, PM10 7/9
+68 Chhal Satisfactory 51 PM10 1/1
+69 Chikkaballapur Moderate 105 PM2.5 1/1
+70 Chittoor Satisfactory 72 PM2.5 1/1
+71 Chittorgarh Poor 209 PM2.5 1/1
+72 Churu Moderate 157 PM10 1/1
+73 Cuttack Satisfactory 82 PM10 1/1
+74 Damoh Good 44 PM10 1/1
+75 Darbhanga Moderate 136 PM2.5 1/1
+76 Dausa Moderate 109 PM10 1/1
+77 Deeg Satisfactory 90 PM10 1/1
+78 Dehradun Moderate 137 PM2.5 1/1
+79 Delhi Very Poor 304 PM2.5 58/59
+80 Dewas Satisfactory 95 NO2 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+81 Dharuhera Poor 202 PM2.5 1/1
+82 Dharwad Satisfactory 95 PM10 1/1
+83 Dholpur Moderate 176 PM2.5 1/1
+84 Dhule Moderate 148 PM2.5 1/1
+85 Dombivli Moderate 115 PM10 1/1
+86 Dungarpur Satisfactory 71 O3 1/1
+87 Durgapur Moderate 141 PM2.5, PM10 3/3
+88 Eluru Satisfactory 99 PM10 1/1
+89 Faridabad Moderate 174 PM2.5, PM10 3/3
+90 Fatehabad Moderate 187 PM2.5 1/1
+91 Fatehpur sikri Moderate 113 PM2.5 1/1
+92 Firozabad Moderate 138 PM2.5 2/2
+93 Gajraula Moderate 176 PM10 1/1
+94 Gandhinagar Satisfactory 100 PM10 3/3
+95 Gangtok Good 36 PM10 1/1
+96 Gaya Moderate 161 PM2.5, PM10 3/3
+97 Ghaziabad Poor 268 PM2.5 8/9
+98 Gopalganj Moderate 164 PM2.5 1/1
+99 Gorakhpur Moderate 193 PM2.5 1/1
+100 Greater noida Poor 245 PM2.5 6/7
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+101 Gummidipoondi Moderate 200 PM2.5 1/1
+102 Guntur Satisfactory 88 PM2.5 1/1
+103 Gurugram Poor 247 PM2.5, PM10 4/4
+104 Guwahati Moderate 109 PM2.5, CO 4/4
+105 Gwalior Moderate 200 PM2.5, PM10 3/4
+106 Hajipur Moderate 184 PM2.5 1/1
+107 Haldia Moderate 131 PM2.5 1/1
+108 Hanumangarh Moderate 158 PM10 1/1
+109 Hapur Moderate 184 PM2.5 1/1
+110 Hingoli Moderate 159 O3 1/1
+111 Hisar Poor 244 PM2.5 1/1
+112 Howrah Moderate 151 PM2.5, PM10 5/5
+113 Hubballi Satisfactory 56 PM10 1/2
+114 Hyderabad Satisfactory 87 PM2.5, PM10 12/14
+115 Indore Satisfactory 66 O3, CO, PM2.5 5/6
+116 Jabalpur Moderate 104 NO2, PM10, O3 4/4
+117 Jaipur Moderate 147 PM2.5 7/7
+118 Jaisalmer Moderate 177 PM10 1/1
+119 Jalandhar Moderate 136 PM2.5 1/1
+120 Jalgaon Satisfactory 91 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+121 Jalna Moderate 137 O3 1/1
+122 Jalore Moderate 139 PM10 1/1
+123 Jamui Moderate 176 PM2.5 1/1
+124 Jehanabad Moderate 114 PM2.5 1/1
+125 Jhalawar Moderate 185 PM2.5 1/1
+126 Jhansi Satisfactory 77 PM10 1/1
+127 Jhunjhunu Moderate 120 PM10 1/1
+128 Jind Moderate 135 PM2.5 1/1
+129 Jodhpur Moderate 159 PM10 5/5
+130 Jorapokhar Moderate 120 PM10 1/1
+131 Kadapa Satisfactory 72 PM10 1/1
+132 Kaithal Moderate 113 PM10 1/1
+133 Kakinada Moderate 120 PM2.5 1/1
+134 Kalaburagi Good 50 CO 1/2
+135 Kalyan Moderate 163 PM2.5 1/3
+136 Kannur Satisfactory 56 PM10 1/1
+137 Kanpur Moderate 151 PM10, PM2.5 3/4
+138 Karauli Satisfactory 87 PM10 1/1
+139 Karnal Moderate 179 PM2.5 1/1
+140 Karwar Satisfactory 92 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+141 Kashipur Moderate 179 PM2.5 1/1
+142 Katihar Moderate 140 PM2.5 1/1
+143 Katni Moderate 116 PM2.5 1/1
+144 Keonjhar Moderate 114 CO 1/1
+145 Khairthal Poor 225 PM2.5 1/1
+146 Khanna Moderate 171 PM2.5 1/1
+147 Khora Poor 277 PM2.5 1/1
+148 Khurja Poor 271 PM2.5 1/1
+149 Kishanganj Moderate 153 PM2.5 1/1
+150 Kiul Moderate 133 PM10 1/1
+151 Kohima Satisfactory 65 SO2 1/1
+152 Kolhapur Satisfactory 72 PM10 1/2
+153 Kolkata Moderate 161 PM2.5 7/7
+154 Korba Good 38 PM10 2/2
+155 Kota Poor 221 PM2.5, PM10 3/3
+156 Kotputli Moderate 106 PM10 1/1
+157 Kunjemura Satisfactory 69 PM10 1/1
+158 Kurnool Satisfactory 70 PM2.5 1/1
+159 Kurukshetra Poor 232 PM2.5 1/1
+160 Latur Moderate 106 PM2.5 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+161 Lucknow Poor 222 PM2.5 6/6
+162 Ludhiana Moderate 114 PM2.5 1/1
+163 Machilipatnam Moderate 101 PM10 1/1
+164 Madhubani Moderate 154 PM10 1/1
+165 Madikeri Satisfactory 99 PM10 1/1
+166 Mahad Moderate 108 PM10 1/1
+167 Maihar Satisfactory 57 PM10 1/1
+168 Malegaon Moderate 111 PM10 1/1
+169 Mandideep Moderate 155 PM2.5 1/1
+170 Mandi gobindgarh Satisfactory 96 PM10 1/1
+171 Mandikhera Satisfactory 92 PM2.5 1/1
+172 Manesar Moderate 146 PM2.5 1/1
+173 Manguraha Moderate 180 PM2.5 1/1
+174 Mathura Moderate 120 PM2.5 1/1
+175 Meerut Poor 243 PM2.5, PM10 5/5
+176 Mehsana Satisfactory 81 PM10 1/1
+177 Mira-bhayandar Moderate 144 O3, PM10 2/2
+178 Modinagar Moderate 113 PM2.5 1/1
+179 Moradabad Moderate 148 PM2.5 6/6
+180 Motihari Satisfactory 99 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+181 Mumbai Moderate 132 PM2.5 22/26
+182 Munger Moderate 121 PM2.5 1/1
+183 Muzaffarnagar Poor 213 PM2.5 1/2
+184 Muzaffarpur Moderate 139 PM2.5, PM10 3/3
+185 Mysuru Poor 276 O3 1/1
+186 Nagaon Satisfactory 67 PM2.5 1/1
+187 Nagaur Poor 205 PM10 1/1
+188 Nagpur Poor 205 PM2.5 4/4
+189 Naharlagun Satisfactory 69 PM2.5 1/1
+190 Nalbari Satisfactory 70 PM2.5 1/1
+191 Nanded Satisfactory 87 O3 1/1
+192 Narnaul Moderate 156 PM10 1/1
+193 Nashik Moderate 103 PM10 4/4
+194 Navi mumbai Moderate 121 PM2.5, PM10 6/8
+195 Nayagarh Satisfactory 86 PM10 1/1
+196 Neemrana Moderate 130 PM10 1/1
+197 Nellore Satisfactory 56 PM2.5 1/1
+198 Noida Poor 245 PM2.5 8/8
+199 Pali Moderate 138 PM10 1/1
+200 Panchgaon Poor 293 PM2.5 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+201 Panipat Poor 235 PM2.5 1/1
+202 Parbhani Moderate 129 PM10 1/1
+203 Patiala Moderate 113 PM10 1/1
+204 Patna Moderate 122 PM2.5, PM10 5/6
+205 Perundurai Satisfactory 94 PM10 1/1
+206 Pimpri-chinchwad Poor 203 PM2.5 7/8
+207 Pithampur Satisfactory 95 PM10 1/1
+208 Pratapgarh Satisfactory 89 O3 1/1
+209 Prayagraj Moderate 116 PM10 3/3
+210 Puducherry Moderate 106 PM2.5 1/1
+211 Pune Moderate 186 PM2.5 5/9
+212 Purnia Moderate 137 PM2.5 1/1
+213 Raebareli Moderate 164 PM2.5 2/2
+214 Raipur Moderate 108 PM10 4/4
+215 Rairangpur Moderate 112 PM2.5 1/1
+216 Rajamahendravaram Moderate 110 PM2.5 1/1
+217 Rajgir Moderate 184 PM2.5 1/1
+218 Rajkot Moderate 103 PM10 1/1
+219 Rajsamand Moderate 117 O3 1/1
+220 Ramanagara Moderate 113 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+221 Ramgarh Poor 228 PM2.5 1/1
+222 Rishikesh Satisfactory 89 PM2.5 1/1
+223 Rohtak Moderate 166 PM2.5 1/1
+224 Rourkela Satisfactory 99 PM2.5, PM10 3/3
+225 Sagar Satisfactory 74 PM10, PM2.5 2/2
+226 Saharsa Moderate 188 PM10 1/1
+227 Samastipur Satisfactory 66 PM2.5 1/1
+228 Sasaram Moderate 125 PM10 1/1
+229 Satara Moderate 102 O3 1/1
+230 Satna Satisfactory 70 PM10 1/1
+231 Sawai madhopur Moderate 161 PM2.5 1/1
+232 Shamli Very Poor 322 PM2.5 1/1
+233 Sheohar Moderate 136 PM2.5 1/1
+234 Shillong Good 36 O3 1/2
+235 Shivamogga Satisfactory 59 O3 1/1
+236 Sikar Moderate 189 PM10 1/1
+237 Silchar Satisfactory 59 PM10 1/1
+238 Siliguri Moderate 106 PM2.5 1/1
+239 Singrauli Poor 222 PM10 1/1
+240 Sirohi Moderate 107 PM10 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+241 Sirsa Moderate 161 PM10 1/1
+242 Sitamarhi Moderate 113 PM10 1/1
+243 Sivasagar Satisfactory 63 O3 1/1
+244 Siwan Satisfactory 81 PM2.5 1/1
+245 Solapur Moderate 107 O3, PM10 3/3
+246 Sonipat Moderate 191 PM2.5 1/1
+247 Sri ganganagar Poor 209 PM10 1/1
+248 Srikakulam Satisfactory 85 PM2.5 1/1
+249 Srinagar Moderate 102 PM10 1/2
+250 Suakati Satisfactory 84 PM10 1/1
+251 Supaul Poor 271 PM2.5 1/1
+252 Surat Moderate 191 PM2.5, O3 2/2
+253 Talcher Poor 210 PM2.5 1/1
+254 Thane Moderate 112 PM10 2/2
+255 Thiruvananthapuram Satisfactory 81 PM10 2/2
+256 Thoothukudi Satisfactory 69 PM10 1/1
+257 Thrissur Satisfactory 57 PM10 1/1
+258 Tirumala Satisfactory 74 PM2.5 1/1
+259 Tirupati Satisfactory 57 PM10 1/1
+260 Tonk Poor 208 PM2.5 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+S.No City Air Quality Index Value Prominent Pollutant No. of Stations Participated/ Total Stations
+261 Tumakuru Satisfactory 71 PM10 1/1
+262 Tumidih Satisfactory 87 PM10 1/1
+263 Udaipur Moderate 145 PM10 1/1
+264 Ujjain Moderate 107 O3 1/2
+265 Ulhasnagar Moderate 156 PM10 2/2
+266 Vadodara Moderate 101 CO 1/1
+267 Varanasi Moderate 163 PM10, PM2.5 4/4
+268 Vasai-virar Moderate 128 PM10, PM2.5, O3 3/3
+269 Vatva Satisfactory 98 PM10 1/1
+270 Vijayawada Satisfactory 85 PM2.5, PM10 3/4
+271 Visakhapatnam Moderate 191 PM2.5 4/4
+272 Vrindavan Moderate 167 PM2.5, PM10 2/2
+273 Yadgir Moderate 129 PM2.5 1/1
+274 Yamuna nagar Poor 232 PM2.5 1/1
+Air Quality Index on Dec 20, 2026 @ 4 PM
+(Average of past 24 hours)
+* Cities absent in AQI Bulletin due to insufficient data:
+1) Ariyalur, 2) Baraut, 3) Bathinda, 4) Belgaum, 5) Bhilwara, 6) Bhiwandi, 7) Bidar, 8) Buxar, 9) Chengalpattu, 10) Chhapra, 11) 
+Chikkamagaluru, 12) Coimbatore, 13) Cuddalore, 14) Davanagere, 15) Dhanbad, 16) Dindigul, 17) Eloor, 18) Ernakulam, 19) Gadag, 20) 
+Hassan, 21) Haveri, 22) Hosur, 23) Imphal, 24) Kanchipuram, 25) Karur, 26) Kochi, 27) Kolar, 28) Kollam, 29) Koppal, 30) Kozhikode, 31) 
+Leh, 32) Madurai, 33) Mangalore, 34) Milupara, 35) Nagapattinam, 36) Namakkal, 37) Nandesari, 38) Ongole, 39) Ooty, 40) Palkalaiperur, 
+41) Palwal, 42) Pampore, 43) Panchkula, 44) Paradeep, 45) Pathardih, 46) Pudukottai, 47) Raichur, 48) Ramanathapuram, 49) Ranipet, 
+50) Ratlam, 51) Rupnagar, 52) Salem, 53) Sangli, 54) Sri Vijaya Puram, 55) Tensa, 56) Thanjavur, 57) Tiruchirappalli, 58) Tirunelveli, 59) 
+Tirupur, 60) Udupi, 61) Vapi, 62) Vellore, 63) Vijayapura, 64) Virudhunagar
+ 
+Notes:
+* In case of a city with multiple monitoring locations, average value is used to indicate air quality. Air 
+quality may show variations across locations, and averaging is not a scientifically sound approach. 
+However, for the sake of simplicity this method is being followed. For AQI of monitoring locations, 
+website (http://cpcb.gov.in) may be referred.
+* The data available at the portal is provided by different agencies. Any use of this data in research 
+publication or any other form of publication shall duly acknowledge the contribution of respective 
+agencies in generating the data.
+Health Statements for AQI Categories
+AQI Category Color Code Possible Health Impacts
+0-50 Good Minimal Impact
+51-100 Satisfactory Minor breathing discomfort to sensitive people
+101-200 Moderate Breathing discomfort to the people with lungs, asthma and heart diseases
+201-300 Poor Breathing discomfort to most people on prolonged exposure
+301-400 Very Poor Respiratory illness on prolonged exposure
+401-500 Severe Affects healthy people and seriously impacts those with existing diseases

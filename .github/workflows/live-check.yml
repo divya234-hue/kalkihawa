@@ -1,0 +1,36 @@
+# Manual feasibility check (Phase 4A step 1). Run it from the Actions tab: "Live data check" -> "Run workflow".
+# It downloads today's CPCB bulletin and tomorrow's Open-Meteo forecast for all cities and PRINTS them.
+# It saves nothing: no artifacts, no cache, no commits, no database. It needs no secrets.
+name: Live data check (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Bulletin date YYYY-MM-DD (leave empty for today in IST)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read   # read the code only
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install only what the check needs (pinned versions from requirements.txt)
+        run: pip install $(grep -E '^(pandas|numpy|requests|pypdf|python-dotenv)==' requirements.txt)
+
+      - name: Run the live check
+        env:
+          BULLETIN_DATE: ${{ inputs.date }}   # passed as an env var, never pasted into the shell command
+          HTTP_USER_AGENT: KalKiHawa-live-check (GitHub Actions)
+          PYTHONIOENCODING: utf-8
+        run: python scripts/live_check.py --date "$BULLETIN_DATE"

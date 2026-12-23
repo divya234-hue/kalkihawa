@@ -1,0 +1,22 @@
+# Local PostgreSQL for development and tests ONLY (never the real Neon database).
+#   docker compose up -d        start
+#   docker compose down         stop (data kept in the "pgdata" volume)
+# Creates two databases: kalkihawa (local job runs) and kalkihawa_test (pytest wipes and rebuilds it).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: kalkihawa
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:?set LOCAL_PG_PASSWORD in .env}
+      POSTGRES_DB: kalkihawa
+    ports:
+      - "127.0.0.1:5433:5432"   # only reachable from this computer
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/docker-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalkihawa -d kalkihawa"]
+      interval: 2s
+      retries: 30
+volumes:
+  pgdata:

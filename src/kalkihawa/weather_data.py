@@ -6,10 +6,9 @@ weather, so it is safe to use as "tomorrow's weather" when training.
 """
 import numpy as np
 import pandas as pd
-import requests
-
+from kalkihawa import http_client
 from kalkihawa.config import (
-    OPEN_METEO_URL, TIMEZONE, USER_AGENT, WEATHER_DIR, WEATHER_LEAD, WEATHER_VARIABLES,
+    OPEN_METEO_URL, TIMEZONE, WEATHER_DIR, WEATHER_LEAD, WEATHER_VARIABLES,
     WEATHER_WINDOW_END_HOUR, WEATHER_WINDOW_START_HOUR, city_slug,
 )
 
@@ -30,9 +29,7 @@ def fetch_hourly(latitude: float, longitude: float, start_date: str, end_date: s
         "start_date": start_date,
         "end_date": end_date,
     }
-    response = requests.get(OPEN_METEO_URL, params=params, headers={"User-Agent": USER_AGENT}, timeout=120)
-    response.raise_for_status()
-    data = response.json()
+    data = http_client.get(OPEN_METEO_URL, params=params, timeout=120).json()
     if "hourly" not in data:
         raise RuntimeError(f"Open-Meteo returned no hourly data: {data}")
     df = pd.DataFrame(data["hourly"])
@@ -56,6 +53,70 @@ def download_weather(city: dict, start_date: str, end_date: str) -> pd.DataFrame
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
     return df
+
+
+def live_forecast_params(latitude: float, longitude: float, target_date) -> dict:
+    """Request for the live job: `_previous_day1` AND latest values, from the day before D to T."""
+    target = pd.Timestamp(target_date).normalize()
+    return {
+        "latitude": latitude, "longitude": longitude, "timezone": TIMEZONE,
+        "hourly": ",".join([v + WEATHER_LEAD for v in WEATHER_VARIABLES] + WEATHER_VARIABLES),
+        "start_date": (target - pd.Timedelta(days=2)).strftime("%Y-%m-%d"),
+        "end_date": target.strftime("%Y-%m-%d"),
+    }
+
+
+def parse_live_forecast(data: dict) -> pd.DataFrame:
+    """Turn an Open-Meteo answer into hourly `_previous_day1` values.
+
+    The Previous Runs API fills hours that have no 1-day-old run yet with the LATEST forecast.
+    Column `same_as_latest` marks hours where every `_previous_day1` value equals the latest forecast:
+    those hours are probably not true 1-day-lead values (see reports/phase4a_weather_lead.md)."""
+    if "hourly" not in data:
+        raise RuntimeError(f"Open-Meteo returned no hourly data: {data}")
+    raw = pd.DataFrame(data["hourly"])
+    day1 = raw[[v + WEATHER_LEAD for v in WEATHER_VARIABLES]].to_numpy(dtype=float)
+    latest = raw[WEATHER_VARIABLES].to_numpy(dtype=float)
+    df = pd.DataFrame({"time": pd.to_datetime(raw["time"])})
+    for v in WEATHER_VARIABLES:
+        df[v] = raw[v + WEATHER_LEAD].astype(float)
+    df["same_as_latest"] = (day1 == latest).all(axis=1)
+    return df
+
+
+WEATHER_TOTAL_SECONDS = 60  # whole download for all cities, all retries included
+MAX_GRID_DISTANCE_DEGREES = 0.25  # the answer's grid point must be next to the city we asked for
+
+
+def fetch_live_forecasts(cities: list, target_date, total_seconds: float = WEATHER_TOTAL_SECONDS) -> dict:
+    """ONE request for all cities (Open-Meteo accepts comma-separated coordinates and answers with a list
+    in the same order). Returns {city name: hourly DataFrame, or the Exception for that city}.
+    Each answer is checked to be next to its own city, so cities can never be mixed up."""
+    params = live_forecast_params(0, 0, target_date)
+    params["latitude"] = ",".join(str(c["latitude"]) for c in cities)
+    params["longitude"] = ",".join(str(c["longitude"]) for c in cities)
+    data = http_client.get(OPEN_METEO_URL, params=params, timeout=30, total_seconds=total_seconds).json()
+    answers = data if isinstance(data, list) else [data]
+    if len(answers) != len(cities):
+        raise RuntimeError(f"Open-Meteo answered for {len(answers)} locations, asked for {len(cities)}")
+    result = {}
+    for city, answer in zip(cities, answers):
+        try:
+            distance = max(abs(answer["latitude"] - city["latitude"]), abs(answer["longitude"] - city["longitude"]))
+            if distance > MAX_GRID_DISTANCE_DEGREES:
+                raise RuntimeError(f"answer is for {answer['latitude']},{answer['longitude']}, "
+                                   f"not near {city['name']} ({city['latitude']},{city['longitude']})")
+            result[city["name"]] = parse_live_forecast(answer)
+        except Exception as error:  # noqa: BLE001 - a bad answer for one city must not stop the others
+            result[city["name"]] = error
+    return result
+
+
+def fetch_live_forecast(latitude: float, longitude: float, target_date) -> pd.DataFrame:
+    """Fetch now: hourly `_previous_day1` forecasts from the day before D to T (= target_date)."""
+    params = live_forecast_params(latitude, longitude, target_date)
+    return parse_live_forecast(http_client.get(OPEN_METEO_URL, params=params, timeout=30,
+                                               total_seconds=WEATHER_TOTAL_SECONDS).json())
 
 
 def window_for_target(target_date) -> tuple:

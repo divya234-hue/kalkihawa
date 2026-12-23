@@ -1,0 +1,3 @@
+# The frozen model files are hashed (config/model_phase3b.json). Store them byte-for-byte:
+# no line-ending conversion, even for metadata.json, so the hashes match on Windows and Linux.
+/models/phase3b/** binary

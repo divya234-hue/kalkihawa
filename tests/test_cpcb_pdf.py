@@ -69,14 +69,14 @@ class FakeResponse:
 
 def test_html_instead_of_pdf_fails_clearly(monkeypatch, tmp_path):
     html = b"<!DOCTYPE html><html><title>Home | CPCB</title></html>"
-    monkeypatch.setattr(cpcb_pdf.requests, "get", lambda *a, **k: FakeResponse(html, "text/html; charset=utf-8"))
+    monkeypatch.setattr(cpcb_pdf.http_client, "get", lambda *a, **k: FakeResponse(html, "text/html; charset=utf-8"))
     with pytest.raises(NotAPdfError, match="got an HTML page.*CPCB_BULLETIN_URL"):
         download_pdf(date(2026, 12, 22), folder=tmp_path, template="https://example.org/{yyyymmdd}.pdf")
     assert list(tmp_path.iterdir()) == []  # nothing saved
 
 
 def test_real_pdf_is_saved(monkeypatch, tmp_path):
-    monkeypatch.setattr(cpcb_pdf.requests, "get", lambda *a, **k: FakeResponse(b"%PDF-1.7 fake", "application/pdf"))
+    monkeypatch.setattr(cpcb_pdf.http_client, "get", lambda *a, **k: FakeResponse(b"%PDF-1.7 fake", "application/pdf"))
     path = download_pdf(date(2026, 12, 22), folder=tmp_path, template="https://example.org/{yyyymmdd}.pdf")
     assert path.name == "AQI_Bulletin_20261222.pdf"
     assert path.read_bytes() == b"%PDF-1.7 fake"

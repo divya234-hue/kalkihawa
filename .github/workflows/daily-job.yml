@@ -1,0 +1,60 @@
+# The daily live job (Phase 4A). Saves predictions to the database in the secret DATABASE_URL.
+#
+# NOT LIVE YET: the schedule below is commented out. Follow docs/going_live.md, then remove the "#"s.
+# Times are UTC: 12:45 = 18:15 IST, 13:45 = 19:15 IST, 15:00 = 20:30 IST (the last run of the day).
+# GitHub may start scheduled runs late or skip them; every run is safe to repeat.
+# A failed run makes GitHub email you (Settings -> Notifications -> Actions).
+name: Daily job
+
+on:
+  # schedule:
+  #   - cron: "45 12 * * *"
+  #   - cron: "45 13 * * *"
+  #   - cron: "0 15 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: print what would be saved, write nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:            # never two runs at the same time
+  group: daily-job
+  cancel-in-progress: false
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25   # hard stop; the job itself stops starting downloads after 15 minutes
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Dry run (manual, default)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        env:
+          HTTP_USER_AGENT: KalKiHawa-daily-job (GitHub Actions)
+          PYTHONIOENCODING: utf-8
+        run: python scripts/daily_job.py --dry-run
+
+      - name: Real run
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}   # the LIMITED job user, never the owner
+          HTTP_USER_AGENT: KalKiHawa-daily-job (GitHub Actions)
+          PYTHONIOENCODING: utf-8
+          FINAL_RUN: ${{ github.event.schedule == '0 15 * * *' }}
+        run: |
+          if [ "$FINAL_RUN" = "true" ]; then
+            python scripts/daily_job.py --final-run
+          else
+            python scripts/daily_job.py
+          fi

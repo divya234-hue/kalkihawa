@@ -1,0 +1,17 @@
+{
+  "model_version": "phase3b",
+  "folder": "models/phase3b",
+  "sha256": {
+    "metadata.json": "a74db1115145728ef0ff14c86b14a5c68edeb41ce9b18d1d58e2754ab526899d",
+    "seed_42.ubj": "f88d49efbeceb2322b4b5eed8698b353af622d78eca8fc7ccf809dd23e6746a1",
+    "seed_43.ubj": "6fd9bc66765719ff2a6e6c5fc9e53c99a18ab0d3ce8355dd246db80fb19c1ec6",
+    "seed_44.ubj": "4cb9820ede15c2bb9f8a8d52e48779c8fc071bdccf5205ad8f214713af197c73",
+    "seed_45.ubj": "c72557e2b5795b724d81c673d64a755d03397fe571c73c02be42b8055515ed64",
+    "seed_46.ubj": "04517f3a4f2c7cf11e8abe6bc5cc8856a0e958ed913a2ff23249529018c0987c",
+    "seed_47.ubj": "571eb4b275881ff1e5711259fed3ba715a2ea84acf538fa11be5047b03981f7f",
+    "seed_48.ubj": "69aa095477fe450299c6daf5e6f59c4b2db831e80358fb750447192801e4f361",
+    "seed_49.ubj": "e40ba798cbba5fadc0bc3c43eafe3592c9744edb720f44fe5d05d068113db54e",
+    "seed_50.ubj": "6c5d7b431e743854df1bc0393896dfec0e45b168acc0c75066262bdbd755f7ed",
+    "seed_51.ubj": "ec951c07a06eabf42cd8fabfa6a8d1338f4a48429f3d9fbb3706eced2bb874e0"
+  }
+}

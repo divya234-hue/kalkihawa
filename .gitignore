@@ -10,7 +10,8 @@ __pycache__/
 # Data and model files (anchored to the repo root so src/kalkihawa/models/ etc. are NOT ignored)
 /data/raw/
 /data/processed/
-/models/
+/models/*
+!/models/phase3b/
 
 # Frontend (later phases)
 /web/node_modules/

@@ -28,3 +28,50 @@
   median 4.1 and up to 32.5 AQI points on the folds (`reports/phase3b_seed_study.md`). The final model therefore
   averages 10 seeds. Averaging reduces this but the underlying model is still sensitive to small changes in
   the training data, so day-to-day predictions near a warning cutoff can flip.
+
+## Final 2026 test: real weaknesses (from `reports/phase3b_test_results.md` and `reports/phase3c_2026_vs_folds.md`)
+The test was run once. The frozen model passed all four criteria; these are the parts where it is weak.
+Nothing below was used to change the model, cutoff, features or criteria. Causes are not claimed.
+- **Hyderabad: worse than "tomorrow = today".** MAE 5.4 vs persistence 4.7. It loses in 9 of 12 months of 2026
+  (worst: October −2.5, November −2.3 MAE points). Hyderabad's 2026 AQI was low and steady (range 38–119,
+  mean day-to-day change 4.7), and the model was 3.0 points too high on average.
+- **Mumbai: barely better than persistence.** Gain +0.50 MAE (folds: +1.31); it loses in 6 of 12 months.
+  In total the model loses to persistence in 23 of 120 city-months of 2026 (folds: 20 of 120).
+- **Alerts outside Delhi are weak.** Precision 49%, recall 48% (TP 31, FP 32, FN 34), lower than on the folds
+  (55% / 63% with fold-chosen cutoffs). It is better than persistence (42% / 42%) but still misses about half of
+  real Alert days and about half of its Alerts are false. On real Alert days outside Delhi the model was on
+  average 34 points too low (folds: 27).
+- **New Alert days outside Delhi are mostly missed: 5 of 38 in 2026** (folds: 20 of 69). On these days AQI rose
+  by +50 on average, but the model predicted a rise of only +4. Kolkata (0 of 7), Patna (0 of 6) and
+  Ahmedabad (0 of 2) caught none. In Delhi it caught 15 of 24.
+- **Alert results depend on a few winter months.** Outside Delhi, 60 of the 65 real Alert days in 2026 were in
+  January, November and December, so the Alert numbers rest on very few weeks.
+- **Patna and Ahmedabad had far fewer Alert days in 2026** (Patna 7, Ahmedabad 2) than in the 2025 folds
+  (53 and 12); Patna got 1 of 7 right with 7 false alarms.
+
+## Explanations (SHAP)
+- SHAP values describe **the model's reasons** (how the model uses its inputs), not proven causes of pollution.
+- The model predicts the change from today, so a high "today's AQI" usually *pushes AQI down*: the model has
+  learned that very high days tend to fall back. This is correct for the model but can read oddly to users.
+- The top 3 inputs are the same in all 10 seeds (`reports/phase3c_shap.md`); places 4–5 vary. Correlated inputs (for example
+  wind speed and its change) can share credit in ways that are not unique.
+
+## Live forecasts vs training forecasts (Phase 4A check, 2026-12-23)
+- At 18:52–18:56 IST the Previous Runs API had true `_previous_day1` values for tomorrow's window up to T 10:00.
+  For T 11:00 and T 12:00 (2 of 21 hours) it returned the latest forecast instead, in all 10 cities.
+  Training always used true `_previous_day1` values, so live inputs differ slightly from training inputs.
+- Measured on the 2026 rows by putting the latest forecast in those 2 hours (`reports/phase4a_weather_lead.md`):
+  predictions changed by a median of 0.41 AQI (95th percentile 3.78, max 30.16), 12 of 3,550 Alert decisions
+  flipped, and MAE was 13.12 instead of 13.16. This is an upper bound: past "latest" forecasts have a shorter lead
+  than what the job sees at 18:00. Each live prediction records how many of its hours were not 1-day-lead values.
+
+## Live job: outside services (seen while building Phase 4A, 2026-12-23)
+- One CPCB bulletin download took about 7.5 minutes. It finished without an error, so the cause is not known
+  (slow server or this computer's network). Each PDF download now has a 90-second total limit, today's
+  bulletin is downloaded first, and older days come from the actuals table when they are already stored.
+- In one run, weather failed for 6 of 10 cities with `NameResolutionError ... getaddrinfo failed`
+  (Errno 11001): this computer could not look up the Open-Meteo server name. There was **no HTTP status code**;
+  Open-Meteo did not refuse anything. The first failure took about 20 minutes before it gave up.
+  The job now makes ONE weather request for all 10 cities (values checked identical to separate requests,
+  `reports/phase4a_combined_weather.md`), with a 60-second total limit, and each run has a 15-minute budget.
+  If the weather download fails, the cities are skipped with the reason and the next scheduled run retries.
