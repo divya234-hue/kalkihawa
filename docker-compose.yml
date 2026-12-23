@@ -1,6 +1,7 @@
-# Local PostgreSQL for development and tests ONLY (never the real Neon database).
-#   docker compose up -d        start
-#   docker compose down         stop (data kept in the "pgdata" volume)
+# Local PostgreSQL and the API, for development and tests ONLY (never the real Neon database).
+#   docker compose up -d db          start only the database
+#   docker compose up -d --build     start the database and the API (http://127.0.0.1:8000/api/v1/health)
+#   docker compose down              stop (data kept in the "pgdata" volume)
 # Creates two databases: kalkihawa (local job runs) and kalkihawa_test (pytest wipes and rebuilds it).
 services:
   db:
@@ -18,5 +19,27 @@ services:
       test: ["CMD-SHELL", "pg_isready -U kalkihawa -d kalkihawa"]
       interval: 2s
       retries: 30
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # read-only user; inside compose the database host is "db" on port 5432
+      API_DATABASE_URL: postgresql://kalkihawa_api:${KALKIHAWA_API_PASSWORD:?set KALKIHAWA_API_PASSWORD in .env}@db:5432/kalkihawa
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      API_CACHE_SECONDS: ${API_CACHE_SECONDS:-60}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
+    ports:
+      - "127.0.0.1:8000:8000"   # only reachable from this computer
+    read_only: true             # the API writes nothing to disk
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   pgdata:

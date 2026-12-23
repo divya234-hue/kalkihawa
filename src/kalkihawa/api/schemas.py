@@ -1,0 +1,136 @@
+"""Response models: every endpoint answers with exactly these fields (FastAPI checks it and documents it at /docs)."""
+from datetime import date, datetime
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel
+
+Direction = Literal["up", "down", "none"]
+WarningLevel = Literal["none", "Caution", "Alert"]
+
+
+class City(BaseModel):
+    name: str
+    state: str
+    latitude: float
+    longitude: float
+
+
+class CitiesResponse(BaseModel):
+    count: int
+    cities: list[City]
+
+
+class JobRun(BaseModel):
+    bulletin_date: date
+    finished_at: datetime
+    status: str
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    api: Literal["ok"]
+    database: Literal["ok", "down"]
+    model_version: str
+    last_successful_job: Optional[JobRun]
+    last_job: Optional[JobRun]
+    checked_at: datetime
+
+
+class Reason(BaseModel):
+    group: str              # e.g. "wind_speed": the website turns this into Hindi or English
+    kind: Literal["todays_level", "recent_aqi", "weather", "season", "city"]
+    direction: Direction    # pushes tomorrow's AQI up or down compared with today
+    size: float             # AQI points, always >= 0
+    wording_en: str
+
+
+class Explanation(BaseModel):
+    note: str
+    todays_level: Reason    # kept apart from the other reasons
+    top_reasons: list[Reason]
+    model_base: float
+    other_reasons_total: float
+    predicted_change: float  # model_base + todays_level + top_reasons + other_reasons_total (signed)
+
+
+class WarningInfo(BaseModel):
+    level: WarningLevel
+    message_en: str
+    rule: str
+
+
+class Forecast(BaseModel):
+    city: str
+    available: bool                       # true only when there is a saved forecast for TOMORROW
+    stale: bool                           # true when the latest saved forecast is not for tomorrow
+    status: Literal["ok", "not_yet", "missing"]
+    message_en: str
+    tomorrow: date
+    last_available_target_date: Optional[date]
+    target_date: Optional[date] = None
+    bulletin_date: Optional[date] = None
+    predicted_aqi: Optional[float] = None
+    category: Optional[str] = None
+    warning: Optional[WarningInfo] = None
+    aqi_today: Optional[int] = None
+    explanation: Optional[Explanation] = None
+    created_at: Optional[datetime] = None
+    is_live: Optional[bool] = None        # false = saved after 21:00 IST (late; not counted in live accuracy)
+    weather_hours_not_day1: Optional[int] = None
+    model_version: str
+
+
+class OverviewItem(BaseModel):
+    city: str
+    available: bool
+    predicted_aqi: Optional[float]
+    category: Optional[str]
+    warning_level: Optional[WarningLevel]
+    aqi_today: Optional[int]
+    last_available_target_date: Optional[date]
+
+
+class OverviewResponse(BaseModel):
+    tomorrow: date
+    available: int
+    missing: int
+    note: str
+    cities: list[OverviewItem]   # worst (highest predicted AQI) first; cities without a forecast last
+
+
+class HistoryRow(BaseModel):
+    source: Literal["live", "test_2026"]
+    target_date: date
+    predicted_aqi: float
+    actual_aqi: Optional[int]     # None until the bulletin for that day is published
+    persistence_aqi: int          # "tomorrow = today"
+
+
+class HistoryResponse(BaseModel):
+    city: str
+    days: int
+    live: list[HistoryRow]
+    test_2026: list[HistoryRow]
+    note: str
+
+
+class LiveCityAccuracy(BaseModel):
+    city: str
+    days: int
+    model_mae: float
+    persistence_mae: float
+
+
+class LiveAccuracy(BaseModel):
+    days: int
+    cities: int
+    avg_city_model_mae: Optional[float]
+    avg_city_persistence_mae: Optional[float]
+    per_city: list[LiveCityAccuracy]
+    note: str
+
+
+class PerformanceResponse(BaseModel):
+    model_version: str
+    live: LiveAccuracy
+    test_2026: dict[str, Any]     # the committed summary of the locked test, including its weaknesses

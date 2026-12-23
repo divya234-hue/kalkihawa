@@ -8,6 +8,8 @@ Everything secret goes in `.env` on your computer and in GitHub Secrets.
 |---|---|---|
 | `DATABASE_ADMIN_URL` | `.env` on your computer only | Neon **owner** connection (role `neondb_owner`). Only `scripts/db_setup.py` uses it. Never in GitHub. |
 | `KALKIHAWA_JOB_PASSWORD` | `.env` on your computer only | Password that `db_setup.py` gives the limited user `kalkihawa_job`. |
+| `KALKIHAWA_API_PASSWORD` | `.env` on your computer only | Password that `db_setup.py` gives the read-only API user `kalkihawa_api` (Phase 4B). `db_setup.py` now needs it too. |
+| `API_DATABASE_URL` | `.env` (local API) and later the API host's settings | Connection as the **read-only** user `kalkihawa_api`. Only the API uses it. Not a GitHub Secret. |
 | `DATABASE_URL` | `.env` (for local runs) **and** GitHub Secret `DATABASE_URL` | Connection as the **limited** user `kalkihawa_job`. The daily job uses only this. |
 | `TEST_DATABASE_URL` | `.env` | Local Docker test database (must end in `_test`; pytest wipes it). Never Neon. |
 | `LOCAL_PG_PASSWORD` | `.env` | Local Docker password only. |
@@ -25,11 +27,15 @@ GitHub needs exactly **one** secret: `DATABASE_URL`.
    .\.venv\Scripts\python.exe -c "import secrets; open('.env','a').write('\nKALKIHAWA_JOB_PASSWORD=' + secrets.token_urlsafe(24) + '\n')"
    ```
    If `.env` already has a `KALKIHAWA_JOB_PASSWORD` line (the local one), delete the old line first.
+   Do the same for the API user (Phase 4B), because `db_setup.py` now creates both users:
+   ```powershell
+   .\.venv\Scripts\python.exe -c "import secrets; open('.env','a').write('\nKALKIHAWA_API_PASSWORD=' + secrets.token_urlsafe(24) + '\n')"
+   ```
 5. **Create the tables and the limited job user on Neon** (from your computer):
    ```powershell
    .\.venv\Scripts\python.exe scripts\db_setup.py
    ```
-   Check the output: host is your Neon host, every table shows `kalkihawa_job may: INSERT, SELECT`.
+   Check the output: host is your Neon host, every table shows `kalkihawa_job may: INSERT, SELECT` and `kalkihawa_api may: SELECT`.
 6. **Job URL**: copy your `DATABASE_ADMIN_URL`, change only the user and password part to
    `kalkihawa_job:<the KALKIHAWA_JOB_PASSWORD value>`, and save it in `.env` as `DATABASE_URL=...`.
 7. **Check the job user's limits on Neon** (it must fail to delete):

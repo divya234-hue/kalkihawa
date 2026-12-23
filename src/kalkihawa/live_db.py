@@ -13,6 +13,7 @@ from kalkihawa.config import ROOT
 
 SCHEMA_FILE = ROOT / "db" / "schema.sql"
 JOB_ROLE = "kalkihawa_job"
+API_ROLE = "kalkihawa_api"  # the website API: SELECT only
 RUN_LOCK_KEY = 4202612  # any fixed number: the PostgreSQL advisory lock that lets only one job run at a time
 TABLES = ["job_runs", "predictions", "actuals", "actual_conflicts", "skipped"]
 VIEWS = ["live_accuracy", "live_accuracy_by_city"]
@@ -47,6 +48,26 @@ def setup_job_role(conn: psycopg.Connection, password: str, role: str = JOB_ROLE
             sql.SQL(", ").join(sql.Identifier(t) for t in TABLES), sql.Identifier(role)),
         sql.SQL("GRANT SELECT ON {} TO {}").format(
             sql.SQL(", ").join(sql.Identifier(v) for v in VIEWS), sql.Identifier(role)),
+    ]
+    for statement in statements:
+        conn.execute(statement)
+
+
+def setup_api_role(conn: psycopg.Connection, password: str, role: str = API_ROLE) -> None:
+    """Create (or re-password) the API user: it may only SELECT. Its sessions are also read-only by default,
+    and a query that runs longer than 5 seconds is stopped."""
+    exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [role]).fetchone()
+    verb = "ALTER" if exists else "CREATE"
+    name = sql.Identifier(role)
+    conn.execute(sql.SQL(verb + " ROLE {} LOGIN PASSWORD {}").format(name, sql.Literal(password)))
+    database = conn.execute("SELECT current_database()").fetchone()[0]
+    statements = [
+        sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(sql.Identifier(database), name),
+        sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(name),
+        sql.SQL("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM {}").format(name),
+        sql.SQL("GRANT SELECT ON {} TO {}").format(sql.SQL(", ").join(sql.Identifier(t) for t in TABLES + VIEWS), name),
+        sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(name),
+        sql.SQL("ALTER ROLE {} SET statement_timeout = '5s'").format(name),
     ]
     for statement in statements:
         conn.execute(statement)

@@ -75,3 +75,22 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
   The job now makes ONE weather request for all 10 cities (values checked identical to separate requests,
   `reports/phase4a_combined_weather.md`), with a 60-second total limit, and each run has a 15-minute budget.
   If the weather download fails, the cities are skipped with the reason and the next scheduled run retries.
+
+## Website API (Phase 4B, 2026-12-23)
+- **Short cache can hide a database outage for up to 60 seconds.** A finished answer is reused for
+  `API_CACHE_SECONDS` (60). Seen in the real Docker run: with the database stopped, `/health` said 503 at once,
+  but `/forecast?city=Jaipur` still answered 200 with the copy made a few seconds earlier. The copy is never
+  older than 60 s and never crosses midnight (today's IST date is part of the cache key). Without a cached
+  copy, a database outage gives 503 (tested).
+- **Rate limit and cache live in one process's memory.** With several API processes each has its own count.
+  Behind a proxy or load balancer, every visitor may look like the same address, so the limit would apply to
+  all of them together; this must be set up when deploying (Phase 7).
+- **One new database connection per request.** Simple and fine for small traffic. Neon may need a moment to
+  wake from sleep, so the first request after a quiet period can be slow (connection timeout 3 s → 503).
+- **`test_2026` history is the locked test, predicted afterwards from saved data.** It is shown next to the
+  live record but is never mixed into it or into live accuracy.
+- **Live accuracy starts at zero.** Until the daily job has run for weeks, `/performance` says "too few to judge".
+- **The Alert line is 190, not 200.** A forecast of 191–200 is "Moderate" by the CPCB category and still gets
+  an Alert, because the frozen cutoff was set below 200 (the model under-predicts high days). The API says this
+  in every warning's `rule` text.
+
