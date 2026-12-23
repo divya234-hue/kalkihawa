@@ -430,3 +430,10 @@ def test_database_failure_is_not_cached(db):
     c = TestClient(app, raise_server_exceptions=False)
     assert c.get("/api/v1/overview").status_code == 503
     assert c.get("/api/v1/overview").status_code == 200
+
+
+def test_saved_openapi_schema_for_the_website_is_up_to_date():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from export_openapi import OUT, current_schema
+    assert OUT.exists(), "run scripts/export_openapi.py"
+    assert json.loads(OUT.read_text(encoding="utf-8")) == current_schema(), "run scripts/export_openapi.py again"

@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+/* Anek Devanagari: one self-hosted variable family for Latin and Devanagari, with weight (100-800) and
+   width (75-125%) axes. The browser downloads a file only when the page uses a character in its range. */
+/* Latin: the font package's own file */
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  src: url(../node_modules/@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Latin Extended: the font package's own file */
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  src: url(../node_modules/@fontsource-variable/anek-devanagari/files/anek-devanagari-latin-ext-standard-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+/* Devanagari: only the glyphs the site's Hindi text needs (55 KB instead of 709 KB), made by scripts/subset-font.mjs */
+@font-face {
+  font-family: 'Anek Devanagari Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  src: url(./fonts/generated/anek-devanagari-subset.woff2) format('woff2-variations');
+  unicode-range: U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09;
+}
+
+@theme {
+  --font-sans: 'Anek Devanagari Variable', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+
+:root {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { margin: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------------- the hero: a sky that gets hazier as tomorrow's AQI rises ---------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-height: max(40rem, 100svh);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.sky { position: absolute; inset: 0; z-index: -1; }
+.sky-layer { position: absolute; inset: 0; }
+.sky-sun {
+  /* a soft disc with its glow in one radial gradient: no hard edge, it simply fades into the haze */
+  position: absolute;
+  right: -2%;
+  top: 17%;
+  width: clamp(9rem, 34vw, 22rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+@media (min-width: 48rem) { .sky-sun { right: 6%; top: 12%; } }
+.sky-roofs {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: clamp(6.5rem, 17vh, 10.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-drift { animation: drift 90s ease-in-out infinite alternate; }
+}
+@keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+
+.hero-inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 12rem;
+}
+@media (min-width: 48rem) {
+  .hero-inner { padding: 1.5rem 3rem 13rem; }
+}
+
+/* top bar */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.wordmark { margin: 0; font-weight: 700; font-stretch: 112%; font-size: 1.125rem; letter-spacing: 0.01em; }
+.topbar-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+.city-picker select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 2.1rem 0.3rem 0.95rem;
+  appearance: none;
+  /* arrow drawn with two gradients in the text colour */
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.7rem) 55%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  min-height: 2.75rem;
+}
+.city-picker option { color: #0f1f2b; background: #fff; }
+
+.lang-switch { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
+.lang-switch button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem 0.25rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed='true'] { background: var(--ink); color: var(--sky-top); }
+
+.hero :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* the forecast */
+.hero-forecast { margin-top: clamp(1.5rem, 6vh, 5rem); }
+
+.hero-date {
+  margin: 0;
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hero-number {
+  /* digits have no descenders: pull the next line up into the empty space below them */
+  margin: 0.08em 0 -0.09em;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: clamp(9rem, 42vw, 19rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-number-label {
+  /* the small label reads up the side of the big number */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+}
+.hero-number-label:lang(hi) { writing-mode: horizontal-tb; transform: none; max-width: 4.5em; line-height: 1.25; }
+
+.hero-category {
+  margin: 0.25rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.1;
+}
+.swatch {
+  width: 0.7em; height: 0.7em;
+  border-radius: 0.15em;
+  /* outlined in the text colour, so yellow (Moderate) is visible on a pale sky */
+  box-shadow: 0 0 0 2px var(--ink);
+  flex: none;
+}
+
+.hero-warning { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; max-width: 36rem; }
+.hero-warning p { margin: 0; }
+.hero-warning-name {
+  font-weight: 700;
+  font-size: 1.125rem;
+  padding: 0.2rem 0.75rem 0.1rem;
+  border-radius: 0.35rem;
+}
+.hero-warning-Alert .hero-warning-name { background: var(--ink); color: var(--sky-top); }
+.hero-warning-Caution .hero-warning-name { box-shadow: inset 0 0 0 2px var(--ink); }
+.hero-warning-none .hero-warning-name { padding-left: 0; }
+.hero-warning-detail { color: var(--ink-soft); font-size: 1.0625rem; }
+
+.hero-today { margin: 1.25rem 0 0; font-size: 1.0625rem; max-width: 34rem; color: var(--ink-soft); }

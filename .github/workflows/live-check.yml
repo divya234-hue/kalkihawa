@@ -25,8 +25,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install only what the check needs (pinned versions from requirements.txt)
-        run: pip install $(grep -E '^(pandas|numpy|requests|pypdf|python-dotenv)==' requirements.txt)
+      - name: Install only what the check needs (pinned versions from both requirements files)
+        # -h: print only the matching lines, without the file name in front (grep adds it when given two files)
+        run: pip install $(grep -hE '^(pandas|numpy|requests|pypdf|python-dotenv)==' requirements.txt requirements-api.txt)
 
       - name: Run the live check
         env:

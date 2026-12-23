@@ -1,0 +1,968 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KalKiHawa API",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cities": {
+      "get": {
+        "summary": "List Cities",
+        "operationId": "list_cities_api_v1_cities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast": {
+      "get": {
+        "summary": "Forecast",
+        "operationId": "forecast_api_v1_forecast_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "summary": "Overview",
+        "operationId": "overview_api_v1_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history": {
+      "get": {
+        "summary": "History",
+        "operationId": "history_api_v1_history_get",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "title": "City"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/performance": {
+      "get": {
+        "summary": "Performance",
+        "operationId": "performance_api_v1_performance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CitiesResponse": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/City"
+            },
+            "type": "array",
+            "title": "Cities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "cities"
+        ],
+        "title": "CitiesResponse"
+      },
+      "City": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "latitude",
+          "longitude"
+        ],
+        "title": "City"
+      },
+      "Explanation": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "todays_level": {
+            "$ref": "#/components/schemas/Reason"
+          },
+          "top_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Top Reasons"
+          },
+          "model_base": {
+            "type": "number",
+            "title": "Model Base"
+          },
+          "other_reasons_total": {
+            "type": "number",
+            "title": "Other Reasons Total"
+          },
+          "predicted_change": {
+            "type": "number",
+            "title": "Predicted Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "note",
+          "todays_level",
+          "top_reasons",
+          "model_base",
+          "other_reasons_total",
+          "predicted_change"
+        ],
+        "title": "Explanation"
+      },
+      "Forecast": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_yet",
+              "missing"
+            ],
+            "title": "Status"
+          },
+          "message_en": {
+            "type": "string",
+            "title": "Message En"
+          },
+          "tomorrow": {
+            "type": "string",
+            "format": "date",
+            "title": "Tomorrow"
+          },
+          "last_available_target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Available Target Date"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "bulletin_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bulletin Date"
+          },
+          "predicted_aqi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Aqi"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarningInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aqi_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aqi Today"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "is_live": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Live"
+          },
+          "weather_hours_not_day1": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather Hours Not Day1"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "available",
+          "stale",
+          "status",
+          "message_en",
+          "tomorrow",
+          "last_available_target_date",
+          "model_version"
+        ],
+        "title": "Forecast"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "api": {
+            "type": "string",
+            "const": "ok",
+            "title": "Api"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "title": "Database"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "last_successful_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "api",
+          "database",
+          "model_version",
+          "last_successful_job",
+          "last_job",
+          "checked_at"
+        ],
+        "title": "HealthResponse"
+      },
+      "HistoryResponse": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "live": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRow"
+            },
+            "type": "array",
+            "title": "Live"
+          },
+          "test_2026": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRow"
+            },
+            "type": "array",
+            "title": "Test 2026"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "days",
+          "live",
+          "test_2026",
+          "note"
+        ],
+        "title": "HistoryResponse"
+      },
+      "HistoryRow": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test_2026"
+            ],
+            "title": "Source"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "predicted_aqi": {
+            "type": "number",
+            "title": "Predicted Aqi"
+          },
+          "actual_aqi": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Aqi"
+          },
+          "persistence_aqi": {
+            "type": "integer",
+            "title": "Persistence Aqi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target_date",
+          "predicted_aqi",
+          "actual_aqi",
+          "persistence_aqi"
+        ],
+        "title": "HistoryRow"
+      },
+      "JobRun": {
+        "properties": {
+          "bulletin_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bulletin Date"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bulletin_date",
+          "finished_at",
+          "status"
+        ],
+        "title": "JobRun"
+      },
+      "LiveAccuracy": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "cities": {
+            "type": "integer",
+            "title": "Cities"
+          },
+          "avg_city_model_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg City Model Mae"
+          },
+          "avg_city_persistence_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg City Persistence Mae"
+          },
+          "per_city": {
+            "items": {
+              "$ref": "#/components/schemas/LiveCityAccuracy"
+            },
+            "type": "array",
+            "title": "Per City"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "cities",
+          "avg_city_model_mae",
+          "avg_city_persistence_mae",
+          "per_city",
+          "note"
+        ],
+        "title": "LiveAccuracy"
+      },
+      "LiveCityAccuracy": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "model_mae": {
+            "type": "number",
+            "title": "Model Mae"
+          },
+          "persistence_mae": {
+            "type": "number",
+            "title": "Persistence Mae"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "days",
+          "model_mae",
+          "persistence_mae"
+        ],
+        "title": "LiveCityAccuracy"
+      },
+      "OverviewItem": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "predicted_aqi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Aqi"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "warning_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "Caution",
+                  "Alert"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Level"
+          },
+          "aqi_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aqi Today"
+          },
+          "last_available_target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Available Target Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "available",
+          "predicted_aqi",
+          "category",
+          "warning_level",
+          "aqi_today",
+          "last_available_target_date"
+        ],
+        "title": "OverviewItem"
+      },
+      "OverviewResponse": {
+        "properties": {
+          "tomorrow": {
+            "type": "string",
+            "format": "date",
+            "title": "Tomorrow"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewItem"
+            },
+            "type": "array",
+            "title": "Cities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tomorrow",
+          "available",
+          "missing",
+          "note",
+          "cities"
+        ],
+        "title": "OverviewResponse"
+      },
+      "PerformanceResponse": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "live": {
+            "$ref": "#/components/schemas/LiveAccuracy"
+          },
+          "test_2026": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Test 2026"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "live",
+          "test_2026"
+        ],
+        "title": "PerformanceResponse"
+      },
+      "Reason": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "todays_level",
+              "recent_aqi",
+              "weather",
+              "season",
+              "city"
+            ],
+            "title": "Kind"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "none"
+            ],
+            "title": "Direction"
+          },
+          "size": {
+            "type": "number",
+            "title": "Size"
+          },
+          "wording_en": {
+            "type": "string",
+            "title": "Wording En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "kind",
+          "direction",
+          "size",
+          "wording_en"
+        ],
+        "title": "Reason"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WarningInfo": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "none",
+              "Caution",
+              "Alert"
+            ],
+            "title": "Level"
+          },
+          "message_en": {
+            "type": "string",
+            "title": "Message En"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "message_en",
+          "rule"
+        ],
+        "title": "WarningInfo"
+      }
+    }
+  }
+}
