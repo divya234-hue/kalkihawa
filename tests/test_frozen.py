@@ -47,6 +47,8 @@ def test_real_frozen_file_is_complete():
     frozen = load_frozen()
     assert frozen["training_target_dates"] == ["2024-01-20", "2025-12-31"]
     assert frozen["test_target_dates"] == ["2026-01-01", "2026-12-23"]
-    assert frozen["warnings"]["alert_cutoff_model"] == 195
+    assert frozen["warnings"]["alert_cutoff_model"] == 190
+    assert frozen["model"]["seeds"] == list(range(42, 52))
+    assert all(entry["before_test_opened"] for entry in frozen["change_log"])
     assert set(frozen["criteria"]) == {"a", "b", "c", "d"}
     assert len(frozen["input_files_sha256"]) == 12

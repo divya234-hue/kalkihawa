@@ -14,13 +14,16 @@ from kalkihawa import config  # noqa: E402
 from kalkihawa.baselines import MIN_DAYS_FOR_MEAN  # noqa: E402
 from kalkihawa.evaluation import CUTOFF_GRID  # noqa: E402
 from kalkihawa.features import AQI_FEATURES, SEASON_FEATURES, WEATHER_FEATURES  # noqa: E402
-from kalkihawa.frozen import FROZEN_FILE, input_files, package_versions, relative, sha256  # noqa: E402
-from kalkihawa.models import SEED, XGB_FIXED  # noqa: E402
+from kalkihawa.frozen import FROZEN_FILE, LOCK_FILE, input_files, package_versions, relative, sha256  # noqa: E402
+from kalkihawa.models import ENSEMBLE_SEEDS, XGB_FIXED  # noqa: E402
 
+if LOCK_FILE.exists():
+    sys.exit(f"{relative(LOCK_FILE)} exists: the test has been run, so the frozen config can no longer change.")
 if FROZEN_FILE.exists() and "--force" not in sys.argv:
     sys.exit(f"{relative(FROZEN_FILE)} already exists. Use --force only if nothing has been tested yet.")
 
-selection = json.loads((config.REPORTS_DIR / "phase3a_selection.json").read_text(encoding="utf-8"))
+selection = json.loads((config.REPORTS_DIR / "phase3b_selection.json").read_text(encoding="utf-8"))
+assert selection["seeds"] == ENSEMBLE_SEEDS
 cities = config.load_cities()
 files = input_files([config.city_slug(c["name"]) for c in cities])
 
@@ -40,7 +43,9 @@ frozen = {
     "model": {
         "setup": selection["setup"], "model": selection["model"], "target": selection["target"],
         "scope": selection["scope"], "weather": selection["weather"], "params": selection["params"],
-        "fixed_params": XGB_FIXED, "seed": SEED,
+        "fixed_params": XGB_FIXED, "seeds": ENSEMBLE_SEEDS,
+        "ensemble": "final prediction = mean of the predicted AQI of 10 models, one per seed; "
+                    "SHAP explanations must also be the mean over the same 10 models",
         "preprocessing": "median fill + standard scaling fitted on training rows; city one-hot; "
                          "change target adds today's AQI back; predictions clipped to 0-500",
     },
@@ -64,6 +69,18 @@ frozen = {
              "(at its frozen cutoff, 200)",
         "d": "More new Alert days caught (model at the frozen cutoff) than the 7-day mean (at > 200)",
     },
+    "change_log": [
+        {"date": "2026-12-23", "before_test_opened": True,
+         "change": "Initial freeze: single model, seed 42, Alert cutoff 195."},
+        {"date": date.today().isoformat(), "before_test_opened": True,
+         "change": "Final model = mean of 10 models (seeds 42..51) instead of seed 42 alone; Alert cutoff "
+                   f"re-chosen with the same rule on the averaged out-of-fold predictions: "
+                   f"{selection['single_seed_alert_cutoff_before_change']} -> {selection['alert_cutoff']}. "
+                   "Features, settings and test criteria unchanged.",
+         "reason": "Stability: training row order alone changed single-seed predictions by up to 16.4 AQI; "
+                   "across 10 seeds one prediction moved by up to 32.5 AQI (median 4.1). "
+                   "Adopted regardless of fold scores; no best seed was picked."},
+    ],
     "package_versions": package_versions(),
     "input_files_sha256": {relative(f): sha256(f) for f in files},
 }

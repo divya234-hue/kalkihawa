@@ -144,7 +144,19 @@
       "min_child_weight": 5,
       "reg_lambda": 1.0
     },
-    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+    ],
+    "ensemble": "final prediction = mean of the predicted AQI of 10 models, one per seed; SHAP explanations must also be the mean over the same 10 models",
     "preprocessing": "median fill + standard scaling fitted on training rows; city one-hot; change target adds today's AQI back; predictions clipped to 0-500"
   },
   "warnings": {
@@ -152,7 +164,7 @@
       "Caution": 100,
       "Alert": 200
     },
-    "alert_cutoff_model": 195,
+    "alert_cutoff_model": 190,
     "alert_cutoff_persistence": 200,
     "cutoff_rule": "max F1 over 120..200 step 5 on all four folds' out-of-fold predictions, all cities pooled, ties -> higher",
     "min_warning_days_per_city": 20
@@ -181,6 +193,19 @@
     "c": "Excluding Delhi: Alert precision AND recall (model at the frozen cutoff) both >= persistence (at its frozen cutoff, 200)",
     "d": "More new Alert days caught (model at the frozen cutoff) than the 7-day mean (at > 200)"
   },
+  "change_log": [
+    {
+      "date": "2026-12-23",
+      "before_test_opened": true,
+      "change": "Initial freeze: single model, seed 42, Alert cutoff 195."
+    },
+    {
+      "date": "2026-12-23",
+      "before_test_opened": true,
+      "change": "Final model = mean of 10 models (seeds 42..51) instead of seed 42 alone; Alert cutoff re-chosen with the same rule on the averaged out-of-fold predictions: 195 -> 190. Features, settings and test criteria unchanged.",
+      "reason": "Stability: training row order alone changed single-seed predictions by up to 16.4 AQI; across 10 seeds one prediction moved by up to 32.5 AQI (median 4.1). Adopted regardless of fold scores; no best seed was picked."
+    }
+  ],
   "package_versions": {
     "python": "3.12.10",
     "pandas": "3.1.2",

@@ -137,8 +137,15 @@ def test_test_rows_can_never_be_training_rows_even_with_the_flag():
 
 
 def test_row_order_does_not_change_xgboost_predictions():
-    train, val = training_frame(n=80), training_frame("2025-04-01", 10)
+    """XGBoost samples 80% of rows per tree, so without sorting inside fit_predict a different row
+    order gives different predictions. The target here is noisy (unlike training_frame, where the
+    change target is a constant 10 and every tree is the same), so the sampling really matters."""
+    rng = np.random.default_rng(3)
+    train, val = training_frame(n=300), training_frame("2025-11-01", 20)
+    train["actual"] = train["aqi_today"] + 0.5 * train["temp_mean"] + rng.normal(0, 30, len(train))
     config = {"model": "xgboost", "target": "change", "scope": "shared", "weather": True}
-    params = {"max_depth": 3, "learning_rate": 0.1, "n_estimators": 50}
-    shuffled = train.sample(frac=1.0, random_state=7)
-    assert fit_predict(train, val, config, params) == pytest.approx(fit_predict(shuffled, val, config, params))
+    params = {"max_depth": 4, "learning_rate": 0.1, "n_estimators": 100}
+    expected = fit_predict(train, val, config, params)
+    for state in [1, 2, 3]:
+        shuffled = train.sample(frac=1.0, random_state=state)
+        assert fit_predict(shuffled, val, config, params) == pytest.approx(expected, abs=1e-9)

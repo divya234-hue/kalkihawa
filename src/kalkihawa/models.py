@@ -70,11 +70,10 @@ def fit_predict(train: pd.DataFrame, predict_on: pd.DataFrame, config: dict, par
     the mean of their predicted AQI (the final Phase 3B model uses ENSEMBLE_SEEDS).
     Training rows may NEVER come from the test period. Predicting on test rows needs an explicit
     allow_test_predictions=True, which only scripts/final_test.py passes."""
-    if seeds is not None:
-        return np.mean([fit_predict(train, predict_on, config, params, allow_test_predictions, [s])[0]
-                        if False else _fit_seed(train, predict_on, config, params, allow_test_predictions, s)
-                        for s in seeds], axis=0)
-    return _fit_seed(train, predict_on, config, params, allow_test_predictions, SEED)
+    if seeds is None:
+        return _fit_seed(train, predict_on, config, params, allow_test_predictions, SEED)
+    per_seed = [_fit_seed(train, predict_on, config, params, allow_test_predictions, s) for s in seeds]
+    return np.mean(per_seed, axis=0)
 
 
 def _fit_seed(train, predict_on, config, params, allow_test_predictions, seed):

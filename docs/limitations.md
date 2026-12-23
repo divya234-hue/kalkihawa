@@ -22,3 +22,9 @@
   undefined there; it only informs MAE/RMSE and Caution.
 - **Per-city Alert metrics are mostly "too few to judge"** (< 20 actual Alert days per fold).
   Pooled numbers (all cities, and all cities except Delhi) are the main Alert evidence.
+
+## Model stability
+- **Seed sensitivity.** With one XGBoost model, changing only the random seed moved single predictions by a
+  median 4.1 and up to 32.5 AQI points on the folds (`reports/phase3b_seed_study.md`). The final model therefore
+  averages 10 seeds. Averaging reduces this but the underlying model is still sensitive to small changes in
+  the training data, so day-to-day predictions near a warning cutoff can flip.

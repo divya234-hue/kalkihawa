@@ -2,7 +2,7 @@
 
   Dry run (safe, never touches 2026):  .\\.venv\\Scripts\\python.exe scripts\\final_test.py --dry-run
       Re-trains the frozen setup on target dates up to 2025-09-30 and scores Fold 4 (Oct-Dec 2025)
-      with the same evaluation code, then checks the predictions equal the Phase 3A Fold 4 predictions.
+      with the same evaluation code, then checks the predictions equal the 10-seed Fold 4 predictions.
   Real test (run once, after committing): .\\.venv\\Scripts\\python.exe scripts\\final_test.py
       Refuses if: package versions or input data differ from the frozen file, the code's features/
       cities/timing differ from the frozen file, the frozen file is not committed unchanged in git,
@@ -27,7 +27,7 @@ from kalkihawa.frozen import (  # noqa: E402
     FROZEN_FILE, FrozenMismatchError, check_matches, check_not_run, load_frozen, relative, sha256, write_lock,
 )
 from kalkihawa.metrics import mae, new_warning_counts, rmse, warning_counts  # noqa: E402
-from kalkihawa.models import SEED, XGB_FIXED, fit_predict  # noqa: E402
+from kalkihawa.models import ENSEMBLE_SEEDS, XGB_FIXED, fit_predict  # noqa: E402
 from kalkihawa.weather_data import weather_file  # noqa: E402
 
 parser = argparse.ArgumentParser()
@@ -43,7 +43,7 @@ code_now = {
     "cities": config.load_cities(),
     "timing": [config.PREDICTION_HOUR_IST, config.WEATHER_WINDOW_START_HOUR, config.WEATHER_WINDOW_END_HOUR,
                config.WEATHER_VARIABLES, config.WEATHER_LEAD],
-    "model": [XGB_FIXED, SEED], "levels": config.WARNING_LEVELS,
+    "model": [XGB_FIXED, ENSEMBLE_SEEDS], "levels": config.WARNING_LEVELS,
 }
 frozen_view = {
     "features": {k: frozen["features"][k] for k in ["aqi", "weather", "season"]},
@@ -51,7 +51,7 @@ frozen_view = {
     "timing": [frozen["timing"]["prediction_hour_ist"], frozen["timing"]["weather_window"]["start_hour_on_D"],
                frozen["timing"]["weather_window"]["end_hour_on_T"], frozen["timing"]["weather_variables"],
                frozen["timing"]["weather_lead"]],
-    "model": [frozen["model"]["fixed_params"], frozen["model"]["seed"]], "levels": frozen["warnings"]["levels"],
+    "model": [frozen["model"]["fixed_params"], frozen["model"]["seeds"]], "levels": frozen["warnings"]["levels"],
 }
 drift = [k for k in code_now if code_now[k] != frozen_view[k]]
 if drift:
@@ -59,6 +59,7 @@ if drift:
 
 model_config = {k: frozen["model"][k] for k in ["model", "target", "scope", "weather"]}
 params = frozen["model"]["params"]
+SEEDS = frozen["model"]["seeds"]  # final model = mean of one model per seed
 CUTOFF = frozen["warnings"]["alert_cutoff_model"]
 PERSIST_CUTOFF = frozen["warnings"]["alert_cutoff_persistence"]
 ALERT, CAUTION = frozen["warnings"]["levels"]["Alert"], frozen["warnings"]["levels"]["Caution"]
@@ -103,7 +104,7 @@ train = data[data["date"] <= pd.Timestamp(train_end)]
 test = data[(data["date"] >= pd.Timestamp(eval_start)) & (data["date"] <= pd.Timestamp(eval_end))].copy()
 print(f"Training rows: {len(train)} ({train['date'].min().date()} -> {train['date'].max().date()}); "
       f"scored rows: {len(test)} ({test['date'].min().date()} -> {test['date'].max().date()})")
-test["model"] = fit_predict(train, test, model_config, params, allow_test_predictions=not args.dry_run)
+test["model"] = fit_predict(train, test, model_config, params, allow_test_predictions=not args.dry_run, seeds=SEEDS)
 
 # ---------------- 3. Results ----------------
 lines = []
@@ -128,7 +129,8 @@ def cell(c, judge=False):
 title = "DRY RUN on Fold 4 (2025-10-01..2025-12-31), not the test" if args.dry_run else "Final 2026 test"
 say(f"# Phase 3B: {title}")
 say(f"- Frozen config: {relative(FROZEN_FILE)} (sha256 {sha256(FROZEN_FILE)[:16]}...)")
-say(f"- Setup: {frozen['model']['setup']} {params}; Alert cutoff model {CUTOFF}, persistence {PERSIST_CUTOFF}")
+say(f"- Setup: {frozen['model']['setup']} {params}, mean of {len(SEEDS)} models (seeds {SEEDS[0]}..{SEEDS[-1]}); "
+    f"Alert cutoff model {CUTOFF}, persistence {PERSIST_CUTOFF}")
 if args.override_rerun:
     say(f"- **RE-RUN** with override reason: {args.override_rerun}")
 say(f"- Rows: {len(test)} ({len(cities)} cities); training rows: {len(train)}")
@@ -213,9 +215,10 @@ for key in "abcd":
     say(f"| {key} | {frozen['criteria'][key]} | {results[key]} | {'**PASS**' if verdicts[key] else '**FAIL**'} |")
 
 if args.dry_run:  # the frozen pipeline must reproduce Phase 3A's Fold 4 predictions exactly
-    oof = pd.read_csv(config.PROCESSED_DIR / "phase3a_oof.csv", parse_dates=["date"])
-    merged = test.merge(oof[["city", "date", frozen["model"]["setup"]]], on=["city", "date"])
-    diff = np.abs(merged["model"] - merged[frozen["model"]["setup"]]).max()
-    say(f"\nDry-run check: {len(merged)} rows compared with Phase 3A Fold 4 predictions, max difference {diff:.6f}")
+    oof = pd.read_csv(config.PROCESSED_DIR / "phase3b_seed_oof.csv", parse_dates=["date"])
+    merged = test.merge(oof[["city", "date", "ensemble"]], on=["city", "date"])
+    diff = np.abs(merged["model"] - merged["ensemble"]).max()
+    say(f"\nDry-run check: {len(merged)} rows compared with the 10-seed out-of-fold Fold 4 predictions "
+        f"(scripts/seed_study.py), max difference {diff:.6f}")
 out_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"\nSaved {relative(out_file)}")

@@ -1,0 +1,29 @@
+{
+  "setup": "xgboost | change | shared | weather",
+  "model": "xgboost",
+  "target": "change",
+  "scope": "shared",
+  "weather": true,
+  "params": {
+    "max_depth": 5,
+    "learning_rate": 0.03,
+    "n_estimators": 400
+  },
+  "alert_cutoff": 190,
+  "persistence_alert_cutoff": 200,
+  "fold_avg_city_mae": 14.2286,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "ensemble": "mean of predicted AQI of the 10 models",
+  "single_seed_alert_cutoff_before_change": 195
+}
