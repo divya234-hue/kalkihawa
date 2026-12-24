@@ -21,11 +21,12 @@ from kalkihawa.api.data import DatabaseUnavailable, LiveDatabase, LockedTestResu
 from kalkihawa.api.reasons import explain
 from kalkihawa.api.schemas import (
     CitiesResponse, Forecast, HealthResponse, HistoryResponse, HistoryRow, LiveAccuracy, OverviewItem,
-    OverviewResponse, PerformanceResponse,
+    MonitoringResponse, OverviewResponse, PerformanceResponse,
 )
 from kalkihawa.api.settings import MODEL_VERSION, Settings
 from kalkihawa.categories import aqi_category
 from kalkihawa.config import load_cities
+from kalkihawa.monitoring import monitoring_report
 
 PREFIX = "/api/v1"
 IST = timezone(timedelta(hours=5, minutes=30))  # India has no daylight saving, so a fixed offset is exact
@@ -289,6 +290,15 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
                            "persistence_mae": round(float(r["persistence_mae"]), 2)} for r in accuracy["per_city"]],
                 note=note)
             return PerformanceResponse(model_version=MODEL_VERSION, live=live, test_2026=tests.summary)
+        return cached(request, build)
+
+    @app.get(f"{PREFIX}/monitoring", response_model=MonitoringResponse)
+    def monitoring(request: Request):
+        """Read-only health of the live record: accuracy, missed days, late runs, weather lead. Warns only."""
+        def build():
+            rows = db.monitoring_rows(MODEL_VERSION)
+            report = monitoring_report(**rows, cities=[c["name"] for c in cities], today=now_ist().date())
+            return MonitoringResponse(model_version=MODEL_VERSION, **report)
         return cached(request, build)
 
     return app

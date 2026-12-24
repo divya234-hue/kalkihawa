@@ -12,6 +12,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from kalkihawa.config import REPORTS_DIR
+from kalkihawa.monitoring import read_rows
 
 TEST_ROWS_FILE = REPORTS_DIR / "phase3b_test_predictions.csv"
 TEST_SUMMARY_FILE = REPORTS_DIR / "phase3b_test_summary.json"
@@ -73,6 +74,15 @@ class LiveDatabase:
         per_city = self._rows("SELECT city, days, model_mae, persistence_mae FROM live_accuracy_by_city "
                               "WHERE model_version = %s ORDER BY city", [version])
         return {"overall": overall[0] if overall else None, "per_city": per_city}
+
+    def monitoring_rows(self, version: str) -> dict:
+        """The rows the monitoring report needs (predictions, actuals, skipped, job runs). SELECT only."""
+        try:
+            with psycopg.connect(self._url, connect_timeout=self._timeout, autocommit=True,
+                                 row_factory=dict_row, application_name="kalkihawa-api") as conn:
+                return read_rows(conn, version)
+        except psycopg.OperationalError as error:
+            raise DatabaseUnavailable(type(error).__name__) from error
 
 
 class LockedTestResults:

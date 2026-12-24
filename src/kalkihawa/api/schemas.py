@@ -134,3 +134,60 @@ class PerformanceResponse(BaseModel):
     model_version: str
     live: LiveAccuracy
     test_2026: dict[str, Any]     # the committed summary of the locked test, including its weaknesses
+
+
+class MonitoringAccuracy(BaseModel):
+    city_days: int                    # live predictions whose actual AQI is known (late ones never count)
+    cities: int
+    model_mae: Optional[float]
+    persistence_mae: Optional[float]  # "tomorrow = today"
+    verdict: Literal["too few to judge", "model better", "model worse", "tie"]
+
+
+class MonitoringCity(BaseModel):
+    city: str
+    city_days: int
+    model_mae: Optional[float]
+    persistence_mae: Optional[float]
+    verdict: Literal["too few to judge", "model better", "model worse", "tie"]
+
+
+class MissedDay(BaseModel):
+    city: str
+    bulletin_date: date
+    target_date: date
+    reason: str
+
+
+class MonitoringMissed(BaseModel):
+    total: int
+    last_30_days: int
+    recent: list[MissedDay]
+
+
+class MonitoringLate(BaseModel):
+    job_runs_after_21: int
+    late_predictions: int
+
+
+class MonitoringWeatherLead(BaseModel):
+    predictions: int
+    share_of_hours_not_day1: Optional[float]
+    average_hours_not_day1: Optional[float]
+    normal_hours_not_day1: int
+    predictions_above_normal: int
+
+
+class MonitoringResponse(BaseModel):
+    model_version: str
+    today: date
+    min_city_days_to_judge: int
+    live_all_time: MonitoringAccuracy
+    live_last_30_days: MonitoringAccuracy
+    per_city: list[MonitoringCity]
+    missed: MonitoringMissed
+    late: MonitoringLate
+    weather_lead: MonitoringWeatherLead
+    job_runs: int
+    warnings: list[str]
+    note: str

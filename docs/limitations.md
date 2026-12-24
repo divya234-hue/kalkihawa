@@ -94,3 +94,10 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
   an Alert, because the frozen cutoff was set below 200 (the model under-predicts high days). The API says this
   in every warning's `rule` text.
 
+
+## AI assistant (prepared, switched off; `docs/assistant.md`)
+- Tested only with a FAKE LLM (scripted replies): 50 of 50 questions pass. A real LLM has not been tested.
+- The number guard checks that every number came from a tool, not which field it came from.
+- Hindi health guidance shows CPCB's English sentence: no official Hindi wording has been verified.
+- City and language detection in the fixed answers use simple word lists; unusual spellings may be missed (the
+  answer then lists the supported cities).

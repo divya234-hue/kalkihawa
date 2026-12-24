@@ -18,3 +18,14 @@ __pycache__/
 /frontend/dist/
 /web/node_modules/
 /web/dist/
+
+# overnight work log (local only)
+/night_report.md
+
+# Playwright run output
+/frontend/test-results/
+/frontend/playwright-report/
+
+# Page screenshots: only the one the README shows is committed
+/frontend/screenshots/*
+!/frontend/screenshots/jaipur-desktop-en.png

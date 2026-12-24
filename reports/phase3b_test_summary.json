@@ -10,55 +10,56 @@
   "cities": 10,
   "alert_cutoff_model": 190,
   "alert_cutoff_persistence": 200,
+  "days_per_city": 355,
   "mae": {
-    "avg_city_model": 13.16,
-    "avg_city_persistence": 15.72,
-    "improvement": 2.55,
+    "avg_city_model": 13.164208145495815,
+    "avg_city_persistence": 15.716619718309857,
+    "improvement": 2.5524115728140426,
     "improvement_95_interval": [
-      2.07,
-      3.07
+      2.065270815274801,
+      3.0706629510415184
     ],
     "interval_method": "block bootstrap, 7-day blocks, all cities kept together, 2000 repeats, seed 42",
     "per_city": {
       "Jaipur": {
-        "model": 15.65,
-        "persistence": 18.42
+        "model": 15.653542304544999,
+        "persistence": 18.419718309859157
       },
       "Delhi": {
-        "model": 23.51,
-        "persistence": 30.89
+        "model": 23.511812445406118,
+        "persistence": 30.890140845070423
       },
       "Mumbai": {
-        "model": 9.33,
-        "persistence": 9.83
+        "model": 9.332469517344636,
+        "persistence": 9.83380281690141
       },
       "Kolkata": {
-        "model": 12.29,
-        "persistence": 14.72
+        "model": 12.290608904585898,
+        "persistence": 14.72394366197183
       },
       "Chennai": {
-        "model": 13.75,
-        "persistence": 15.98
+        "model": 13.753489991928987,
+        "persistence": 15.980281690140846
       },
       "Bengaluru": {
-        "model": 8.46,
-        "persistence": 9.85
+        "model": 8.463774431577873,
+        "persistence": 9.853521126760564
       },
       "Hyderabad": {
-        "model": 5.45,
-        "persistence": 4.73
+        "model": 5.449685491538725,
+        "persistence": 4.729577464788733
       },
       "Lucknow": {
-        "model": 16.85,
-        "persistence": 20.83
+        "model": 16.852425812514447,
+        "persistence": 20.830985915492956
       },
       "Patna": {
-        "model": 13.94,
-        "persistence": 16.66
+        "model": 13.941037144701221,
+        "persistence": 16.661971830985916
       },
       "Ahmedabad": {
-        "model": 12.39,
-        "persistence": 15.24
+        "model": 12.393235410815237,
+        "persistence": 15.242253521126761
       }
     },
     "cities_where_model_wins": 9

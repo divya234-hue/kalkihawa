@@ -13,6 +13,7 @@ downloaders are not even imported).
 | `GET /api/v1/overview` | Tomorrow's forecast for all cities, worst first; cities without one last. |
 | `GET /api/v1/history?city=&days=` | Two separate lists: `live` (database, live predictions only) and `test_2026` (committed file). `days` 1–365. |
 | `GET /api/v1/performance` | Live MAE vs persistence (live predictions only), plus the locked 2026 test summary and its weaknesses. |
+| `GET /api/v1/monitoring` | Read-only monitoring of the live record: live MAE vs persistence (all time and last 30 days), error per city, missed city-days with the logged reason, late runs and late predictions, and the share of weather hours that were not 1-day-lead values. "too few to judge" under 30 city-days. It only warns; nothing is retrained or changed. The same report prints with `scripts\monitor.py` (`--json` for JSON). |
 
 Interactive documentation: `/api/v1/docs`.
 
@@ -41,3 +42,16 @@ docker compose up -d --build
 ```
 The 2026 test files are made once with `scripts\export_test_predictions.py`, which checks every number
 against `reports/phase3b_test_results.md` before writing.
+
+## Monitoring (Phase 4 night work, Part C)
+`scripts\monitor.py` and `/api/v1/monitoring` use the same function, `kalkihawa.monitoring.monitoring_report`.
+- **Live accuracy** counts only live predictions (saved before 21:00 IST) whose actual AQI is known. The average is
+  over cities, like the 2026 test report. Under 30 city-days the verdict is "too few to judge" and no accuracy
+  warning is given.
+- **Missed city-days**: for every bulletin date with a job run (today left out, its runs may still be going),
+  each city without a live prediction, with the reason from the `skipped` table, "only a late prediction",
+  or "no prediction and no logged reason".
+- **Late**: job runs that finished at or after 21:00 IST, and predictions the database marked `is_live = false`.
+- **Weather lead**: hours of tomorrow's 21-hour window that were not true 1-day-lead forecasts. The normal (2 of 21)
+  was measured on one day in Phase 4A step 1; a prediction above it gives a warning.
+- Warnings are text only. Exit code 0 with warnings; 2 if the database cannot be reached.

@@ -36,48 +36,64 @@
   --font-sans: 'Anek Devanagari Variable', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
 
+/* ---------------- page colours (sections below the hero) ----------------
+   The page itself is quiet: a plain surface, dark or light, and hairlines. The sky only lives in the hero;
+   below it, the 0-500 scale in the city list is the one echo of it. */
 :root {
   font-family: var(--font-sans);
   font-size: 100%;
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  color-scheme: light dark;
 }
+body { margin: 0; background: #ffffff; }
+@media (prefers-color-scheme: dark) { body { background: #141a20; } }
 
-body { margin: 0; }
+.page { --surface: #ffffff; --text: #15212b; --text-soft: #56636e; --rule: #dde2e6; --hover: #f2f4f6;
+  background: var(--surface); color: var(--text); }
+.page-dark { color-scheme: dark; --surface: #141a20; --text: #eef0f2; --text-soft: #a7b1ba; --rule: #2e3740; --hover: #1c242c; }
+.page a { color: var(--text); text-decoration: underline; text-underline-offset: 0.18em; }
+.page :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 2px; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* ---------------- the hero: a sky that gets hazier as tomorrow's AQI rises ---------------- */
+/* ---------------- the hero: a sky that gets hazier as tomorrow's AQI rises ----------------
+   Two parts, top to bottom: the TEXT AREA, then a BAND of height --below holding the haze, the low sun and
+   the rooftops. The sky gradient changes from its top colour to its middle colour over the text area only
+   (sky.ts checks text contrast on exactly those colours), so the band can never sit behind text. */
 .hero {
+  --roofs: clamp(5.25rem, 15vw, 10rem);
+  --below: calc(var(--roofs) + 3rem);
+  --sun: min(calc(var(--below) * 1.15), 42vw);
   position: relative;
   isolation: isolate;
-  min-height: max(40rem, 100svh);
   color: var(--ink);
   overflow: hidden;
+}
+@media (min-width: 48rem) {
+  .hero { --below: calc(var(--roofs) + 6rem); min-height: max(38rem, 88svh); display: flex; flex-direction: column; }
 }
 
 .sky { position: absolute; inset: 0; z-index: -1; }
 .sky-layer { position: absolute; inset: 0; }
+/* the haze fades in from where the text area ends: no edge, nothing behind the text */
+.sky-haze {
+  mask-image: linear-gradient(180deg, transparent calc(100% - var(--below)), #000 calc(100% - var(--below) * 0.25));
+}
 .sky-sun {
-  /* a soft disc with its glow in one radial gradient: no hard edge, it simply fades into the haze */
+  /* the low sun, centred a little above the near rooftops; the box is the full extent of its glow */
   position: absolute;
-  right: -2%;
-  top: 17%;
-  width: clamp(9rem, 34vw, 22rem);
+  right: 8%;
+  bottom: calc(var(--roofs) * 0.65 - var(--sun) / 2);
+  width: var(--sun);
   aspect-ratio: 1;
   pointer-events: none;
 }
-@media (min-width: 48rem) { .sky-sun { right: 6%; top: 12%; } }
-.sky-roofs {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  width: 100%;
-  height: clamp(6.5rem, 17vh, 10.5rem);
-}
+.sky-roofs { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: var(--roofs); }
 
 @media (prefers-reduced-motion: no-preference) {
   .sky-drift { animation: drift 90s ease-in-out infinite alternate; }
@@ -85,38 +101,45 @@ body { margin: 0; }
 @keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 
 .hero-inner {
+  width: 100%;
   max-width: 76rem;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 1rem 1.25rem 12rem;
+  padding: 1rem 1.25rem calc(var(--below) + 1.25rem);
 }
-@media (min-width: 48rem) {
-  .hero-inner { padding: 1.5rem 3rem 13rem; }
-}
+@media (min-width: 48rem) { .hero-inner { padding: 1.5rem 3rem calc(var(--below) + 2rem); } }
 
-/* top bar */
+/* top bar: the pills and the badge use text-box trimming, so the letters sit in the true middle of the box
+   (Latin: between cap height and baseline; Devanagari: its headline sits at about the same height) */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .wordmark { margin: 0; font-weight: 700; font-stretch: 112%; font-size: 1.125rem; letter-spacing: 0.01em; }
 .topbar-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 
+.city-picker { position: relative; display: inline-flex; align-items: center; }
 .city-picker select {
   font: inherit;
   font-weight: 600;
+  line-height: 1.2;
   color: var(--ink);
   background: transparent;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  padding: 0.35rem 2.1rem 0.3rem 0.95rem;
+  height: 2.75rem;
+  /* a select cannot be trimmed like the other pills; the browser puts the letters 3px above the middle (measured by
+     npm run hero-checks -- centring, the same in Latin and Devanagari), so the top padding moves them down */
+  padding: 6px 2.6rem 0 1rem;
   appearance: none;
-  /* arrow drawn with two gradients in the text colour */
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
-  background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.7rem) 55%;
-  background-size: 0.35rem 0.35rem;
-  background-repeat: no-repeat;
-  min-height: 2.75rem;
+  cursor: pointer;
 }
-.city-picker option { color: #0f1f2b; background: #fff; }
+.city-picker option { color: #0f1f2b; background: #ffffff; }
+.city-picker-arrow {
+  position: absolute; right: 1rem; top: 50%;
+  width: 0.75rem; height: 0.5rem; margin-top: -0.25rem;
+  pointer-events: none;
+}
 
-.lang-switch { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
+.lang-switch { display: inline-flex; align-items: stretch; height: 2.75rem; box-sizing: border-box;
+  border: 2px solid var(--ink); border-radius: 999px; padding: 2px; }
 .lang-switch button {
   font: inherit;
   font-weight: 600;
@@ -124,16 +147,19 @@ body { margin: 0; }
   background: transparent;
   border: 0;
   border-radius: 999px;
-  padding: 0.3rem 0.85rem 0.25rem;
-  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
 }
+/* the label is trimmed to cap height and baseline, so the flex centring centres the letters themselves */
+.lang-switch button span { text-box: trim-both cap alphabetic; }
 .lang-switch button[aria-pressed='true'] { background: var(--ink); color: var(--sky-top); }
 
 .hero :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* the forecast */
-.hero-forecast { margin-top: clamp(1.5rem, 6vh, 5rem); }
+.hero-forecast { margin-top: clamp(1.75rem, 5vh, 4.5rem); }
 
 .hero-date {
   margin: 0;
@@ -141,63 +167,282 @@ body { margin: 0; }
   font-weight: 500;
   line-height: 1.2;
 }
+.hero-date:focus { outline: none; }
 
+.hero-number-label {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
 .hero-number {
-  /* digits have no descenders: pull the next line up into the empty space below them */
-  margin: 0.08em 0 -0.09em;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
+  margin: 0.5rem 0 0;
   font-weight: 800;
   font-stretch: 75%;
-  font-size: clamp(9rem, 42vw, 19rem);
+  font-size: clamp(7.5rem, 38vw, 19rem);
   line-height: 0.9;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  /* the box is exactly as tall as the digits, so the spacing around the number is what the margins say */
+  text-box: trim-both cap alphabetic;
 }
-.hero-number-label {
-  /* the small label reads up the side of the big number */
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-stretch: 100%;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  margin-top: 0.4rem;
-  color: var(--ink-soft);
-}
-.hero-number-label:lang(hi) { writing-mode: horizontal-tb; transform: none; max-width: 4.5em; line-height: 1.25; }
 
 .hero-category {
-  margin: 0.25rem 0 0;
+  margin: 1.1rem 0 0;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.35em;
   font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
   font-weight: 700;
   font-stretch: 90%;
   line-height: 1.1;
 }
+.hero-category > span:last-child { text-box: trim-both cap alphabetic; }
 .swatch {
-  width: 0.7em; height: 0.7em;
-  border-radius: 0.15em;
-  /* outlined in the text colour, so yellow (Moderate) is visible on a pale sky */
-  box-shadow: 0 0 0 2px var(--ink);
+  /* the border is inside the box, so the swatch starts exactly at the left margin like the text above it */
+  box-sizing: border-box;
+  width: 0.62em; height: 0.62em;
+  border: 2px solid currentColor;
+  border-radius: 0.12em;
   flex: none;
 }
+.swatch-small { width: 0.8rem; height: 0.8rem; border-width: 1.5px; }
 
-.hero-warning { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; max-width: 36rem; }
+/* the 0-500 scale */
+.scale { position: relative; max-width: 24rem; }
+.hero .scale { margin-top: 1.35rem; }
+.scale-bar { position: relative; display: flex; height: 0.55rem; box-shadow: 0 0 0 1px currentColor; }
+.scale-band { position: relative; height: 100%; }
+.scale-band + .scale-band { box-shadow: inset 1px 0 0 currentColor; }
+/* the band the marker is in is drawn taller, so it stands out without relying on colour */
+.scale-band-current { z-index: 1; height: calc(100% + 0.5rem); margin-top: -0.25rem; box-shadow: 0 0 0 2px currentColor; }
+.scale-marker {
+  /* a stem through the bar with a downward triangle on top */
+  position: absolute; z-index: 2;
+  top: -0.45rem; bottom: -0.3rem;
+  width: 2px; margin-left: -1px;
+  background: currentColor;
+}
+.scale-marker::before {
+  content: '';
+  position: absolute; left: 50%; top: -0.45rem;
+  transform: translateX(-50%);
+  border-left: 0.4rem solid transparent; border-right: 0.4rem solid transparent;
+  border-top: 0.5rem solid currentColor;
+}
+.scale-ticks { position: relative; height: 1.1rem; margin-top: 0.45rem; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  color: var(--ink-soft, var(--text-soft)); }
+.scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.scale-ticks span:first-child { transform: none; }
+.scale-ticks span:last-child { transform: translateX(-100%); }
+.scale-mini { max-width: none; margin-top: 0.75rem; }
+.scale-mini .scale-bar { height: 0.35rem; }
+.scale-mini .scale-marker { top: -0.35rem; bottom: -0.25rem; }
+.scale-mini .scale-marker::before { top: -0.35rem; border-left-width: 0.3rem; border-right-width: 0.3rem; border-top-width: 0.38rem; }
+
+/* warning: the badge, then its explanation on its own line */
+.hero-warning { margin-top: 1.5rem; display: grid; justify-items: start; gap: 0.65rem; max-width: 36rem; }
 .hero-warning p { margin: 0; }
 .hero-warning-name {
+  display: inline-flex;
+  align-items: center;
   font-weight: 700;
   font-size: 1.125rem;
-  padding: 0.2rem 0.75rem 0.1rem;
+  padding: 0.55rem 0.8rem;
   border-radius: 0.35rem;
 }
+.hero-warning-name span { text-box: trim-both cap alphabetic; }
 .hero-warning-Alert .hero-warning-name { background: var(--ink); color: var(--sky-top); }
 .hero-warning-Caution .hero-warning-name { box-shadow: inset 0 0 0 2px var(--ink); }
-.hero-warning-none .hero-warning-name { padding-left: 0; }
-.hero-warning-detail { color: var(--ink-soft); font-size: 1.0625rem; }
+.hero-warning-none .hero-warning-name { padding: 0; }
+.hero-warning-detail { color: var(--ink-soft); font-size: 1.0625rem; line-height: 1.45; }
 
-.hero-today { margin: 1.25rem 0 0; font-size: 1.0625rem; max-width: 34rem; color: var(--ink-soft); }
+.hero-today { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.45; max-width: 34rem; }
+.hero-note { margin: 0.5rem 0 0; font-size: 0.95rem; max-width: 34rem; color: var(--ink-soft); }
+
+/* when there is no forecast to show */
+.hero-message { max-width: 40rem; }
+.hero-message-title {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.1;
+}
+.hero-message-title:focus { outline: none; }
+.hero-message-line { margin: 1rem 0 0; font-size: 1.125rem; line-height: 1.5; }
+.hero-button {
+  margin-top: 1.5rem;
+  font: inherit; font-weight: 600;
+  color: var(--ink); background: transparent;
+  border: 2px solid var(--ink); border-radius: 999px;
+  height: 2.75rem; padding: 0 1.25rem;
+  display: inline-flex; align-items: center;
+  cursor: pointer;
+}
+.hero-button span { text-box: trim-both cap alphabetic; }
+
+/* ---------------- sections below the hero ---------------- */
+.section + .section { border-top: 1px solid var(--rule); }
+.section-inner { max-width: 76rem; box-sizing: border-box; margin: 0 auto; padding: 2.75rem 1.25rem 3rem; }
+@media (min-width: 48rem) { .section-inner { padding: 4rem 3rem; } }
+.section-inner > p, .section-inner > ul:not(.reasons), .record > p { max-width: 44rem; }
+.section-title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.25rem);
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.15;
+}
+.subhead { margin: 2.25rem 0 0.6rem; font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.lead { font-size: 1.125rem; }
+.muted { color: var(--text-soft); }
+.section-error { color: var(--text); }
+.text-button { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0;
+  text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+
+/* the model's reasons: name, a bar growing up (right) or down (left) from today, and the words */
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; max-width: 62rem; }
+.reason { display: grid; grid-template-columns: 1fr; gap: 0.35rem; }
+@media (min-width: 44rem) {
+  .reason { grid-template-columns: 14rem 12rem 1fr; align-items: center; column-gap: 1.25rem; }
+}
+.reason-name { font-weight: 600; }
+.reason-track { position: relative; height: 0.75rem; max-width: 14rem; width: 100%; }
+.reason-track::before { content: ''; position: absolute; left: 50%; top: -0.2rem; bottom: -0.2rem; width: 2px; margin-left: -1px; background: var(--text); }
+.reason-bar { position: absolute; top: 0; bottom: 0; background: var(--text-soft); }
+.reason-bar-up { left: 50%; }
+.reason-bar-down { right: 50%; }
+.reason-arrow { font-weight: 700; }
+.reasons-rest { margin: 1.25rem 0 0; color: var(--text-soft); }
+.reasons-sum { margin: 0.5rem 0 0; font-weight: 600; }
+
+/* all cities: one ranked column, each row a link */
+.cities { list-style: none; margin: 1rem 0 0; padding: 0; max-width: 44rem; border-top: 1px solid var(--rule); }
+.city-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'name aqi' 'meta aqi' 'scale scale';
+  column-gap: 1rem;
+  padding: 0.85rem 0.75rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  color: var(--text);
+}
+.page .city-row { text-decoration: none; }
+.city-row:hover { background: var(--hover); }
+.city-row[aria-current='true'] { box-shadow: inset 4px 0 0 var(--text); background: var(--hover); }
+.city-name { grid-area: name; font-weight: 700; font-size: 1.125rem; }
+.city-shown { font-weight: 400; color: var(--text-soft); font-size: 0.95rem; }
+.city-aqi { grid-area: aqi; align-self: center; font-size: 2rem; font-weight: 700; font-stretch: 85%; font-variant-numeric: tabular-nums; line-height: 1; }
+.city-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; font-size: 0.95rem; color: var(--text-soft); }
+.city-category { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text); }
+.city-warning { font-weight: 700; font-size: 0.85rem; padding: 0.15rem 0.45rem; border-radius: 0.25rem; color: var(--text); }
+.city-warning-Alert { background: var(--text); color: var(--surface); }
+.city-warning-Caution { box-shadow: inset 0 0 0 1.5px var(--text); }
+.city-row .scale-mini { grid-area: scale; color: var(--text); }
+
+/* predicted vs actual */
+.days { border: 0; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.days legend { float: left; margin-right: 0.25rem; padding: 0; font-weight: 600; }
+.days label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; cursor: pointer; }
+.days input { accent-color: #2f6fb5; width: 1.1rem; height: 1.1rem; margin: 0; }
+.record { margin-top: 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1rem 0 0.25rem; font-size: 0.95rem; }
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.chart { margin: 0; max-width: 56rem; }
+.chart-tip { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border: 1px solid; border-radius: 0.3rem; font-size: 0.9rem; }
+.table-toggle { margin-top: 0.75rem; max-width: 56rem; }
+.table-toggle summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.table-toggle .table-scroll { max-height: 26rem; overflow: auto; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.5rem 1rem 0.5rem 0; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { font-weight: 600; color: var(--text-soft); }
+tbody th { font-weight: 600; }
+.numbers td { text-align: right; }
+.row-loses th, .row-loses td { font-weight: 700; }
+.weak { list-style: disc; padding-left: 1.2rem; }
+.weak li + li { margin-top: 0.5rem; }
+
+/* footer */
+.footer { border-top: 1px solid var(--rule); font-size: 0.95rem; }
+.footer-title { margin: 0 0 0.75rem; font-size: 1.1rem; font-weight: 700; }
+.credits { list-style: disc; padding-left: 1.2rem; margin: 0 0 1rem; }
+.credits li + li { margin-top: 0.35rem; }
+.footer p { margin: 0.4rem 0; max-width: 44rem; }
+.footer .disclaimer { margin-top: 1rem; font-weight: 600; }
+@media (max-width: 30rem) { .days legend { float: none; width: 100%; } }
+.row-note { display: block; font-weight: 400; font-size: 0.875rem; color: var(--text-soft); }
+.alerts-table .group-row th { padding-top: 1.1rem; font-weight: 700; color: var(--text); text-align: left; }
+.alerts-table tbody th[scope='row'] { font-weight: 400; padding-left: 0.75rem; }
+
+/* short phones (e.g. 375 x 667): the same hero, tighter, so the top of the next section still shows */
+@media (max-width: 47.99rem) and (max-height: 740px) {
+  .hero { --below: calc(var(--roofs) + 1.25rem); --sun: min(calc(var(--below) * 0.95), 42vw); }
+  .hero-inner { padding-bottom: calc(var(--below) + 0.75rem); }
+  .topbar { row-gap: 0.5rem; }
+  .hero-forecast { margin-top: 1rem; }
+  .hero-number-label { margin-top: 0.6rem; }
+  .hero-number { font-size: clamp(6rem, min(38vw, 17svh), 19rem); margin-top: 0.4rem; }
+  .hero-category { margin-top: 0.8rem; }
+  .hero .scale { margin-top: 1rem; }
+  .hero-warning { margin-top: 1rem; gap: 0.5rem; }
+  .hero-warning-detail, .hero-today { font-size: 1rem; line-height: 1.4; }
+  .hero-today { margin-top: 0.75rem; }
+}
+
+/* space between paragraphs in the sections (the reset removes it); :where keeps this weaker than any class rule */
+:where(.section-inner) p { margin: 0.75rem 0 0; }
+:where(.section-inner) > p:first-child, :where(.section-inner) h2 + p { margin-top: 0; }
+.row-note { white-space: nowrap; }
+
+/* city list: grey for the bands a city is not in (only its own band has its CPCB colour) */
+.scale-mini .scale-band { background: var(--band-neutral); }
+.page { --band-neutral: #d9dee2; }
+.page-dark { --band-neutral: #3b4550; }
+/* city list badges: letters centred in the box, as in the hero */
+.city-warning { display: inline-flex; align-items: center; min-height: 1.5rem; box-sizing: border-box; padding: 0 0.45rem; }
+.city-warning > span { text-box: trim-both cap alphabetic; }
+/* two columns of cities on wide screens, read down the first column then the second (worst first) */
+@media (min-width: 64rem) {
+  .cities { columns: 2; column-gap: 2.5rem; max-width: none; border-top: 0; }
+  .cities li { break-inside: avoid; border-top: 1px solid var(--rule); }
+  .cities .city-row { border-bottom: 0; }
+}
+
+/* "Show the numbers as a table": a clear button with an arrow that turns when it opens */
+.table-toggle summary {
+  list-style: none; display: inline-flex; gap: 0.6rem; align-items: center;
+  padding: 0 1rem; border: 2px solid var(--text); border-radius: 999px; min-height: 2.75rem; box-sizing: border-box;
+}
+.table-toggle summary::-webkit-details-marker { display: none; }
+.table-toggle summary::before {
+  content: ''; width: 0; height: 0; border-left: 0.45rem solid currentColor;
+  border-top: 0.32rem solid transparent; border-bottom: 0.32rem solid transparent; transition: transform 0.15s;
+}
+.table-toggle[open] summary::before { transform: rotate(90deg); }
+.table-toggle summary:hover { background: var(--hover); }
+.table-toggle summary > span { text-box: trim-both cap alphabetic; }
+.table-toggle[open] summary { margin-bottom: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .table-toggle summary::before { transition: none; } }
+
+/* ---------------- wide screens: related parts side by side (phones keep one column, same order) ---------------- */
+@media (min-width: 72rem) {
+  .hero-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); column-gap: 4rem; align-items: start; }
+  /* the reasons on the sky use the hero's ink colours, whose contrast is tested at every AQI (sky.test.ts) */
+  .hero-aside { --text: var(--ink); --text-soft: var(--ink-soft); color: var(--ink); margin-top: clamp(1.75rem, 5vh, 4.5rem); }
+  .hero-aside-title { margin: 0 0 0.75rem; font-size: 1.6rem; font-weight: 700; font-stretch: 90%; line-height: 1.15; }
+  .hero-aside .lead { font-size: 1rem; margin: 0; color: var(--ink-soft); }
+  .hero-aside p { margin: 0.6rem 0 0; }
+  .hero-aside .subhead { margin-top: 1.25rem; font-size: 1.05rem; }
+  .hero-aside .reasons { gap: 0.6rem; }
+  .hero-aside .reason { grid-template-columns: minmax(0, 1fr) 7rem; grid-template-areas: 'name bar' 'text text'; row-gap: 0.15rem; }
+  .hero-aside .reason-name { grid-area: name; }
+  .hero-aside .reason-track { grid-area: bar; }
+  .hero-aside .reason-text { grid-area: text; color: var(--ink-soft); }
+}
+@media (min-width: 64rem) {
+  .perf-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; align-items: start; }
+}

@@ -35,6 +35,10 @@ EVAL = FROZEN["evaluation"]
 
 test = pd.read_csv(SOURCE, parse_dates=["date"])
 cities = list(dict.fromkeys(test["city"]))
+rows_per_city = test.groupby("city").size()
+if rows_per_city.nunique() != 1:
+    sys.exit(f"STOP: cities have different numbers of test days: {rows_per_city.to_dict()}")
+days_per_city = int(rows_per_city.iloc[0])
 
 # ---------- 1. the small committed file ----------
 export = pd.DataFrame({
@@ -84,14 +88,18 @@ summary = {
     "cities": len(cities),
     "alert_cutoff_model": CUTOFF,
     "alert_cutoff_persistence": PERSIST_CUTOFF,
+    # days per city: every city has the same number of test days (checked below)
+    "days_per_city": days_per_city,
+    # MAE values are NOT rounded here. Rounding here and again on the website gave numbers that differed from the
+    # report (5.45 -> 5.5 where the report says 5.4). Whoever shows them rounds once, like the report does.
     "mae": {
-        "avg_city_model": round(avg_model, 2),
-        "avg_city_persistence": round(avg_pers, 2),
-        "improvement": round(gain, 2),
-        "improvement_95_interval": [round(low, 2), round(high, 2)],
+        "avg_city_model": avg_model,
+        "avg_city_persistence": avg_pers,
+        "improvement": gain,
+        "improvement_95_interval": [low, high],
         "interval_method": f"block bootstrap, {EVAL['bootstrap_block_days']}-day blocks, all cities kept together, "
                            f"{EVAL['bootstrap_reps']} repeats, seed {EVAL['bootstrap_seed']}",
-        "per_city": {c: {"model": round(model_city[c], 2), "persistence": round(pers_city[c], 2)} for c in cities},
+        "per_city": {c: {"model": float(model_city[c]), "persistence": float(pers_city[c])} for c in cities},
         "cities_where_model_wins": len(cities) - len(losers),
     },
     "alert": {name: {"model": counts(warning_counts(q["actual"], q["model"], ALERT, CUTOFF)),
@@ -126,6 +134,8 @@ expected_lines = [
     f"MAE improvement over persistence: {gain:+.2f}, 95% block-bootstrap interval [{low:+.2f}, {high:+.2f}]",
     f"| All except Delhi | P {alert_ex['precision']:.0%} R {alert_ex['recall']:.0%} · "
     f"TP {alert_ex['tp']} FP {alert_ex['fp']} FN {alert_ex['fn']}",
+    # every per-city MAE row, exactly as the report prints it (1 decimal)
+    *(f"| {c} | {days_per_city} | {model_city[c]:.1f} / {pers_city[c]:.1f} /" for c in cities),
     f"| Model, frozen cutoff | {new_alert['delhi']['caught']} / {new_alert['delhi']['new_days']} | "
     f"{new_alert['other_9_cities']['caught']} / {new_alert['other_9_cities']['new_days']} | "
     f"{new_alert['all_cities']['caught']} / {new_alert['all_cities']['new_days']} |",
@@ -140,7 +150,8 @@ if round(avg_city_mae(rounded, "model"), 2) != round(avg_model, 2):
 
 export.to_csv(OUT_CSV, index=False, lineterminator="\n")
 OUT_JSON.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"Checked against {REPORT.relative_to(ROOT)}: all {len(expected_lines)} lines match.")
+print(f"Checked against {REPORT.relative_to(ROOT)}: all {len(expected_lines)} lines match "
+      f"(including the {len(cities)} per-city MAE rows).")
 print(f"Wrote {OUT_CSV.relative_to(ROOT)} ({len(export)} rows, {OUT_CSV.stat().st_size / 1024:.0f} KB)")
 print(f"Wrote {OUT_JSON.relative_to(ROOT)} ({OUT_JSON.stat().st_size / 1024:.1f} KB)")
 print(f"Average city MAE {avg_model:.2f} vs persistence {avg_pers:.2f}; improvement {gain:+.2f} [{low:+.2f}, {high:+.2f}]")

@@ -16,9 +16,15 @@
     "font-check": "node preview/font-check.mjs",
     "predev": "npm run fonts",
     "prebuild": "npm run fonts",
+    "pretypecheck": "npm run fonts",
     "pretest": "npm run fonts",
     "predesign-previews": "npm run fonts",
-    "prefont-check": "npm run fonts"
+    "prefont-check": "npm run fonts",
+    "page-screenshots": "node preview/page-screenshots.mjs",
+    "hero-checks": "node preview/hero-checks.mjs",
+    "prehero-checks": "npm run fonts",
+    "prepage-screenshots": "npm run build",
+    "social-image": "node preview/social-image.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "5.3.1",
@@ -41,7 +47,6 @@
     "jsdom": "31.3.0",
     "openapi-typescript": "7.13.0",
     "oxlint": "1.99.0",
-    "subset-font": "2.10.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vite": "8.4.5",

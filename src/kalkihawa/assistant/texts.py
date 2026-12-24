@@ -1,0 +1,98 @@
+"""Every fixed sentence the assistant can say, in English, Hindi and Hinglish (Hindi in Latin letters).
+
+The fixed template is built ONLY from these sentences and the tool results, so its numbers always come from
+get_forecast. Hindi and Hinglish are marked REVIEW = "pending" for the project owner to check.
+"""
+REVIEW = {"hi": "pending", "hinglish": "pending"}
+
+CITY_HI = {  # same spellings as frontend/src/i18n/strings.ts (also pending review there)
+    "Jaipur": "जयपुर", "Delhi": "दिल्ली", "Mumbai": "मुंबई", "Kolkata": "कोलकाता", "Chennai": "चेन्नई",
+    "Bengaluru": "बेंगलुरु", "Hyderabad": "हैदराबाद", "Lucknow": "लखनऊ", "Patna": "पटना", "Ahmedabad": "अहमदाबाद",
+}
+CATEGORY = {
+    "Good": {"hi": "अच्छा", "hinglish": "Good (achha)"},
+    "Satisfactory": {"hi": "संतोषजनक", "hinglish": "Satisfactory (santoshjanak)"},
+    "Moderate": {"hi": "मध्यम", "hinglish": "Moderate (madhyam)"},
+    "Poor": {"hi": "ख़राब", "hinglish": "Poor (kharab)"},
+    "Very Poor": {"hi": "बहुत ख़राब", "hinglish": "Very Poor (bahut kharab)"},
+    "Severe": {"hi": "गंभीर", "hinglish": "Severe (gambhir)"},
+}
+REASON_GROUP = {
+    "todays_level": {"en": "Today's AQI level", "hi": "आज का AQI स्तर", "hinglish": "aaj ka AQI level"},
+    "recent_aqi": {"en": "AQI of the last 7 days", "hi": "पिछले 7 दिनों का AQI", "hinglish": "pichhle 7 din ka AQI"},
+    "temperature": {"en": "Forecast temperature", "hi": "तापमान का पूर्वानुमान", "hinglish": "temperature ka forecast"},
+    "humidity": {"en": "Forecast humidity", "hi": "नमी का पूर्वानुमान", "hinglish": "humidity ka forecast"},
+    "wind_speed": {"en": "Forecast wind speed", "hi": "हवा की रफ़्तार का पूर्वानुमान", "hinglish": "hawa ki speed ka forecast"},
+    "wind_direction": {"en": "Forecast wind direction", "hi": "हवा की दिशा का पूर्वानुमान", "hinglish": "hawa ki disha ka forecast"},
+    "rain": {"en": "Forecast rain", "hi": "बारिश का पूर्वानुमान", "hinglish": "baarish ka forecast"},
+    "season": {"en": "Time of year", "hi": "साल का समय", "hinglish": "saal ka samay"},
+    "city": {"en": "The city itself", "hi": "शहर ख़ुद", "hinglish": "shehar khud"},
+}
+
+TEXT = {
+    "forecast": {
+        "en": "{city}, tomorrow ({date}): predicted AQI {aqi}, {category}.",
+        "hi": "{city}, कल ({date}): अनुमानित AQI {aqi}, {category}।",
+        "hinglish": "{city}, kal ({date}): predicted AQI {aqi}, {category}.",
+    },
+    "today": {
+        "en": "Today's AQI: {today}.",
+        "hi": "आज का AQI: {today}।",
+        "hinglish": "Aaj ka AQI: {today}.",
+    },
+    "warning_Alert": {
+        "en": "Alert: Poor or worse air (above 200) may come.",
+        "hi": "चेतावनी: ख़राब या उससे बुरी हवा (200 से ऊपर) आ सकती है।",
+        "hinglish": "Alert: Poor ya usse buri hawa (200 se upar) aa sakti hai.",
+    },
+    "warning_Caution": {
+        "en": "Caution: predicted above 100 (Moderate or worse).",
+        "hi": "सावधानी: 100 से ऊपर का अनुमान (मध्यम या उससे बुरा)।",
+        "hinglish": "Caution: 100 se upar ka anumaan (Moderate ya usse bura).",
+    },
+    "warning_none": {
+        # never "safe": no warning only means the forecast is 100 or below
+        "en": "No warning: the forecast is 100 or below. This is a forecast and it can be wrong.",
+        "hi": "कोई चेतावनी नहीं: अनुमान 100 या उससे कम है। यह अनुमान है, ग़लत भी हो सकता है।",
+        "hinglish": "Koi warning nahi: anumaan 100 ya usse kam hai. Yeh forecast hai, galat bhi ho sakta hai.",
+    },
+    "reasons_intro": {
+        "en": "The model's reasons (not proven causes), compared with today:",
+        "hi": "मॉडल के कारण (साबित हुई वजहें नहीं), आज की तुलना में:",
+        "hinglish": "Model ke kaaran (saabit wajah nahi), aaj ke mukable:",
+    },
+    "push_up": {"en": "{label} pushes AQI up by {size}", "hi": "{label} AQI को {size} ऊपर धकेलता है",
+                "hinglish": "{label} AQI ko {size} upar dhakelta hai"},
+    "push_down": {"en": "{label} pushes AQI down by {size}", "hi": "{label} AQI को {size} नीचे धकेलता है",
+                  "hinglish": "{label} AQI ko {size} neeche dhakelta hai"},
+    "health": {
+        "en": "CPCB's health statement for {category} air: \"{statement}\" (source: CPCB daily AQI bulletin).",
+        "hi": "{category} हवा के लिए CPCB का स्वास्थ्य कथन (आधिकारिक हिंदी पाठ अभी सत्यापित नहीं, इसलिए अंग्रेज़ी में): \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
+        "hinglish": "{category} hawa ke liye CPCB ka health statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
+    },
+    "no_medical": {
+        "en": "I can't give medical advice, a diagnosis or medicine advice. Please ask a doctor.",
+        "hi": "यहाँ डॉक्टरी सलाह, जाँच या दवा की सलाह नहीं दी जाती। कृपया डॉक्टर से पूछें।",
+        "hinglish": "Yahan medical advice, diagnosis ya dawai ki salah nahi di jaati. Kripya doctor se poochhein.",
+    },
+    "no_forecast": {
+        "en": "There is no forecast for tomorrow for {city} yet. It is made after 18:00 IST, once today's CPCB bulletin is out.",
+        "hi": "{city} के लिए कल का अनुमान अभी नहीं है। यह शाम 18:00 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
+        "hinglish": "{city} ke liye kal ka forecast abhi nahi hai. Yeh 18:00 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
+    },
+    "unknown_city": {
+        "en": "KalKiHawa only covers these 10 cities: {cities}.",
+        "hi": "कल की हवा सिर्फ़ इन 10 शहरों के लिए है: {cities}।",
+        "hinglish": "KalKiHawa sirf in 10 shehron ke liye hai: {cities}.",
+    },
+    "off_topic": {
+        "en": "I can only answer questions about tomorrow's air quality forecast for 10 Indian cities.",
+        "hi": "यहाँ सिर्फ़ 10 भारतीय शहरों के कल की हवा के अनुमान से जुड़े सवालों के जवाब दिए जाते हैं।",
+        "hinglish": "Yahan sirf 10 Indian shehron ke kal ki hawa ke forecast se jude sawalon ke jawab diye jaate hain.",
+    },
+    "unavailable": {
+        "en": "The forecast service is not reachable right now. Please try again later.",
+        "hi": "अनुमान की सेवा अभी उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+        "hinglish": "Forecast service abhi available nahi hai. Kripya baad mein try karein.",
+    },
+}

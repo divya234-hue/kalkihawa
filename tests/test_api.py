@@ -240,9 +240,29 @@ def test_committed_test_files_match_their_summary():
     for r in rows:
         by_city.setdefault(r["city"], []).append(abs(float(r["predicted"]) - int(r["actual"])))
     avg = sum(sum(v) / len(v) for v in by_city.values()) / len(by_city)
-    assert round(avg, 2) == summary["mae"]["avg_city_model"] == 13.16
-    assert summary["mae"]["avg_city_persistence"] == 15.72 and summary["mae"]["improvement_95_interval"] == [2.07, 3.07]
+    # the CSV keeps predictions to 2 decimals; the summary keeps the full-precision MAE (rounded only when shown)
+    assert round(avg, 2) == round(summary["mae"]["avg_city_model"], 2) == 13.16
+    assert round(summary["mae"]["avg_city_persistence"], 2) == 15.72
+    assert [round(x, 2) for x in summary["mae"]["improvement_95_interval"]] == [2.07, 3.07]
+    assert summary["days_per_city"] == 355 and summary["cities"] == 10
     assert summary["new_alert_days"]["model"]["other_9_cities"] == {"new_days": 38, "caught": 5}
+
+
+def test_every_test_number_the_website_shows_matches_the_committed_report():
+    """The website rounds each summary number ONCE, to the report's own precision: per-city MAE to 1 decimal,
+    the averages, improvement and interval to 2. Each of those strings must appear in the report as printed."""
+    summary = json.loads(TEST_SUMMARY_FILE.read_text(encoding="utf-8"))
+    report = (ROOT / "reports" / "phase3b_test_results.md").read_text(encoding="utf-8")
+    mae = summary["mae"]
+    for city, m in mae["per_city"].items():
+        row = f"| {city} | {summary['days_per_city']} | {m['model']:.1f} / {m['persistence']:.1f} /"
+        assert row in report, row
+    assert f"**{mae['avg_city_model']:.2f} / {mae['avg_city_persistence']:.2f} /" in report
+    low, high = mae["improvement_95_interval"]
+    assert f"MAE improvement over persistence: {mae['improvement']:+.2f}, 95% block-bootstrap interval [{low:+.2f}, {high:+.2f}]" in report
+    # the two numbers that used to be wrong on the page because of double rounding
+    assert f"{mae['per_city']['Hyderabad']['model']:.1f}" == "5.4"
+    assert f"{mae['per_city']['Bengaluru']['persistence']:.1f}" == "9.9"
 
 
 # ---------------- local Docker test database ----------------

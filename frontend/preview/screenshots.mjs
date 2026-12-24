@@ -1,12 +1,11 @@
 // DESIGN PREVIEW screenshots of the hero (sample numbers). npm run design-previews
 // Starts the Vite dev server, opens preview/hero.html in Microsoft Edge (installed on Windows) with Playwright,
-// and saves PNGs to design-previews/. It also checks that the text stays inside the part of the sky whose
-// contrast is tested (the top TEXT_ZONE_END of the hero).
+// and saves PNGs to design-previews/. It also checks that the text ends above the haze band at the bottom of the
+// hero (--below), so it stays on the part of the sky whose contrast is tested. (npm run hero-checks checks more.)
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
-const TEXT_ZONE_END = 0.68;
 const OUT = 'design-previews';
 const SHOTS = [];
 for (const aqi of [60, 150, 330]) {
@@ -29,18 +28,24 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const check = await page.evaluate(() => {
-      const hero = document.querySelector('.hero').getBoundingClientRect();
+      const heroEl = document.querySelector('.hero');
+      const hero = heroEl.getBoundingClientRect();
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;height:var(--below)';
+      heroEl.append(probe);
+      const bandTop = hero.bottom - probe.getBoundingClientRect().height;
+      probe.remove();
       const text = document.querySelector('.hero-today').getBoundingClientRect();
       const font = getComputedStyle(document.querySelector('.hero-number')).fontFamily;
       const fontOk = document.fonts.check('800 100px "Anek Devanagari Variable"', '0123456789 कल');
-      return { textEnd: (text.bottom - hero.top) / hero.height, font, fontOk };
+      return { space: bandTop - text.bottom, font, fontOk };
     });
     const name = `hero-aqi${s.aqi}-${s.device}-${s.theme}${s.lang === 'hi' ? '-hindi' : ''}.png`;
     await page.screenshot({ path: `${OUT}/${name}` });
-    const inside = check.textEnd <= TEXT_ZONE_END;
+    const inside = check.space >= 0;
     if (!inside || !check.fontOk) failures++;
-    console.log(`${name.padEnd(40)} text ends at ${(check.textEnd * 100).toFixed(0)}% of the hero `
-      + `(limit ${TEXT_ZONE_END * 100}%) ${inside ? 'OK' : 'TOO LOW'}; font loaded: ${check.fontOk}`);
+    console.log(`${name.padEnd(40)} text ends ${check.space.toFixed(0)}px above the haze band ${inside ? 'OK' : 'TOO LOW'}; `
+      + `font loaded: ${check.fontOk}`);
     await page.close();
   }
 } finally {

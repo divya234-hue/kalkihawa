@@ -8,7 +8,7 @@ COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
 # Only what the API reads: its code, the city list, and the committed 2026 test files.
-COPY src/kalkihawa/__init__.py src/kalkihawa/config.py src/kalkihawa/categories.py src/kalkihawa/
+COPY src/kalkihawa/__init__.py src/kalkihawa/config.py src/kalkihawa/categories.py src/kalkihawa/monitoring.py src/kalkihawa/
 COPY src/kalkihawa/api/ src/kalkihawa/api/
 COPY config/cities.json config/
 COPY reports/phase3b_test_predictions.csv reports/phase3b_test_summary.json reports/

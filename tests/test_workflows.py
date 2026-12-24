@@ -96,3 +96,36 @@ def test_grep_reads_both_requirements_files_without_file_names():
     line = install_line()
     assert "grep -hE" in line and "requirements.txt" in line and "requirements-api.txt" in line
     assert grep_packages(line)["python-dotenv"] == "python-dotenv==1.2.4"
+
+
+# ---------------- the CI workflow (tests and build on every push) ----------------
+CI = ROOT / ".github" / "workflows" / "ci.yml"
+
+
+def test_ci_runs_on_push_and_pull_request_without_secrets():
+    text = CI.read_text(encoding="utf-8")
+    assert "\n  push:" in text and "\n  pull_request:" in text
+    assert "secrets." not in text            # no GitHub Secrets at all
+    assert "contents: read" in text          # read-only token
+    assert "DATABASE_URL: postgresql://ci:" in text and "neon" not in text.lower()
+
+
+def test_ci_runs_the_database_tests_against_a_throwaway_test_database():
+    text = CI.read_text(encoding="utf-8")
+    assert "image: postgres:" in text
+    url = re.search(r"TEST_DATABASE_URL: (\S+)", text).group(1)
+    assert url.startswith("postgresql://") and url.endswith("/kalkihawa_test")  # tests only wipe *_test databases
+    assert 'grep -q "SKIPPED"' in text      # a skipped database test fails the job
+
+
+def test_ci_never_runs_the_live_downloads_or_the_final_test():
+    text = CI.read_text(encoding="utf-8")
+    for script in ("live_check.py", "daily_job.py", "final_test.py", "db_setup.py"):
+        assert script not in text
+
+
+def test_ci_checks_the_website_and_the_docker_image():
+    text = CI.read_text(encoding="utf-8")
+    for step in ("npm ci", "npm run lint", "npm run typecheck", "npm test", "npm run build", "npx playwright test",
+                 "docker build"):
+        assert step in text, step

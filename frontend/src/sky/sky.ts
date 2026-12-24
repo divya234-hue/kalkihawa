@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark';
 
 export interface Sky {
   top: string; // gradient colour at the top of the hero
-  middle: string; // ... at TEXT_ZONE_END, where the text area ends
+  middle: string; // ... where the text area ends and the haze band begins
   horizon: string; // ... at the bottom, behind the rooftops
   ink: string; // text colour chosen for this sky
   inkSoft: string; // secondary text colour (still AA on this sky)
@@ -20,7 +20,8 @@ export interface Sky {
   roofs: string; // colour of the near rooftops
 }
 
-export const TEXT_ZONE_END = 0.68; // text sits in the top 68% of the hero; haze bands stay below it
+// The text sits ABOVE the haze band: the gradient runs top -> middle over the text area, and middle -> horizon
+// over the band at the bottom (rooftops, haze, low sun). Its height is set in CSS (--below in index.css).
 export const DUST_MAX = 0.22;
 export const MIN_CONTRAST = 4.5; // WCAG AA for normal text
 
@@ -77,8 +78,8 @@ function baseStops(aqi: number) {
   return { top: mix(lo.top, hi.top, t), middle: mix(lo.middle, hi.middle, t), horizon: mix(lo.horizon, hi.horizon, t) };
 }
 
-// The colours that can sit behind the text: the gradient from top to TEXT_ZONE_END, with and without the
-// dust on top, and with the sun's disc on top (on a phone the sun can sit right next to the big number).
+// The colours that can sit behind the text: the gradient from top to middle, with and without the
+// dust on top, and with the sun on top (its glow can reach the lowest lines of text on some screens).
 type Backdrop = Pick<Sky, 'top' | 'middle' | 'dust' | 'dustOpacity'> & Partial<Pick<Sky, 'sunCore' | 'sunOpacity'>>;
 export function textBackgrounds(sky: Backdrop): string[] {
   const samples: string[] = [];
@@ -97,6 +98,18 @@ export const worstContrast = (ink: string, backgrounds: string[]) =>
 export function skyFor(aqi: number, theme: Theme = 'light'): Sky {
   const level = clamp01(aqi / 420); // 0 = clean, 1 = worst
   const stops = baseStops(aqi);
+  const dustOpacity = DUST_MAX * clamp01((aqi - 60) / 300); // no visible dust on a clean day
+  return finishSky(stops, level, dustOpacity, true, theme);
+}
+
+/** A plain, even sky for pages with NO forecast to show (loading, error, no forecast for tomorrow):
+ *  no sun, no dust, a little haze. It must never hint at an AQI that is not there. */
+export function neutralSky(theme: Theme = 'light'): Sky {
+  return finishSky({ top: '#9aa7b1', middle: '#c3cad0', horizon: '#dde1e4' }, 0.15, 0, false, theme);
+}
+
+function finishSky(stops: { top: string; middle: string; horizon: string }, level: number, dustOpacity: number,
+  withSun: boolean, theme: Theme): Sky {
   let { top, middle, horizon } = stops;
   if (theme === 'dark') {
     // evening version of the same sky; heavy smog keeps more of its brown so dark mode still tells the story
@@ -105,7 +118,6 @@ export function skyFor(aqi: number, theme: Theme = 'light'): Sky {
     horizon = mix(horizon, NIGHT, 0.55 - 0.2 * level);
   }
   const dust = theme === 'dark' ? mix('#b0916a', NIGHT, 0.5) : '#b8996c';
-  const dustOpacity = DUST_MAX * clamp01((aqi - 60) / 300); // no visible dust on a clean day
 
   // Pick the text colour that reads best. If neither reaches AA (mid-tone skies around AQI 250),
   // deepen the sky step by step until light text does. The sky still gets steadily darker as AQI rises.
@@ -130,11 +142,11 @@ export function skyFor(aqi: number, theme: Theme = 'light'): Sky {
   }
   const inkSoft = soft(choice.ink);
 
-  // The sun may not make text unreadable: dim it until both text colours still pass on top of it.
-  // Clear day: a white-gold sun. Under smog (light text on a dark sky) it becomes a dull rust disc,
-  // as it looks through heavy haze, which also keeps light text readable on top of it.
+  // The sun sits low, in the haze above the rooftops, away from the text. Its light may still reach the
+  // lowest lines of text on some screens, so it is dimmed until both text colours still pass on top of it.
+  // Clear day: a white-gold sun. Under smog (light text on a dark sky) it becomes a dull rust disc.
   const sunCore = choice.ink === LIGHT_INK && theme === 'light' ? mix('#8a4422', '#6e3a20', level) : mix('#fffbe8', '#f1c98a', level);
-  let sunOpacity = theme === 'dark' ? 0.35 - level * 0.2 : 1 - level * 0.62;
+  let sunOpacity = !withSun ? 0 : theme === 'dark' ? 0.35 - level * 0.2 : 1 - level * 0.62;
   const passes = (op: number) => {
     const bg = textBackgrounds({ top, middle, dust, dustOpacity, sunCore, sunOpacity: op });
     return Math.min(worstContrast(choice.ink, bg), worstContrast(inkSoft, bg)) >= MIN_CONTRAST;

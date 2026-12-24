@@ -31,9 +31,13 @@ function hindiTexts(): string[] {
       else if (Array.isArray(hi)) hi.forEach((h) => out.add(String(h)));
       else if (typeof hi === 'function') {
         const fn = hi as (...a: unknown[]) => string;
-        const argSets = SAMPLE_ARGS[fn.length];
-        if (!argSets) throw new Error(`font-check: no sample arguments for a Hindi function with ${fn.length} arguments`);
-        for (const args of argSets) out.add(fn(...args));
+        // the hand-picked samples for this number of arguments, plus all-number and all-word versions,
+        // so every fixed Hindi word inside any function (whatever it takes) is drawn at least once
+        const generic: unknown[][] = [
+          Array.from({ length: fn.length }, (_, i) => [207, 12, 3, 30][i % 4]),
+          Array.from({ length: fn.length }, () => 'जयपुर'),
+        ];
+        for (const args of [...(SAMPLE_ARGS[fn.length] ?? []), ...generic]) out.add(fn(...args));
       }
       return;
     }

@@ -170,6 +170,25 @@
           }
         }
       }
+    },
+    "/api/v1/monitoring": {
+      "get": {
+        "summary": "Monitoring",
+        "description": "Read-only health of the live record: accuracy, missed days, late runs, weather lead. Warns only.",
+        "operationId": "monitoring_api_v1_monitoring_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -705,6 +724,303 @@
           "persistence_mae"
         ],
         "title": "LiveCityAccuracy"
+      },
+      "MissedDay": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "bulletin_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bulletin Date"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "bulletin_date",
+          "target_date",
+          "reason"
+        ],
+        "title": "MissedDay"
+      },
+      "MonitoringAccuracy": {
+        "properties": {
+          "city_days": {
+            "type": "integer",
+            "title": "City Days"
+          },
+          "cities": {
+            "type": "integer",
+            "title": "Cities"
+          },
+          "model_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Mae"
+          },
+          "persistence_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence Mae"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "too few to judge",
+              "model better",
+              "model worse",
+              "tie"
+            ],
+            "title": "Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_days",
+          "cities",
+          "model_mae",
+          "persistence_mae",
+          "verdict"
+        ],
+        "title": "MonitoringAccuracy"
+      },
+      "MonitoringCity": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "city_days": {
+            "type": "integer",
+            "title": "City Days"
+          },
+          "model_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Mae"
+          },
+          "persistence_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persistence Mae"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "too few to judge",
+              "model better",
+              "model worse",
+              "tie"
+            ],
+            "title": "Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "city_days",
+          "model_mae",
+          "persistence_mae",
+          "verdict"
+        ],
+        "title": "MonitoringCity"
+      },
+      "MonitoringLate": {
+        "properties": {
+          "job_runs_after_21": {
+            "type": "integer",
+            "title": "Job Runs After 21"
+          },
+          "late_predictions": {
+            "type": "integer",
+            "title": "Late Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_runs_after_21",
+          "late_predictions"
+        ],
+        "title": "MonitoringLate"
+      },
+      "MonitoringMissed": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "last_30_days": {
+            "type": "integer",
+            "title": "Last 30 Days"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/MissedDay"
+            },
+            "type": "array",
+            "title": "Recent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "last_30_days",
+          "recent"
+        ],
+        "title": "MonitoringMissed"
+      },
+      "MonitoringResponse": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "min_city_days_to_judge": {
+            "type": "integer",
+            "title": "Min City Days To Judge"
+          },
+          "live_all_time": {
+            "$ref": "#/components/schemas/MonitoringAccuracy"
+          },
+          "live_last_30_days": {
+            "$ref": "#/components/schemas/MonitoringAccuracy"
+          },
+          "per_city": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoringCity"
+            },
+            "type": "array",
+            "title": "Per City"
+          },
+          "missed": {
+            "$ref": "#/components/schemas/MonitoringMissed"
+          },
+          "late": {
+            "$ref": "#/components/schemas/MonitoringLate"
+          },
+          "weather_lead": {
+            "$ref": "#/components/schemas/MonitoringWeatherLead"
+          },
+          "job_runs": {
+            "type": "integer",
+            "title": "Job Runs"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "today",
+          "min_city_days_to_judge",
+          "live_all_time",
+          "live_last_30_days",
+          "per_city",
+          "missed",
+          "late",
+          "weather_lead",
+          "job_runs",
+          "warnings",
+          "note"
+        ],
+        "title": "MonitoringResponse"
+      },
+      "MonitoringWeatherLead": {
+        "properties": {
+          "predictions": {
+            "type": "integer",
+            "title": "Predictions"
+          },
+          "share_of_hours_not_day1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Of Hours Not Day1"
+          },
+          "average_hours_not_day1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Hours Not Day1"
+          },
+          "normal_hours_not_day1": {
+            "type": "integer",
+            "title": "Normal Hours Not Day1"
+          },
+          "predictions_above_normal": {
+            "type": "integer",
+            "title": "Predictions Above Normal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predictions",
+          "share_of_hours_not_day1",
+          "average_hours_not_day1",
+          "normal_hours_not_day1",
+          "predictions_above_normal"
+        ],
+        "title": "MonitoringWeatherLead"
       },
       "OverviewItem": {
         "properties": {

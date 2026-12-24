@@ -106,6 +106,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monitoring
+         * @description Read-only health of the live record: accuracy, missed days, late runs, weather lead. Warns only.
+         */
+        get: operations["monitoring_api_v1_monitoring_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -289,6 +309,109 @@ export interface components {
             model_mae: number;
             /** Persistence Mae */
             persistence_mae: number;
+        };
+        /** MissedDay */
+        MissedDay: {
+            /** City */
+            city: string;
+            /**
+             * Bulletin Date
+             * Format: date
+             */
+            bulletin_date: string;
+            /**
+             * Target Date
+             * Format: date
+             */
+            target_date: string;
+            /** Reason */
+            reason: string;
+        };
+        /** MonitoringAccuracy */
+        MonitoringAccuracy: {
+            /** City Days */
+            city_days: number;
+            /** Cities */
+            cities: number;
+            /** Model Mae */
+            model_mae: number | null;
+            /** Persistence Mae */
+            persistence_mae: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "too few to judge" | "model better" | "model worse" | "tie";
+        };
+        /** MonitoringCity */
+        MonitoringCity: {
+            /** City */
+            city: string;
+            /** City Days */
+            city_days: number;
+            /** Model Mae */
+            model_mae: number | null;
+            /** Persistence Mae */
+            persistence_mae: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "too few to judge" | "model better" | "model worse" | "tie";
+        };
+        /** MonitoringLate */
+        MonitoringLate: {
+            /** Job Runs After 21 */
+            job_runs_after_21: number;
+            /** Late Predictions */
+            late_predictions: number;
+        };
+        /** MonitoringMissed */
+        MonitoringMissed: {
+            /** Total */
+            total: number;
+            /** Last 30 Days */
+            last_30_days: number;
+            /** Recent */
+            recent: components["schemas"]["MissedDay"][];
+        };
+        /** MonitoringResponse */
+        MonitoringResponse: {
+            /** Model Version */
+            model_version: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Min City Days To Judge */
+            min_city_days_to_judge: number;
+            live_all_time: components["schemas"]["MonitoringAccuracy"];
+            live_last_30_days: components["schemas"]["MonitoringAccuracy"];
+            /** Per City */
+            per_city: components["schemas"]["MonitoringCity"][];
+            missed: components["schemas"]["MonitoringMissed"];
+            late: components["schemas"]["MonitoringLate"];
+            weather_lead: components["schemas"]["MonitoringWeatherLead"];
+            /** Job Runs */
+            job_runs: number;
+            /** Warnings */
+            warnings: string[];
+            /** Note */
+            note: string;
+        };
+        /** MonitoringWeatherLead */
+        MonitoringWeatherLead: {
+            /** Predictions */
+            predictions: number;
+            /** Share Of Hours Not Day1 */
+            share_of_hours_not_day1: number | null;
+            /** Average Hours Not Day1 */
+            average_hours_not_day1: number | null;
+            /** Normal Hours Not Day1 */
+            normal_hours_not_day1: number;
+            /** Predictions Above Normal */
+            predictions_above_normal: number;
         };
         /** OverviewItem */
         OverviewItem: {
@@ -525,6 +648,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PerformanceResponse"];
+                };
+            };
+        };
+    };
+    monitoring_api_v1_monitoring_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringResponse"];
                 };
             };
         };
