@@ -1,16 +1,16 @@
 # The daily live job (Phase 4A). Saves predictions to the database in the secret DATABASE_URL.
 #
-# NOT LIVE YET: the schedule below is commented out. Follow docs/going_live.md, then remove the "#"s.
+# LIVE: the schedule below runs every day (see docs/going_live.md). Comment it out again to stop the job.
 # Times are UTC: 12:45 = 18:15 IST, 13:45 = 19:15 IST, 15:00 = 20:30 IST (the last run of the day).
 # GitHub may start scheduled runs late or skip them; every run is safe to repeat.
 # A failed run makes GitHub email you (Settings -> Notifications -> Actions).
 name: Daily job
 
 on:
-  # schedule:
-  #   - cron: "45 12 * * *"
-  #   - cron: "45 13 * * *"
-  #   - cron: "0 15 * * *"
+  schedule:
+    - cron: "45 12 * * *"
+    - cron: "45 13 * * *"
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
