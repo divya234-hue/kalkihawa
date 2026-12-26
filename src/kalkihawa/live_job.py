@@ -19,7 +19,7 @@ import hashlib
 import json
 import time
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time as clock_time, timedelta
 
 import pandas as pd
 
@@ -33,6 +33,10 @@ from kalkihawa.weather_data import (
 
 HISTORY_DAYS = 7          # bulletins D-6 .. D: what the AQI features need
 LIVE_UNTIL_HOUR = 21      # created at or after 21:00 IST on D = late, not counted as live
+# GitHub can start a scheduled run hours late (a 20:30 IST run once started at 01:49 IST the next day).
+# So the job decides from the actual IST time, never from which schedule fired:
+RUN_WINDOW_OPENS = clock_time(17, 30)  # a real run before 17:30 IST does nothing: today's bulletin is not out
+FINAL_RUN_FROM = clock_time(20, 15)    # a run at or after 20:15 IST is the day's final run
 MAX_RUN_SECONDS = 15 * 60  # one run's total time budget (the GitHub job limit is longer: 25 minutes)
 MIN_SECONDS_TO_START_DOWNLOAD = 10
 
@@ -283,6 +287,13 @@ def check_today(bulletin: dict, city_name: str, day: date):
     if not 0 <= aqi <= 500:
         return f"AQI {aqi} for {city_name} on {day} is outside 0-500"
     return None
+
+
+def run_window(now_ist: datetime) -> str:
+    """'outside' before 17:30 IST, 'final' from 20:15 IST, else 'normal'. Only the IST clock time counts."""
+    if now_ist.time() < RUN_WINDOW_OPENS:
+        return "outside"
+    return "final" if now_ist.time() >= FINAL_RUN_FROM else "normal"
 
 
 def now_in_ist() -> datetime:

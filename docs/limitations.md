@@ -101,3 +101,19 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
 - Hindi health guidance shows CPCB's English sentence: no official Hindi wording has been verified.
 - City and language detection in the fixed answers use simple word lists; unusual spellings may be missed (the
   answer then lists the supported cities).
+
+
+## Daily job timing (2026-12-26)
+- **GitHub started a scheduled run 5 hours late.** The 20:30 IST run of 2026-12-25 started at 01:49 IST on
+  2026-12-26 (5 h 19 min late), treated 2026-12-26 as today, got a 404 for that bulletin, skipped all 10 cities
+  and failed. It predicted nothing; its 10 "skipped" rows and one "incomplete" job run stay in the database. Since then a real run before 17:30 IST
+  does nothing and exits 0, and the "final run" is decided from the IST time (from 20:15), not from the cron line.
+- **Three outside services must work in the evening.** The Cloudflare Worker (18:20, 19:20, 20:20 IST) starts the
+  job; GitHub must then actually run it; GitHub's own schedule (18:37, 19:37, 20:37 IST) is a backup. If both
+  fail, no prediction is made that day. Predictions are never backfilled, so that day stays missing.
+- **The 20:45 IST alert depends on Healthchecks.io** and a secret ping URL. Until that is set up, a day where no
+  run started at all sends no email.
+- **The Worker's GitHub token expires.** A fine-grained token has an expiry date; after it, every dispatch fails
+  with status 401 and only GitHub's late-prone backup schedule is left. The Worker logs a warning in the last 14 days.
+- **A late backup run can still be the only run.** A run between 21:00 and 23:59 IST is saved but marked late
+  (not live), and is excluded from live accuracy.

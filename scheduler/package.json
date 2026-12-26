@@ -1,0 +1,9 @@
+{
+  "name": "kalkihawa-scheduler",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that starts the KalKiHawa daily GitHub job at 18:20, 19:20 and 20:20 IST",
+  "scripts": {
+    "test": "node --test"
+  }
+}

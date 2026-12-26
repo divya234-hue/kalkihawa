@@ -1,16 +1,20 @@
 # The daily live job (Phase 4A). Saves predictions to the database in the secret DATABASE_URL.
 #
-# LIVE: the schedule below runs every day (see docs/going_live.md). Comment it out again to stop the job.
-# Times are UTC: 12:45 = 18:15 IST, 13:45 = 19:15 IST, 15:00 = 20:30 IST (the last run of the day).
-# GitHub may start scheduled runs late or skip them; every run is safe to repeat.
+# Who starts it: mainly the Cloudflare Worker in scheduler/ (18:20, 19:20, 20:20 IST, via workflow_dispatch).
+# GitHub's own schedule below is only a BACKUP: GitHub may start scheduled runs hours late or skip them
+# (a 20:30 IST run once started at 01:49 IST the next day). So the job itself checks the IST time:
+#   before 17:30 IST a real run does nothing and exits 0; from 20:15 IST a run is the day's final run.
+# Every run is safe to repeat: predictions are insert-only, one per city, target date and model version.
+# Backup times are UTC, away from the start of the hour (busy for GitHub):
+#   13:07 = 18:37 IST, 14:07 = 19:37 IST, 15:07 = 20:37 IST.
 # A failed run makes GitHub email you (Settings -> Notifications -> Actions).
 name: Daily job
 
 on:
   schedule:
-    - cron: "45 12 * * *"
-    - cron: "45 13 * * *"
-    - cron: "0 15 * * *"
+    - cron: "7 13 * * *"
+    - cron: "7 14 * * *"
+    - cron: "7 15 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -39,22 +43,31 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Dry run (manual, default)
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) != 'false'
         env:
           HTTP_USER_AGENT: KalKiHawa-daily-job (GitHub Actions)
           PYTHONIOENCODING: utf-8
         run: python scripts/daily_job.py --dry-run
 
       - name: Real run
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        id: real
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) == 'false')
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}   # the LIMITED job user, never the owner
           HTTP_USER_AGENT: KalKiHawa-daily-job (GitHub Actions)
           PYTHONIOENCODING: utf-8
-          FINAL_RUN: ${{ github.event.schedule == '0 15 * * *' }}
+        run: python scripts/daily_job.py   # decides "outside the window" and "final run" from the IST time
+
+      # The 20:45 IST alert: Healthchecks.io emails you when this ping has NOT arrived by 20:45 IST,
+      # even if no run started at all. Ping only when all 10 cities have tomorrow's prediction.
+      # Does nothing until the secret HEALTHCHECK_PING_URL exists.
+      - name: Tell Healthchecks.io that all 10 predictions are saved
+        if: steps.real.outputs.status == 'ok'
+        env:
+          HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}
         run: |
-          if [ "$FINAL_RUN" = "true" ]; then
-            python scripts/daily_job.py --final-run
+          if [ -n "$HEALTHCHECK_PING_URL" ]; then
+            curl -fsS -m 10 --retry 5 -o /dev/null "$HEALTHCHECK_PING_URL" && echo "ping sent"
           else
-            python scripts/daily_job.py
+            echo "HEALTHCHECK_PING_URL not set: no ping"
           fi

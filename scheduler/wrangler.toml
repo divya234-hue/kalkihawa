@@ -1,0 +1,16 @@
+# Cloudflare Worker: starts the KalKiHawa daily job (see src/index.js and docs/going_live.md).
+name = "kalkihawa-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# No public web endpoint: no workers.dev address, no preview URLs, no routes (and no fetch handler in the code).
+workers_dev = false
+preview_urls = false
+
+# Cron Triggers are in UTC. IST = UTC + 5:30.
+#   12:50 UTC = 18:20 IST,  13:50 UTC = 19:20 IST,  14:50 UTC = 20:20 IST
+[triggers]
+crons = ["50 12 * * *", "50 13 * * *", "50 14 * * *"]
+
+# The GitHub token is a Worker SECRET named GITHUB_TOKEN, set with `npx wrangler secret put GITHUB_TOKEN`.
+# It is never written in this file.

@@ -129,3 +129,52 @@ def test_ci_checks_the_website_and_the_docker_image():
     for step in ("npm ci", "npm run lint", "npm run typecheck", "npm test", "npm run build", "npx playwright test",
                  "docker build"):
         assert step in text, step
+
+
+def test_ci_runs_the_scheduler_worker_tests():
+    text = CI.read_text(encoding="utf-8")
+    assert "working-directory: scheduler" in text and "node --test" in text
+
+
+# ---------------- the daily job workflow ----------------
+DAILY = ROOT / ".github" / "workflows" / "daily-job.yml"
+
+
+def ist_times(text: str) -> list:
+    times = []
+    for minute, hour in re.findall(r'- cron: "(\d+) (\d+) \* \* \*"', text):
+        total = int(hour) * 60 + int(minute) + 330   # UTC + 5:30
+        times.append((total // 60 % 24, total % 60))
+    return times
+
+
+def test_github_schedule_is_only_a_backup_inside_the_window_and_away_from_the_hour():
+    text = DAILY.read_text(encoding="utf-8")
+    times = ist_times(text)
+    assert len(times) == 3
+    for hour, minute in times:
+        assert (17, 30) <= (hour, minute) < (21, 0), (hour, minute)   # inside the 17:30-21:00 IST window
+    for minute, _ in re.findall(r'- cron: "(\d+) (\d+) \* \* \*"', text):
+        assert minute not in ("0", "00"), "GitHub is busiest at the start of the hour"
+
+
+def test_final_run_is_decided_by_the_job_not_by_which_cron_fired():
+    text = DAILY.read_text(encoding="utf-8")
+    assert "github.event.schedule" not in text and "--final-run" not in text and "FINAL_RUN" not in text
+    assert "run: python scripts/daily_job.py   #" in text
+
+
+def test_dry_run_and_real_run_read_dry_run_the_same_way_from_the_tab_and_from_the_api():
+    # From the Actions tab inputs.dry_run is a boolean; from the API (the Worker) it may be the text "false".
+    # format() turns both into the same text, so exactly one of the two steps runs.
+    text = DAILY.read_text(encoding="utf-8")
+    assert "format('{0}', inputs.dry_run) != 'false'" in text      # dry run step
+    assert "format('{0}', inputs.dry_run) == 'false'" in text      # real run step
+    assert "!inputs.dry_run" not in text
+
+
+def test_the_healthcheck_ping_needs_all_10_saved_and_keeps_its_url_secret():
+    text = DAILY.read_text(encoding="utf-8")
+    assert "if: steps.real.outputs.status == 'ok'" in text
+    assert "HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}" in text
+    assert "echo \"$HEALTHCHECK_PING_URL\"" not in text and "set -x" not in text   # never printed

@@ -97,6 +97,19 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test
 
+  scheduler:
+    name: Scheduler Worker tests (fake GitHub responses)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scheduler
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test   # no packages needed; nothing is sent to GitHub or Cloudflare
+
   docker:
     name: API Docker image
     runs-on: ubuntu-latest

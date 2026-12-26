@@ -6,6 +6,9 @@ which checks the SHA-256 of all 11 files in `models/phase3b/` against `config/mo
 ## Daily job (GitHub Actions, scheduled)
 - Runs at 18:15, 19:15 and 20:30 IST (12:45, 13:45, 15:00 UTC). GitHub can delay or drop scheduled runs,
   so later runs retry whatever is still missing. Every run is safe to repeat.
+  **Changed on 2026-12-26** (GitHub started a run at 01:49 IST): a Cloudflare Worker now starts the job at
+  18:20, 19:20 and 20:20 IST, GitHub's schedule is a backup, and the job decides from the IST time. See
+  `docs/going_live.md`, section "Scheduler".
 - D = today in IST, T = D + 1. The job only ever predicts T. It never predicts a past date, so a prediction can
   never be backfilled as live.
 - A prediction created after 21:00 IST on D is saved with `is_live = false` and is excluded from live accuracy.
