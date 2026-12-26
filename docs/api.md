@@ -9,8 +9,8 @@ downloaders are not even imported).
 |---|---|
 | `GET /api/v1/health` | API and database status, last successful job and last job. 503 if the database is down. |
 | `GET /api/v1/cities` | The 10 cities from `config/cities.json` (works without the database). |
-| `GET /api/v1/forecast?city=` | Tomorrow's forecast: predicted AQI, category, warning, today's AQI, today's level and top 3 reasons, target date, created time, `stale`. |
-| `GET /api/v1/overview` | Tomorrow's forecast for all cities, worst first; cities without one last. |
+| `GET /api/v1/forecast?city=` | The current forecast (tomorrow's, or before it exists today's): predicted AQI, category, warning, the bulletin AQI it started from, today's level and top 3 reasons, target date, created time, `showing`, `stale`. |
+| `GET /api/v1/overview` | The current forecast for all cities: tomorrow's first, then cities still showing today's, then cities with none; worst first in each group. Counts `showing_tomorrow`, `showing_today`, `showing_none`. |
 | `GET /api/v1/history?city=&days=` | Two separate lists: `live` (database, live predictions only) and `test_2026` (committed file). `days` 1–365. |
 | `GET /api/v1/performance` | Live MAE vs persistence (live predictions only), plus the locked 2026 test summary and its weaknesses. |
 | `GET /api/v1/monitoring` | Read-only monitoring of the live record: live MAE vs persistence (all time and last 30 days), error per city, missed city-days with the logged reason, late runs and late predictions, and the share of weather hours that were not 1-day-lead values. "too few to judge" under 30 city-days. It only warns; nothing is retrained or changed. The same report prints with `scripts\monitor.py` (`--json` for JSON). |
@@ -18,8 +18,17 @@ downloaders are not even imported).
 Interactive documentation: `/api/v1/docs`.
 
 ## Rules the code follows
-- **Only tomorrow's forecast is shown as tomorrow's.** If there is none, `available` is false, `stale` is true,
-  `status` is `not_yet` (before 21:00 IST) or `missing` (after), and `last_available_target_date` says what exists.
+- **Only tomorrow's forecast is shown as tomorrow's.** `status` is always about tomorrow: `ok`, `not_yet` (none yet,
+  before 21:00 IST) or `missing` (none, after 21:00 IST).
+- **Daytime: today's forecast, labelled as today's.** `showing` says which forecast the answer holds:
+  - `tomorrow`: tomorrow's forecast exists (normally from about 18:20 IST).
+  - `today`: no forecast for tomorrow yet, but one for today, made yesterday evening. `target_date` is today,
+    `today` is today's IST date, and `bulletin_date` (yesterday) is the bulletin it was based on, so `aqi_today` is
+    that bulletin's AQI, and the reasons say "compared with <bulletin date>". `message` says so in plain words and
+    when tomorrow's forecast arrives. `stale` is false: it is the newest forecast for a day that has not ended.
+  - `none`: neither exists. `available` is false, `stale` is true, `last_available_target_date` says what exists.
+    A forecast whose target date is before today is **never** returned as current.
+  The page asks again when the tab becomes visible, so it switches to tomorrow's forecast once it is saved.
 - **No warning is never called "safe".** The text says the forecast is at or below 100 and can be wrong.
 - **Reasons are structured** (`group`, `kind`, `direction`, `size`) so the page can show Hindi or English.
   Today's level is a separate field (`todays_level`), never one of the top 3. They are the model's reasons,

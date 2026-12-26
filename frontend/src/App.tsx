@@ -9,7 +9,7 @@ import { Reasons } from './components/Reasons';
 import { Section, WhenLoaded } from './components/Section';
 import { TopBar } from './components/TopBar';
 import { type Lang, strings, tr, trName } from './i18n/strings';
-import { HERO_HEADING_ID } from './pageLogic';
+import { HERO_HEADING_ID, listDay } from './pageLogic';
 import { useTheme, useWideScreen } from './theme';
 import { officialCity, type Place, readPlace, writePlace } from './url';
 
@@ -40,6 +40,22 @@ export default function App() {
   const history = useApi<HistoryResponse>(`/history?city=${q}&days=${days}`);
   const performance = useApi<PerformanceResponse>('/performance');
   const health = useApi<HealthResponse>('/health');
+
+  // In the daytime the page shows today's forecast (or none). When the visitor comes back to the tab, look again,
+  // so tomorrow's forecast replaces it as soon as it exists (after about 18:20 IST).
+  const waitingForTomorrow = forecast.state === 'ok' && forecast.data.showing !== 'tomorrow';
+  const { retry: retryForecast } = forecast;
+  const { retry: retryOverview } = overview;
+  useEffect(() => {
+    if (!waitingForTomorrow) return;
+    const lookAgain = () => {
+      if (document.visibilityState !== 'visible') return;
+      retryForecast();
+      retryOverview();
+    };
+    document.addEventListener('visibilitychange', lookAgain);
+    return () => document.removeEventListener('visibilitychange', lookAgain);
+  }, [waitingForTomorrow, retryForecast, retryOverview]);
 
   // keep the address bar, the page language and the tab title in step with what is shown
   useEffect(() => writePlace({ city, lang }, false), [city, lang]);
@@ -109,7 +125,9 @@ export default function App() {
           </Section>
         )}
         <Section id="cities"
-          title={overview.state === 'ok' ? tr(strings.citiesTitle, lang)(overview.data.cities.length) : tr(strings.citiesTitleNoCount, lang)}>
+          title={overview.state === 'ok'
+            ? tr(listDay(overview.data) === 'today' ? strings.citiesTitleToday : strings.citiesTitle, lang)(overview.data.cities.length)
+            : tr(strings.citiesTitleNoCount, lang)}>
           <WhenLoaded data={overview} lang={lang}>
             {(o) => <CityList overview={o} city={city} lang={lang} onChoose={(c) => choose(c, true)} />}
           </WhenLoaded>

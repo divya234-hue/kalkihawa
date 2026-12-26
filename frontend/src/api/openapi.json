@@ -288,6 +288,15 @@
             "type": "string",
             "title": "City"
           },
+          "showing": {
+            "type": "string",
+            "enum": [
+              "tomorrow",
+              "today",
+              "none"
+            ],
+            "title": "Showing"
+          },
           "available": {
             "type": "boolean",
             "title": "Available"
@@ -308,6 +317,11 @@
           "message_en": {
             "type": "string",
             "title": "Message En"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
           },
           "tomorrow": {
             "type": "string",
@@ -445,10 +459,12 @@
         "type": "object",
         "required": [
           "city",
+          "showing",
           "available",
           "stale",
           "status",
           "message_en",
+          "today",
           "tomorrow",
           "last_available_target_date",
           "model_version"
@@ -1028,9 +1044,42 @@
             "type": "string",
             "title": "City"
           },
+          "showing": {
+            "type": "string",
+            "enum": [
+              "tomorrow",
+              "today",
+              "none"
+            ],
+            "title": "Showing"
+          },
           "available": {
             "type": "boolean",
             "title": "Available"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "bulletin_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bulletin Date"
           },
           "predicted_aqi": {
             "anyOf": [
@@ -1097,7 +1146,10 @@
         "type": "object",
         "required": [
           "city",
+          "showing",
           "available",
+          "target_date",
+          "bulletin_date",
           "predicted_aqi",
           "category",
           "warning_level",
@@ -1108,18 +1160,27 @@
       },
       "OverviewResponse": {
         "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
           "tomorrow": {
             "type": "string",
             "format": "date",
             "title": "Tomorrow"
           },
-          "available": {
+          "showing_tomorrow": {
             "type": "integer",
-            "title": "Available"
+            "title": "Showing Tomorrow"
           },
-          "missing": {
+          "showing_today": {
             "type": "integer",
-            "title": "Missing"
+            "title": "Showing Today"
+          },
+          "showing_none": {
+            "type": "integer",
+            "title": "Showing None"
           },
           "note": {
             "type": "string",
@@ -1135,9 +1196,11 @@
         },
         "type": "object",
         "required": [
+          "today",
           "tomorrow",
-          "available",
-          "missing",
+          "showing_tomorrow",
+          "showing_today",
+          "showing_none",
           "note",
           "cities"
         ],

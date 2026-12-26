@@ -3,7 +3,8 @@
 KalKiHawa predicts **tomorrow's AQI** for 10 Indian cities, shows **the model's reasons** for the forecast, and
 gives a **Caution** or **Alert** warning, in Hindi or English.
 
-**Live site:** TODO, not deployed yet (see [docs/deploy.md](docs/deploy.md)).
+**Live site:** https://kalkihawa.pages.dev (API: https://kalkihawa-api.onrender.com/api/v1/health). How it is
+hosted and redeployed: [docs/deploy.md](docs/deploy.md).
 
 > A student project (B.Tech AI). Not an official forecast and not medical advice. For official air quality
 > information, see [CPCB](https://cpcb.gov.in/).
@@ -44,7 +45,11 @@ flowchart LR
   refuses UPDATE and DELETE, and refuses a prediction for any day but today. A prediction saved after 21:00 IST is
   marked late and never counted as live. Actuals are added later from the next bulletins.
 - **API.** It only reads. It never runs the model and never calls CPCB or Open-Meteo. Its database user can only SELECT.
-- **Schedule.** The daily job exists but its schedule is **switched off** until going live (`docs/going_live.md`).
+- **Schedule.** The daily job runs every evening on GitHub Actions against Neon PostgreSQL. A small Cloudflare
+  Worker starts it at 18:20, 19:20 and 20:20 IST; GitHub's own schedule is only a backup, and a run before 17:30 IST
+  exits without saving anything (`docs/going_live.md`).
+- **Daytime.** Until tomorrow's forecast is saved (about 18:20 IST), the website shows today's forecast, made
+  yesterday evening, clearly labelled as today's. A forecast for an earlier day is never shown as current.
 
 ## Method
 Details: `reports/phase3a_model_selection.md`, `reports/phase3b_seed_study.md`, `config/frozen_phase3b.json`.

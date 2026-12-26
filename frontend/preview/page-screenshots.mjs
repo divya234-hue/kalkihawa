@@ -1,10 +1,13 @@
-// Screenshots of the REAL page with REAL data: npm run page-screenshots
+// Screenshots of the REAL page with REAL data: npm run page-screenshots   (only the daytime state: add -- daytime)
 // Serves the production build (dist/) with `vite preview`, forwarding /api to the local API, and opens it in
 // Microsoft Edge. Nothing is invented: every number on the screenshots comes from the local API.
 //   - normal: the docker API on :8000 (real database)
 //   - stale:  scripts/dev_api_shifted_clock.py on :8011 (same real database, clock moved forward to 10:00 IST
 //             tomorrow, so "tomorrow" has no saved forecast yet); a note on the image says so
 //   - API down: /api forwarded to a port where nothing listens; a note on the image says so
+//   - daytime: dev_api_shifted_clock.py --at 2026-12-24T13:00 on :8012 (the local database has today's forecast for
+//             that day, made the evening before, but none for the next day yet); a note on the image says so.
+//             A missed day: --at 2026-12-25T10:00 on :8013 (neither today's nor tomorrow's forecast exists)
 // The API allows a limited number of requests per minute, so page loads are paced.
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -107,7 +110,41 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge' });
 const servers = [];
 let shifted;
+/** Start the real API with its clock set to a fixed IST time, and a preview server that forwards /api to it. */
+async function startApiAt(at, apiPort, previewPort) {
+  const api = spawn(PYTHON, ['../scripts/dev_api_shifted_clock.py', '--at', at, '--port', String(apiPort)], { stdio: 'inherit' });
+  started.push(api);
+  await waitForApi(`http://127.0.0.1:${apiPort}/api/v1/health`);
+  servers.push(await startPreview(previewPort, `http://127.0.0.1:${apiPort}`));
+  return `http://localhost:${previewPort}`;
+}
+
+const started = [];
+const onlyDaytime = process.argv.includes('daytime');
 try {
+  if (!onlyDaytime) await everyOtherState();
+  // 4. daytime: today's forecast, made yesterday evening (real database, API clock at 13:00 IST on 24 December)
+  const day = await startApiAt('2026-12-24T13:00', 8012, 4183);
+  const dayNote = 'Screenshot setup: the API clock was set to 13:00 IST on 24 December 2026 (real database), to show the daytime state.';
+  for (const [device, lang, theme] of [['phone', 'en', 'light'], ['phone', 'hi', 'light'], ['desktop', 'en', 'light'], ['desktop', 'hi', 'light'],
+    ['phone', 'en', 'dark'], ['desktop', 'hi', 'dark'], ['wide', 'en', 'light']]) {
+    await shoot(browser, day, { name: `daytime-jaipur-${device}-${lang}${theme === 'dark' ? '-dark' : ''}`, city: 'Jaipur', lang, device, theme, note: dayNote });
+  }
+  await shoot(browser, day, { name: 'daytime-delhi-desktop-en', city: 'Delhi', lang: 'en', device: 'desktop', note: dayNote });
+  // a missed day: no forecast for today or tomorrow, so the hero is short and shows no number
+  const missed = await startApiAt('2026-12-25T10:00', 8013, 4184);
+  const missedNote = 'Screenshot setup: the API clock was set to 10:00 IST on 25 December 2026 (real database): no forecast for today or tomorrow.';
+  for (const [device, lang] of [['phone', 'en'], ['phone', 'hi'], ['desktop', 'en']]) {
+    await shoot(browser, missed, { name: `missed-day-jaipur-${device}-${lang}`, city: 'Jaipur', lang, device, note: missedNote });
+  }
+} finally {
+  await browser.close();
+  for (const s of servers) await new Promise((resolve) => s.httpServer.close(resolve));
+  shifted?.kill();
+  for (const p of started) p.kill();
+}
+
+async function everyOtherState() {
   // 1. real data from the docker API
   await waitForApi('http://127.0.0.1:8000/api/v1/health');
   servers.push(await startPreview(4180, 'http://127.0.0.1:8000'));
@@ -146,10 +183,6 @@ try {
     await shoot(browser, 'http://localhost:4182', { name: `api-down-${device}-en`, city: 'Jaipur', lang: 'en', device, note: downNote });
   }
   await shoot(browser, 'http://localhost:4182', { name: 'api-down-phone-hi', city: 'Jaipur', lang: 'hi', device: 'phone', note: downNote });
-} finally {
-  await browser.close();
-  for (const s of servers) await new Promise((resolve) => s.httpServer.close(resolve));
-  shifted?.kill();
 }
 console.log(layoutProblems ? `${layoutProblems} screenshot(s) with a layout problem` : 'Layout checks passed on every screenshot');
 process.exitCode = layoutProblems ? 1 : 0;

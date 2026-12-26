@@ -34,6 +34,11 @@ TOOL_SPECS = [
 ]
 
 
+def is_tomorrows(forecast: dict) -> bool:
+    """True only for a forecast whose target date is tomorrow (API field showing == "tomorrow")."""
+    return bool(forecast.get("available")) and forecast.get("showing", "tomorrow") == "tomorrow"
+
+
 class SourceUnavailable(Exception):
     """The forecast source (the API) could not be reached."""
 
@@ -90,7 +95,9 @@ class Tools:
         if official is None:
             return {"error": "unknown_city", "supported_cities": CITY_NAMES}
         f = self._source.forecast(official)
-        if not f.get("available"):
+        # the assistant only talks about TOMORROW: today's forecast (shown on the website in the daytime)
+        # counts as "no forecast for tomorrow yet", so it can never be called tomorrow's
+        if not is_tomorrows(f):
             return {"city": official, "available": False, "tomorrow": f.get("tomorrow"),
                     "last_available_target_date": f.get("last_available_target_date")}
         return {"city": official, "available": True, "target_date": f["target_date"],
@@ -105,7 +112,7 @@ class Tools:
         if official is None:
             return {"error": "unknown_city", "supported_cities": CITY_NAMES}
         f = self._source.forecast(official)
-        if not f.get("available"):
+        if not is_tomorrows(f):
             return {"city": official, "available": False}
         e = f["explanation"]
         reasons = [e["todays_level"]] + e["top_reasons"]

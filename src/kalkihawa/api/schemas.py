@@ -59,16 +59,23 @@ class WarningInfo(BaseModel):
     rule: str
 
 
+Showing = Literal["tomorrow", "today", "none"]
+
+
 class Forecast(BaseModel):
     city: str
-    available: bool                       # true only when there is a saved forecast for TOMORROW
-    stale: bool                           # true when the latest saved forecast is not for tomorrow
-    status: Literal["ok", "not_yet", "missing"]
+    # which forecast is shown: tomorrow's as soon as it exists, otherwise today's (made yesterday evening),
+    # otherwise none. A forecast for a date before today is never shown.
+    showing: Showing
+    available: bool                       # true when a forecast is shown (showing is "tomorrow" or "today")
+    stale: bool                           # true when no current forecast exists (showing is "none")
+    status: Literal["ok", "not_yet", "missing"]   # about TOMORROW's forecast: saved, not yet, or missed
     message_en: str
+    today: date
     tomorrow: date
     last_available_target_date: Optional[date]
     target_date: Optional[date] = None
-    bulletin_date: Optional[date] = None
+    bulletin_date: Optional[date] = None  # the CPCB bulletin the forecast was made from; aqi_today is its value
     predicted_aqi: Optional[float] = None
     category: Optional[str] = None
     warning: Optional[WarningInfo] = None
@@ -82,7 +89,10 @@ class Forecast(BaseModel):
 
 class OverviewItem(BaseModel):
     city: str
+    showing: Showing                      # the same rule as /forecast
     available: bool
+    target_date: Optional[date]
+    bulletin_date: Optional[date]         # aqi_today is the AQI in this bulletin
     predicted_aqi: Optional[float]
     category: Optional[str]
     warning_level: Optional[WarningLevel]
@@ -91,11 +101,13 @@ class OverviewItem(BaseModel):
 
 
 class OverviewResponse(BaseModel):
+    today: date
     tomorrow: date
-    available: int
-    missing: int
+    showing_tomorrow: int
+    showing_today: int
+    showing_none: int
     note: str
-    cities: list[OverviewItem]   # worst (highest predicted AQI) first; cities without a forecast last
+    cities: list[OverviewItem]   # tomorrow's first, then today's, then none; each group worst first
 
 
 class HistoryRow(BaseModel):

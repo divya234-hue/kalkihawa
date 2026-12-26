@@ -147,7 +147,7 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'No forecast for tomorrow' })).toBeInTheDocument();
     expect(heroNumber()).toBeNull();
-    expect(screen.getByText('There are no reasons to show without a forecast for tomorrow.')).toBeInTheDocument();
+    expect(screen.getByText('There are no reasons to show without a current forecast.')).toBeInTheDocument();
   });
 
   it('a city typed in another case becomes its official name, on the page and in the URL', async () => {

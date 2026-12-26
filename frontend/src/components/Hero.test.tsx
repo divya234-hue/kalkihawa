@@ -67,11 +67,13 @@ describe('ForecastHero with real saved forecasts', () => {
 });
 
 describe('HeroMessage: no number is ever shown', () => {
-  it('stale: real "not yet" answer shows tomorrow and the latest saved date, without a number', () => {
+  it('missed day: the real answer (25 Dec, nothing for today or tomorrow) shows no number and no old forecast', () => {
     const { container } = render(<HeroMessage message={{ kind: 'stale', forecast: fx.staleJaipur() }} lang="en" theme="light" controls={controls} />);
     expect(screen.getByRole('heading', { name: 'No forecast for tomorrow' })).toBeInTheDocument();
-    expect(screen.getByText(/no forecast for tomorrow \(Friday, 25 December\) yet/)).toBeInTheDocument();
-    expect(screen.getByText(/The latest saved forecast is for Thursday, 24 December\. It is not shown here/)).toBeInTheDocument();
+    expect(screen.getByText(/no forecast for tomorrow \(Saturday, 26 December\) yet\. It is made after about 18:20 IST/)).toBeInTheDocument();
+    expect(screen.getByText('There is no forecast for today either.')).toBeInTheDocument();
+    expect(screen.getByText('The latest saved forecast is for Thursday, 24 December. It is not shown here, because it is older than today.')).toBeInTheDocument();
+    expect(container.querySelector('.hero')).toHaveClass('hero-compact'); // a short sky: there is no number to show
     expect(container.querySelector('.hero-number')).toBeNull();
     expect(container.querySelector('.scale')).toBeNull();
   });
@@ -79,12 +81,13 @@ describe('HeroMessage: no number is ever shown', () => {
   it('stale in Hindi', () => {
     render(<HeroMessage message={{ kind: 'stale', forecast: fx.staleJaipur() }} lang="hi" theme="dark" controls={controls} />);
     expect(screen.getByRole('heading', { name: 'कल का अनुमान नहीं है' })).toBeInTheDocument();
-    expect(screen.getByText(/शुक्रवार, 25 दिसंबर/)).toBeInTheDocument();
+    expect(screen.getByText(/शनिवार, 26 दिसंबर/)).toBeInTheDocument();
+    expect(screen.getByText('आज का अनुमान भी नहीं है।')).toBeInTheDocument();
   });
 
   it('loading is announced', () => {
     render(<HeroMessage message={{ kind: 'loading', city: 'Jaipur' }} lang="en" theme="light" controls={controls} />);
-    expect(screen.getByRole('status')).toHaveTextContent("Loading tomorrow's forecast for Jaipur");
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the forecast for Jaipur');
   });
 
   it('waking up is announced in both languages, with no number and no retry button', () => {

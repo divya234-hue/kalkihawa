@@ -29,3 +29,7 @@ __pycache__/
 # Page screenshots: only the one the README shows is committed
 /frontend/screenshots/*
 !/frontend/screenshots/jaipur-desktop-en.png
+
+# Local wrangler state (Cloudflare login cache, temporary deploy files)
+/frontend/.wrangler/
+/scheduler/.wrangler/

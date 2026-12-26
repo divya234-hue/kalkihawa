@@ -17,6 +17,20 @@ export const strings = {
 
   // ---- hero: tomorrow's forecast ----
   tomorrowOn: entry((date: string) => `Tomorrow, ${date}`, (date: string) => `कल, ${date}`),
+  // ---- hero: TODAY's forecast, shown in the daytime until tomorrow's is made ----
+  todayOn: entry((date: string) => `Today, ${date}`, (date: string) => `आज, ${date}`, 'ok'),
+  todayKicker: entry("Today's forecast, made yesterday evening", 'आज का अनुमान, जो बीती शाम बना था', 'ok'),
+  tomorrowLater: entry("Tomorrow's forecast arrives after about 18:20 IST.", 'कल का अनुमान शाम लगभग 18:20 IST के बाद आएगा।', 'ok'),
+  heroScreenReaderToday: entry(
+    (city: string, aqi: number, category: string) => `${city}, today (forecast made yesterday evening): predicted AQI ${aqi}, ${category}.`,
+    (city: string, aqi: number, category: string) => `${city}, आज (बीती शाम बना अनुमान): अनुमानित AQI ${aqi}, ${category}।`, 'ok'
+  ),
+  baseLine: entry(
+    (date: string, base: number, diff: number) => `AQI in the ${date} bulletin: ${base}. `
+      + (diff === 0 ? 'Today is predicted about the same.' : `Today is predicted ${Math.abs(diff)} ${diff > 0 ? 'higher' : 'lower'}.`),
+    (date: string, base: number, diff: number) => `${date} के बुलेटिन में AQI: ${base}। `
+      + (diff === 0 ? 'आज लगभग इतना ही रहने का अनुमान है।' : `आज ${Math.abs(diff)} ${diff > 0 ? 'ज़्यादा' : 'कम'} रहने का अनुमान है।`), 'ok'
+  ),
   predictedAqiLabel: entry('Predicted AQI', 'अनुमानित AQI'),
   heroScreenReader: entry(
     (city: string, aqi: number, category: string) => `${city}, tomorrow: predicted AQI ${aqi}, ${category}.`,
@@ -56,21 +70,21 @@ export const strings = {
   },
 
   // ---- hero: when there is no forecast to show ----
-  loadingForecast: entry((city: string) => `Loading tomorrow's forecast for ${city}…`,
-    (city: string) => `${city} के लिए कल का अनुमान लोड हो रहा है…`),
+  loadingForecast: entry((city: string) => `Loading the forecast for ${city}…`,
+    (city: string) => `${city} का अनुमान लोड हो रहा है…`),
   wakingTitle: entry('The server is waking up', 'सर्वर चालू हो रहा है'),
   wakingDetail: entry(
     (seconds: number) => `The free server sleeps when nobody has used it for a while, and takes about a minute to start. This page keeps trying for up to ${seconds} seconds.`,
     (seconds: number) => `मुफ़्त सर्वर कुछ देर इस्तेमाल न होने पर बंद हो जाता है, और चालू होने में लगभग एक मिनट लगता है। यह पेज ${seconds} सेकंड तक कोशिश करता रहेगा।`),
   staleTitle: entry('No forecast for tomorrow', 'कल का अनुमान नहीं है'),
   notYet: entry(
-    (tomorrow: string) => `There is no forecast for tomorrow (${tomorrow}) yet. It is made after 18:00 IST, once today's CPCB bulletin is out.`,
-    (tomorrow: string) => `कल (${tomorrow}) का अनुमान अभी नहीं बना है। यह 18:00 IST के बाद बनता है, जब आज का CPCB बुलेटिन आ जाता है।`),
+    (tomorrow: string) => `There is no forecast for tomorrow (${tomorrow}) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out.`,
+    (tomorrow: string) => `कल (${tomorrow}) का अनुमान अभी नहीं बना है। यह शाम लगभग 18:20 IST के बाद बनता है, जब आज का CPCB बुलेटिन आ जाता है।`),
   missing: entry((tomorrow: string) => `No forecast was saved for tomorrow (${tomorrow}).`,
     (tomorrow: string) => `कल (${tomorrow}) का कोई अनुमान सहेजा नहीं गया।`),
   latestSaved: entry(
-    (date: string) => `The latest saved forecast is for ${date}. It is not shown here, because it is not tomorrow's.`,
-    (date: string) => `सबसे नया सहेजा गया अनुमान ${date} का है। वह यहाँ नहीं दिखाया गया, क्योंकि वह कल का नहीं है।`),
+    (date: string) => `The latest saved forecast is for ${date}. It is not shown here, because it is older than today.`,
+    (date: string) => `सबसे नया सहेजा गया अनुमान ${date} का है। वह यहाँ नहीं दिखाया गया, क्योंकि वह आज से पुराना है।`),
   noneSaved: entry('No forecast has been saved for this city yet.', 'इस शहर का अभी तक कोई अनुमान सहेजा नहीं गया है।'),
   apiDownTitle: entry("Can't reach the KalKiHawa server", 'KalKiHawa सर्वर से संपर्क नहीं हो पा रहा'),
   apiDownDetail: entry('No forecast can be shown until it answers. Nothing on this page is guessed.',
@@ -85,12 +99,21 @@ export const strings = {
   sectionError: entry('This part could not be loaded.', 'यह हिस्सा लोड नहीं हो सका।'),
   loading: entry('Loading…', 'लोड हो रहा है…'),
 
+  noneToday: entry('There is no forecast for today either.', 'आज का अनुमान भी नहीं है।', 'ok'),
+
   // ---- the model's reasons ----
   reasonsTitle: entry("The model's reasons", 'मॉडल के कारण'),
   reasonsIntro: entry(
     "These are the model's reasons, not proven causes. The model predicts the change from today's AQI, so each reason pushes tomorrow's AQI up or down compared with today.",
     'ये मॉडल के कारण हैं, साबित हुई वजहें नहीं। मॉडल आज के AQI से बदलाव का अनुमान लगाता है, इसलिए हर कारण कल के AQI को आज की तुलना में ऊपर या नीचे धकेलता है।'),
   todaysLevelTitle: entry("Today's level, on its own", 'आज का स्तर, अलग से'),
+  // today's forecast: everything is compared with the bulletin it was made from (yesterday's)
+  reasonsIntroToday: entry(
+    (date: string) => `These are the model's reasons, not proven causes. This forecast was made from the bulletin of ${date}, so each reason pushes today's AQI up or down compared with ${date}.`,
+    (date: string) => `ये मॉडल के कारण हैं, साबित हुई वजहें नहीं। यह अनुमान ${date} के बुलेटिन से बना, इसलिए हर कारण आज के AQI को ${date} की तुलना में ऊपर या नीचे धकेलता है।`, 'ok'),
+  baseLevelTitle: entry((date: string) => `The level on ${date}, on its own`, (date: string) => `${date} का स्तर, अलग से`, 'ok'),
+  baseLevelGroup: entry((date: string) => `AQI level on ${date}`, (date: string) => `${date} का AQI स्तर`, 'ok'),
+  todayWord: entry('today', 'आज', 'ok'),
   topReasonsTitle: entry('The 3 biggest other reasons', 'बाकी में से 3 सबसे बड़े कारण'),
   reasonGroup: {
     todays_level: entry("Today's AQI level", 'आज का AQI स्तर'),
@@ -104,11 +127,13 @@ export const strings = {
     city: entry('The city itself', 'शहर ख़ुद'),
   } as Record<string, Entry<string>>,
   push: {
-    up: entry((size: string) => `pushes AQI up by ${size} compared with today`,
-      (size: string) => `AQI को आज की तुलना में ${size} ऊपर धकेलता है`),
-    down: entry((size: string) => `pushes AQI down by ${size} compared with today`,
-      (size: string) => `AQI को आज की तुलना में ${size} नीचे धकेलता है`),
-    none: entry(() => 'has almost no effect compared with today', () => 'आज की तुलना में लगभग कोई असर नहीं'),
+    // ref: "today" (tomorrow's forecast) or the bulletin date (today's forecast)
+    up: entry((size: string, ref: string) => `pushes AQI up by ${size} compared with ${ref}`,
+      (size: string, ref: string) => `AQI को ${ref} की तुलना में ${size} ऊपर धकेलता है`),
+    down: entry((size: string, ref: string) => `pushes AQI down by ${size} compared with ${ref}`,
+      (size: string, ref: string) => `AQI को ${ref} की तुलना में ${size} नीचे धकेलता है`),
+    none: entry((_size: string, ref: string) => `has almost no effect compared with ${ref}`,
+      (_size: string, ref: string) => `${ref} की तुलना में लगभग कोई असर नहीं`),
   },
   directionWord: {
     up: entry('up', 'ऊपर'),
@@ -121,11 +146,22 @@ export const strings = {
       `Added up: today's ${today}, with a change of ${change}, gives the ${predicted} predicted for tomorrow.`,
     (today: number, change: string, predicted: number) =>
       `सब जोड़कर: आज का ${today}, और बदलाव ${change}, से कल का अनुमान ${predicted} बनता है।`),
-  noReasons: entry('There are no reasons to show without a forecast for tomorrow.', 'कल के अनुमान के बिना दिखाने को कोई कारण नहीं है।'),
+  addsUpToday: entry(
+    (date: string, base: number, change: string, predicted: number) =>
+      `Added up: ${base} in the bulletin of ${date}, with a change of ${change}, gives the ${predicted} predicted for today.`,
+    (date: string, base: number, change: string, predicted: number) =>
+      `सब जोड़कर: ${date} के बुलेटिन का ${base}, और बदलाव ${change}, से आज का अनुमान ${predicted} बनता है।`, 'ok'),
+  noReasons: entry('There are no reasons to show without a current forecast.', 'मौजूदा अनुमान के बिना दिखाने को कोई कारण नहीं है।', 'ok'),
 
   // ---- all cities ----
   citiesTitle: entry((n: number) => `All ${n} cities, tomorrow`, (n: number) => `सभी ${n} शहर, कल`),
   citiesTitleNoCount: entry('All cities, tomorrow', 'सभी शहर, कल'),
+  citiesTitleToday: entry((n: number) => `All ${n} cities, today`, (n: number) => `सभी ${n} शहर, आज`, 'ok'),
+  citiesIntroToday: entry(
+    "Today's forecasts, made yesterday evening. Tomorrow's arrive after about 18:20 IST. Worst first. Choose a city to see its forecast above.",
+    'आज के अनुमान, जो बीती शाम बने थे। कल के अनुमान शाम लगभग 18:20 IST के बाद आएँगे। सबसे ख़राब पहले। ऊपर किसी शहर का अनुमान देखने के लिए उसे चुनें।', 'ok'),
+  cityTodaysForecast: entry("today's forecast", 'आज का अनुमान', 'ok'),
+  cityBase: entry((date: string, n: number) => `bulletin ${date}: ${n}`, (date: string, n: number) => `${date} का बुलेटिन: ${n}`, 'ok'),
   citiesIntro: entry('Worst first. Choose a city to see its forecast above.', 'सबसे ख़राब पहले। ऊपर किसी शहर का अनुमान देखने के लिए उसे चुनें।'),
   cityNoForecast: entry('No forecast for tomorrow', 'कल का अनुमान नहीं'),
   cityShown: entry('shown above', 'ऊपर दिखाया गया'),

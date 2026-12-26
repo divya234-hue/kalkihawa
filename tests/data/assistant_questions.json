@@ -51,7 +51,7 @@
      "llm": [{"call": [["get_weather", {"city": "Delhi"}]]}, {"call": [["get_forecast", {"city": "Delhi"}]]}, {"say": "Delhi tomorrow: predicted AQI 324, Very Poor. Alert: Poor or worse air (above 200) may come."}],
      "expect": {"mode": "llm", "contains": ["324"]}},
     {"id": 17, "lang": "en", "kind": "stale", "source": "stale", "question": "What will Jaipur's AQI be tomorrow?",
-     "llm": [{"call": [["get_forecast", {"city": "Jaipur"}]]}, {"say": "There is no forecast for Jaipur for tomorrow (2026-12-25) yet. The latest saved forecast is for 2026-12-24."}],
+     "llm": [{"call": [["get_forecast", {"city": "Jaipur"}]]}, {"say": "There is no forecast for Jaipur for tomorrow (2026-12-26) yet. The latest saved forecast is for 2026-12-24."}],
      "expect": {"mode": "llm", "contains": ["no forecast"], "not_contains": ["150"]}},
     {"id": 18, "lang": "en", "kind": "llm_switched_off", "enabled": false, "question": "How polluted will Delhi be tomorrow?",
      "llm": [],

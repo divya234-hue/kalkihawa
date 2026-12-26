@@ -20,12 +20,22 @@ export function warningDetailKey(level: 'none' | 'Caution' | 'Alert', predicted:
 
 type Item = OverviewResponse['cities'][number];
 
-/** Worst first; cities with no forecast for tomorrow go last (never ranked by an old number). */
+const GROUP = { tomorrow: 0, today: 1, none: 2 } as const;
+
+/** Tomorrow's forecasts first, then today's, then cities with none; each group worst first.
+ *  Numbers for different days are never ranked against each other (the same rule as the API). */
 export function worstFirst(items: Item[]): Item[] {
   return [...items].sort((a, b) => {
-    if (a.available !== b.available) return a.available ? -1 : 1;
+    if (a.showing !== b.showing) return GROUP[a.showing] - GROUP[b.showing];
     return (b.predicted_aqi ?? 0) - (a.predicted_aqi ?? 0);
   });
+}
+
+/** Which day the city list is about: tomorrow as soon as any city has tomorrow's forecast, otherwise today
+ *  if any city has today's. A city showing another day than the list gets its own label. */
+export function listDay(overview: OverviewResponse): 'tomorrow' | 'today' {
+  if (overview.showing_tomorrow > 0) return 'tomorrow';
+  return overview.showing_today > 0 ? 'today' : 'tomorrow';
 }
 
 /** The weak spots, in plain words, worked out from the test numbers (nothing typed in by hand). */

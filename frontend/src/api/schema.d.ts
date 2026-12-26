@@ -166,6 +166,11 @@ export interface components {
         Forecast: {
             /** City */
             city: string;
+            /**
+             * Showing
+             * @enum {string}
+             */
+            showing: "tomorrow" | "today" | "none";
             /** Available */
             available: boolean;
             /** Stale */
@@ -177,6 +182,11 @@ export interface components {
             status: "ok" | "not_yet" | "missing";
             /** Message En */
             message_en: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
             /**
              * Tomorrow
              * Format: date
@@ -417,8 +427,17 @@ export interface components {
         OverviewItem: {
             /** City */
             city: string;
+            /**
+             * Showing
+             * @enum {string}
+             */
+            showing: "tomorrow" | "today" | "none";
             /** Available */
             available: boolean;
+            /** Target Date */
+            target_date: string | null;
+            /** Bulletin Date */
+            bulletin_date: string | null;
             /** Predicted Aqi */
             predicted_aqi: number | null;
             /** Category */
@@ -433,14 +452,21 @@ export interface components {
         /** OverviewResponse */
         OverviewResponse: {
             /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /**
              * Tomorrow
              * Format: date
              */
             tomorrow: string;
-            /** Available */
-            available: number;
-            /** Missing */
-            missing: number;
+            /** Showing Tomorrow */
+            showing_tomorrow: number;
+            /** Showing Today */
+            showing_today: number;
+            /** Showing None */
+            showing_none: number;
             /** Note */
             note: string;
             /** Cities */

@@ -1,14 +1,15 @@
 # Deploying KalKiHawa: free hosting options
 
-Status: **not deployed. No accounts have been created.** This page compares options so you can choose.
-The limits below were read from each provider's own pages on 24 December 2026. Free plans change often, so
+Status: **deployed.** The website is on Cloudflare Pages at https://kalkihawa.pages.dev and the API on Render at
+https://kalkihawa-api.onrender.com. The commands to rebuild and redeploy are in
+[Rebuild and redeploy](#rebuild-and-redeploy). The comparison below is how the hosts were chosen. The limits below were read from each provider's own pages on 24 December 2026. Free plans change often, so
 check the linked page again before signing up.
 
 ## What has to be hosted
 | Part | What it is | Needs |
 |---|---|---|
 | Database | PostgreSQL | **Already chosen: Neon** (your project exists). Not changed here. |
-| Daily job | `scripts/daily_job.py` | **Already chosen: GitHub Actions** (`.github/workflows/daily-job.yml`, schedule still off). |
+| Daily job | `scripts/daily_job.py` | **Already chosen: GitHub Actions** (`.github/workflows/daily-job.yml`), started by the Cloudflare Worker in `scheduler/`, with GitHub's schedule as a backup (`docs/going_live.md`). |
 | API | FastAPI in the `Dockerfile` (read-only, about 221 MB image) | A container or Python host that can reach Neon. Secret: `API_DATABASE_URL` (the SELECT-only user). Settings: `CORS_ORIGINS` = the website's address. |
 | Website | `frontend/dist/` after `npm run build`: static files only | Any static host. Build setting `VITE_API_BASE` = the API's address + `/api/v1`, unless the host forwards `/api` to the API. |
 
@@ -40,14 +41,49 @@ The deciding points are **sleeping** (slow first answer), **card required**, and
 - Choose the Neon region and the API region close together. Render and Koyeb list their regions on their pages;
   check which one is nearest your Neon project.
 
-## Steps once you have chosen (nothing here has been done)
+## Steps used for the first deploy (done)
 1. Create the host account yourself. Never paste the database URL into chat or code. Put it only in the host's
    secret settings as `API_DATABASE_URL` (the SELECT-only `kalkihawa_api` user, see `docs/going_live.md`).
 2. Set `CORS_ORIGINS` on the API to the website's exact address (for example `https://kalkihawa.pages.dev`).
 3. Build the website with `VITE_API_BASE=https://<api-address>/api/v1`.
-4. In `frontend/index.html`, make `og:image` an absolute URL (there is a TODO there).
-5. Replace "**Live site:** TODO" in the README with the address.
+4. In `frontend/index.html`, `og:image` and `og:url` are full addresses on `https://kalkihawa.pages.dev`
+   (link previews need a full address). If the site address ever changes, change both.
+5. The README's "Live site" line has the address.
 6. Check `/api/v1/health` from the website, then the stale and API-down states.
+
+## Rebuild and redeploy
+**Order: the API first, then the website.** The website reads fields the API added (for example `showing` for the
+daytime state), so a new website on an old API shows the wrong state.
+
+**1. The API (Render).** Render builds the `Dockerfile` from GitHub. After you commit and push to `main`, open the
+service in the Render dashboard: if *Auto-Deploy* is on, a deploy starts by itself; if not, choose
+*Manual Deploy* → *Deploy latest commit*. Wait until it says *Live*, then check (PowerShell):
+```powershell
+curl.exe -s "https://kalkihawa-api.onrender.com/api/v1/health"
+curl.exe -s "https://kalkihawa-api.onrender.com/api/v1/forecast?city=Jaipur"
+```
+The first call can take about a minute if the service was asleep. The forecast answer must contain `"showing"`.
+
+**2. The website (Cloudflare Pages).** In PowerShell, from the repo folder:
+```powershell
+cd frontend
+npm ci
+$env:VITE_API_BASE = "https://kalkihawa-api.onrender.com/api/v1"
+npm run build
+npx wrangler@latest pages deploy dist --project-name kalkihawa --branch main
+Remove-Item Env:VITE_API_BASE
+cd ..
+```
+- `npm run build` also makes the Hindi font subset, type-checks, and checks `dist/` has no design-preview content.
+  Without `VITE_API_BASE` the site would call `/api/v1` on `pages.dev`, which does not exist.
+- `--project-name kalkihawa` is the Pages project behind `kalkihawa.pages.dev`. If wrangler says the project does
+  not exist, run `npx wrangler@latest pages project list` and use the name shown there.
+- `--branch main` makes it the production deploy (the address above), not a preview address.
+- If wrangler asks you to log in, run `npx wrangler@latest login` first.
+
+**3. Check the live site.** Open https://kalkihawa.pages.dev in a private window. Before about 18:20 IST it should
+show "Today's forecast, made yesterday evening"; after the evening run, tomorrow's forecast. In the browser's
+developer tools (*Network*), the requests go to `kalkihawa-api.onrender.com`.
 
 ## Sources (official pages)
 - Render: [Do Render apps sleep or have cold starts?](https://render.com/articles/do-render-apps-sleep-or-have-cold-starts),

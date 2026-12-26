@@ -43,15 +43,19 @@ def group_values(shap_values: dict) -> dict:
     return groups
 
 
-def reason(group: str, value: float) -> dict:
+def reason(group: str, value: float, base_day: str = None) -> dict:
+    """base_day: the bulletin date the forecast started from, when that is not today (today's forecast,
+    made yesterday evening). Then the wording compares with that date instead of with "today"."""
     size = round(abs(value), 1)
     direction = "none" if size == 0 else ("up" if value > 0 else "down")
-    wording = (f"{LABEL_EN[group]} has almost no effect compared with today" if direction == "none"
-               else f"{LABEL_EN[group]} pushes AQI {direction} by {size:.1f} compared with today")
+    label = f"The AQI level on {base_day}" if (group == "todays_level" and base_day) else LABEL_EN[group]
+    compared = f"compared with {base_day}" if base_day else "compared with today"
+    wording = (f"{label} has almost no effect {compared}" if direction == "none"
+               else f"{label} pushes AQI {direction} by {size:.1f} {compared}")
     return {"group": group, "kind": KIND_OF_GROUP[group], "direction": direction, "size": size, "wording_en": wording}
 
 
-def explain(shap_values: dict, shap_base: float, predicted_change: float, top: int = 3) -> dict:
+def explain(shap_values: dict, shap_base: float, predicted_change: float, top: int = 3, base_day: str = None) -> dict:
     groups = group_values(shap_values)
     total = shap_base + sum(groups.values())
     if abs(total - predicted_change) > ADD_UP_TOLERANCE:
@@ -60,8 +64,8 @@ def explain(shap_values: dict, shap_base: float, predicted_change: float, top: i
     ranked = sorted(groups.items(), key=lambda item: abs(item[1]), reverse=True)
     shown = ranked[:top]
     return {
-        "todays_level": reason("todays_level", todays),
-        "top_reasons": [reason(g, v) for g, v in shown],
+        "todays_level": reason("todays_level", todays, base_day),
+        "top_reasons": [reason(g, v, base_day) for g, v in shown],
         # the rest, so that base + today's level + top reasons + the rest = predicted change
         "model_base": round(shap_base, 2),
         "other_reasons_total": round(sum(v for _, v in ranked[top:]), 2),

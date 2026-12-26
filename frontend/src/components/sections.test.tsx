@@ -40,7 +40,7 @@ describe("Reasons: the model's reasons", () => {
 
   it('without a forecast, says there is nothing to show', () => {
     render(<Reasons forecast={fx.staleJaipur()} lang="en" />);
-    expect(screen.getByText('There are no reasons to show without a forecast for tomorrow.')).toBeInTheDocument();
+    expect(screen.getByText('There are no reasons to show without a current forecast.')).toBeInTheDocument();
   });
 });
 

@@ -35,8 +35,10 @@ def test_alert_and_new_alert_counts_match_the_report():
     assert "| 7-day mean, > 200 | 12 / 24 | 2 / 38 | 14 / 62 |" in REPORT and "mean caught 14" in README
 
 
-def test_readme_keeps_the_live_link_as_a_todo_and_never_says_safe_air():
-    assert "**Live site:** TODO" in README
+def test_readme_has_the_live_link_and_never_says_safe_air():
+    assert "**Live site:** https://kalkihawa.pages.dev" in README
+    assert "TODO" not in README
+    assert "schedule is **switched off**" not in README
     assert "does **not** mean the air is safe" in README
     assert "air is safe." not in README.replace("does **not** mean the air is safe", "")
 
@@ -60,3 +62,11 @@ def test_the_readme_screenshot_is_the_one_screenshot_not_ignored():
 
     assert not ignored(shot)
     assert ignored("frontend/screenshots/delhi-wide-en.png")
+
+
+def test_social_preview_uses_full_addresses():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert '<meta property="og:url" content="https://kalkihawa.pages.dev/" />' in html
+    assert '<meta property="og:image" content="https://kalkihawa.pages.dev/og-image.png" />' in html
+    assert (ROOT / "frontend" / "public" / "og-image.png").exists()
+    assert "TODO" not in html

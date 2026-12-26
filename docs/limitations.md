@@ -93,6 +93,15 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
 - **The Alert line is 190, not 200.** A forecast of 191–200 is "Moderate" by the CPCB category and still gets
   an Alert, because the frozen cutoff was set below 200 (the model under-predicts high days). The API says this
   in every warning's `rule` text.
+- **Daytime shows today's forecast, made yesterday evening (added 2026-12-26).** From midnight until tomorrow's
+  forecast is saved (about 18:20 IST), the page shows today's forecast, labelled "Today's forecast, made yesterday
+  evening" with its date, and "today's AQI" is the AQI of the bulletin it was based on (yesterday's), with that
+  date. It is never called tomorrow's, and a forecast for an earlier day is never shown as current. While today's
+  CPCB bulletin is not out, nobody knows yet how good today's forecast was.
+- **The switch to tomorrow's forecast needs a page reload or a return to the tab.** The page does not poll; it asks
+  again when the tab becomes visible. With the 60 s cache, the switch can show up to a minute after the job saves.
+- **On a missed evening, a city can show today's forecast while others show tomorrow's.** The city list then
+  marks those cities "today's forecast" and puts them after the cities with tomorrow's.
 
 
 ## AI assistant (prepared, switched off; `docs/assistant.md`)

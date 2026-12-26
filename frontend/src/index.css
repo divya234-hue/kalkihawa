@@ -168,6 +168,8 @@ body { margin: 0; background: #ffffff; }
   line-height: 1.2;
 }
 .hero-date:focus { outline: none; }
+/* today's forecast (daytime): says plainly whose forecast this is, above the date */
+.hero-kicker { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
 
 .hero-number-label {
   margin: 1rem 0 0;
@@ -341,6 +343,9 @@ body { margin: 0; background: #ffffff; }
 .city-warning { font-weight: 700; font-size: 0.85rem; padding: 0.15rem 0.45rem; border-radius: 0.25rem; color: var(--text); }
 .city-warning-Alert { background: var(--text); color: var(--surface); }
 .city-warning-Caution { box-shadow: inset 0 0 0 1.5px var(--text); }
+/* a city showing today's forecast in a list about tomorrow: a dashed outline, so it reads differently without colour */
+.city-day { font-size: 0.85rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 0.25rem; color: var(--text);
+  outline: 1.5px dashed var(--text); outline-offset: -1.5px; }
 .city-row .scale-mini { grid-area: scale; color: var(--text); }
 
 /* predicted vs actual */
@@ -377,6 +382,10 @@ tbody th { font-weight: 600; }
 .row-note { display: block; font-weight: 400; font-size: 0.875rem; color: var(--text-soft); }
 .alerts-table .group-row th { padding-top: 1.1rem; font-weight: 700; color: var(--text); text-align: left; }
 .alerts-table tbody th[scope='row'] { font-weight: 400; padding-left: 0.75rem; }
+
+/* no number to show (loading, error, no forecast): a short sky instead of the tall one */
+.hero-compact { --below: calc(var(--roofs) + 1.5rem); }
+@media (min-width: 48rem) { .hero.hero-compact { min-height: 0; --below: calc(var(--roofs) + 2.5rem); } }
 
 /* short phones (e.g. 375 x 667): the same hero, tighter, so the top of the next section still shows */
 @media (max-width: 47.99rem) and (max-height: 740px) {
@@ -445,4 +454,18 @@ tbody th { font-weight: 600; }
 }
 @media (min-width: 64rem) {
   .perf-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; align-items: start; }
+}
+
+/* phones, daytime state (today's forecast): two extra lines (the label and "tomorrow's forecast arrives"), so the
+   same tighter spacing as short phones keeps the top of the next section on the first screen */
+@media (max-width: 47.99rem) {
+  .hero:has(.hero-kicker) { --below: calc(var(--roofs) + 1.25rem); }
+  .hero:has(.hero-kicker) .hero-inner { padding-bottom: calc(var(--below) + 0.75rem); }
+  .hero:has(.hero-kicker) .hero-forecast { margin-top: 1rem; }
+  .hero:has(.hero-kicker) .hero-number-label { margin-top: 0.6rem; }
+  .hero:has(.hero-kicker) .hero-category { margin-top: 0.8rem; }
+  .hero:has(.hero-kicker) .scale { margin-top: 1rem; }
+  .hero:has(.hero-kicker) .hero-warning { margin-top: 1rem; gap: 0.5rem; }
+  .hero:has(.hero-kicker) .hero-warning-detail, .hero:has(.hero-kicker) .hero-today { font-size: 1rem; line-height: 1.4; }
+  .hero:has(.hero-kicker) .hero-today { margin-top: 0.75rem; }
 }

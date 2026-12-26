@@ -30,20 +30,22 @@ from kalkihawa.monitoring import monitoring_report
 
 PREFIX = "/api/v1"
 IST = timezone(timedelta(hours=5, minutes=30))  # India has no daylight saving, so a fixed offset is exact
-JOB_START_HOUR, LATE_HOUR = 18, 21               # the daily job runs after 18:00 IST; after 21:00 it is late
+LATE_HOUR = 21                                   # a forecast saved after 21:00 IST is late (not live)
+NEXT_FORECAST_AT = "18:20 IST"                    # when the Cloudflare scheduler first starts the daily job
 MAX_HISTORY_DAYS = 365
 MIN_LIVE_DAYS_TO_JUDGE = 30
 
 WARNING_RULE = ("Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set "
                 "below 200 because the model tends to under-predict high days.")
+# {day} is "tomorrow" or "today": the day the shown forecast is for.
 WARNING_TEXT = {
-    "Alert": "Alert: tomorrow's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
-    "Caution": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+    "Alert": "Alert: {day}'s AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+    "Caution": "Caution: {day}'s AQI is predicted above 100 (Moderate or worse).",
     # Never call the air "safe": "no warning" only means the forecast is at or below 100, and forecasts can be wrong.
-    "none": "No warning: tomorrow's AQI is predicted at 100 or below. This is a forecast and it can be wrong.",
+    "none": "No warning: {day}'s AQI is predicted at 100 or below. This is a forecast and it can be wrong.",
 }
-REASONS_NOTE = ("The model's reasons, not proven causes. The model predicts the change from today, so each reason "
-                "pushes tomorrow's AQI up or down compared with today.")
+REASONS_NOTE = ("The model's reasons, not proven causes. The model predicts the change from {start}, so each reason "
+                "pushes {day}'s AQI up or down compared with {base}.")
 
 log = logging.getLogger("kalkihawa.api")
 
@@ -94,33 +96,54 @@ def _job_run(row):
                                      "status": row["status"]}
 
 
-def build_forecast(city: str, prediction, last_target, now_ist: datetime) -> Forecast:
-    """Only a prediction whose target date is TOMORROW is ever shown as tomorrow's forecast."""
-    tomorrow = now_ist.date() + timedelta(days=1)
-    if prediction is None or prediction["target_date"] != tomorrow:
-        latest = f"The latest saved forecast is for {last_target}." if last_target else "No forecast has been saved yet."
-        if now_ist.hour < LATE_HOUR:
-            status = "not_yet"
-            message = (f"There is no forecast for tomorrow ({tomorrow}) yet. It is made after {JOB_START_HOUR}:00 IST, "
-                       f"once today's CPCB bulletin is out. {latest}")
-        else:
-            status = "missing"
-            message = f"No forecast was saved for tomorrow ({tomorrow}). {latest}"
-        return Forecast(city=city, available=False, stale=True, status=status, message_en=message, tomorrow=tomorrow,
-                        last_available_target_date=last_target, model_version=MODEL_VERSION)
+def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime) -> Forecast:
+    """Which saved forecast is current:
+    - tomorrow's, as soon as it exists (status "ok", showing "tomorrow");
+    - otherwise TODAY's, made yesterday evening, clearly labelled as today's (showing "today");
+    - otherwise none (showing "none"). A forecast for any earlier date is never shown as current.
+    `status` always describes tomorrow's forecast: ok, not_yet (before 21:00 IST) or missing (after)."""
+    today = now_ist.date()
+    tomorrow = today + timedelta(days=1)
+    if tomorrows is not None and tomorrows["target_date"] != tomorrow:
+        tomorrows = None   # defensive: only a forecast FOR tomorrow is tomorrow's
+    if todays is not None and todays["target_date"] != today:
+        todays = None      # and only a forecast FOR today is today's
+    status = "ok" if tomorrows is not None else ("not_yet" if now_ist.hour < LATE_HOUR else "missing")
+    about_tomorrow = (f"Tomorrow's forecast ({tomorrow}) arrives after about {NEXT_FORECAST_AT}, once today's CPCB "
+                      "bulletin is out." if status == "not_yet" else f"No forecast was saved for tomorrow ({tomorrow}).")
+    if tomorrows is None and todays is None:
+        latest = (f"The latest saved forecast is for {last_target}; it is not shown, because it is older than today."
+                  if last_target else "No forecast has been saved yet.")
+        message = (f"There is no forecast for tomorrow ({tomorrow}) yet. " if status == "not_yet"
+                   else f"No forecast was saved for tomorrow ({tomorrow}). ")
+        if status == "not_yet":
+            message += f"It is made after about {NEXT_FORECAST_AT}, once today's CPCB bulletin is out. "
+        message += f"There is no forecast for today ({today}) either. {latest}"
+        return Forecast(city=city, showing="none", available=False, stale=True, status=status, message_en=message,
+                        today=today, tomorrow=tomorrow, last_available_target_date=last_target,
+                        model_version=MODEL_VERSION)
+    showing = "tomorrow" if tomorrows is not None else "today"
+    prediction = tomorrows if tomorrows is not None else todays
+    bulletin = prediction["bulletin_date"]
+    if showing == "tomorrow":
+        message, day, start, base, base_day = "Forecast for tomorrow.", "tomorrow", "today", "today", None
+    else:
+        message = (f"Today's forecast ({today}), made yesterday evening from the CPCB bulletin of {bulletin}. "
+                   + about_tomorrow)
+        day, start, base, base_day = "today", f"the bulletin of {bulletin}", f"{bulletin}", str(bulletin)
     level = prediction["warning_level"]
-    late = not prediction["is_live"]
-    message = "Forecast for tomorrow." + (" It was saved after 21:00 IST (late), so it does not count in live "
-                                          "accuracy." if late else "")
+    if not prediction["is_live"]:
+        message += " It was saved after 21:00 IST (late), so it does not count in live accuracy."
     return Forecast(
-        city=city, available=True, stale=False, status="ok", message_en=message, tomorrow=tomorrow,
-        last_available_target_date=last_target, target_date=prediction["target_date"],
+        city=city, showing=showing, available=True, stale=False, status=status, message_en=message, today=today,
+        tomorrow=tomorrow, last_available_target_date=last_target, target_date=prediction["target_date"],
         bulletin_date=prediction["bulletin_date"], predicted_aqi=round(prediction["predicted_aqi"], 1),
         category=aqi_category(prediction["predicted_aqi"]),
-        warning={"level": level, "message_en": WARNING_TEXT[level], "rule": WARNING_RULE},
+        warning={"level": level, "message_en": WARNING_TEXT[level].format(day=day), "rule": WARNING_RULE},
         aqi_today=prediction["aqi_today"],
-        explanation={"note": REASONS_NOTE, **explain(prediction["shap_values"], prediction["shap_base"],
-                                                     prediction["predicted_change"])},
+        explanation={"note": REASONS_NOTE.format(day=day, start=start, base=base),
+                     **explain(prediction["shap_values"], prediction["shap_base"], prediction["predicted_change"],
+                               base_day=base_day)},
         created_at=prediction["created_at"].astimezone(IST), is_live=prediction["is_live"],
         weather_hours_not_day1=prediction["weather_hours_not_day1"], model_version=MODEL_VERSION,
     )
@@ -226,31 +249,42 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
 
         def build():
             now = now_ist()
-            tomorrow = now.date() + timedelta(days=1)
-            prediction = db.predictions_for(tomorrow, MODEL_VERSION).get(name)
-            return build_forecast(name, prediction, db.last_target_dates(MODEL_VERSION).get(name), now)
+            today, tomorrow = now.date(), now.date() + timedelta(days=1)
+            return build_forecast(name, db.predictions_for(tomorrow, MODEL_VERSION).get(name),
+                                  db.predictions_for(today, MODEL_VERSION).get(name),
+                                  db.last_target_dates(MODEL_VERSION).get(name), now)
         return cached(request, build)
 
     @app.get(f"{PREFIX}/overview", response_model=OverviewResponse)
     def overview(request: Request):
         def build():
             now = now_ist()
-            tomorrow = now.date() + timedelta(days=1)
-            predictions, last = db.predictions_for(tomorrow, MODEL_VERSION), db.last_target_dates(MODEL_VERSION)
+            today, tomorrow = now.date(), now.date() + timedelta(days=1)
+            for_tomorrow, for_today = db.predictions_for(tomorrow, MODEL_VERSION), db.predictions_for(today, MODEL_VERSION)
+            last = db.last_target_dates(MODEL_VERSION)
             items = []
             for c in cities:
-                p = predictions.get(c["name"])
+                # the same rule as /forecast: tomorrow's if it exists, else today's, never an older one
+                p = for_tomorrow.get(c["name"]) or for_today.get(c["name"])
+                showing = "none" if p is None else ("tomorrow" if p["target_date"] == tomorrow else "today")
                 items.append(OverviewItem(
-                    city=c["name"], available=p is not None,
+                    city=c["name"], showing=showing, available=p is not None,
+                    target_date=None if p is None else p["target_date"],
+                    bulletin_date=None if p is None else p["bulletin_date"],
                     predicted_aqi=None if p is None else round(p["predicted_aqi"], 1),
                     category=None if p is None else aqi_category(p["predicted_aqi"]),
                     warning_level=None if p is None else p["warning_level"],
                     aqi_today=None if p is None else p["aqi_today"], last_available_target_date=last.get(c["name"])))
-            # worst first; cities without a forecast for tomorrow go last (never shown with an old forecast)
-            items.sort(key=lambda i: (not i.available, -(i.predicted_aqi or 0), i.city))
-            available = sum(i.available for i in items)
-            return OverviewResponse(tomorrow=tomorrow, available=available, missing=len(items) - available,
-                                    note="Only forecasts for tomorrow are listed. " + WARNING_RULE, cities=items)
+            # tomorrow's forecasts first, then today's, then cities with none; each group worst first.
+            # Numbers for different days are never ranked against each other.
+            group = {"tomorrow": 0, "today": 1, "none": 2}
+            items.sort(key=lambda i: (group[i.showing], -(i.predicted_aqi or 0), i.city))
+            counts = {s: sum(i.showing == s for i in items) for s in group}
+            return OverviewResponse(
+                today=today, tomorrow=tomorrow, showing_tomorrow=counts["tomorrow"], showing_today=counts["today"],
+                showing_none=counts["none"],
+                note=("Each city shows tomorrow's forecast if it exists, otherwise today's (made yesterday evening), "
+                      "never an older one. " + WARNING_RULE), cities=items)
         return cached(request, build)
 
     @app.get(f"{PREFIX}/history", response_model=HistoryResponse)

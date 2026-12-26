@@ -1,0 +1,130 @@
+{
+  "today": "2026-12-25",
+  "tomorrow": "2026-12-26",
+  "showing_tomorrow": 0,
+  "showing_today": 0,
+  "showing_none": 10,
+  "note": "Each city shows tomorrow's forecast if it exists, otherwise today's (made yesterday evening), never an older one. Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days.",
+  "cities": [
+    {
+      "city": "Ahmedabad",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Bengaluru",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Chennai",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Delhi",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Hyderabad",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Jaipur",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Kolkata",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Lucknow",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Mumbai",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    },
+    {
+      "city": "Patna",
+      "showing": "none",
+      "available": false,
+      "target_date": null,
+      "bulletin_date": null,
+      "predicted_aqi": null,
+      "category": null,
+      "warning_level": null,
+      "aqi_today": null,
+      "last_available_target_date": "2026-12-24"
+    }
+  ]
+}

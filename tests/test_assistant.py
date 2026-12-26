@@ -82,7 +82,7 @@ def test_forecast_tool_rounds_like_the_website_and_reads_only():
     half = dict(LIVE["Jaipur"], predicted_aqi=150.5)
     assert Tools(DictForecastSource({"Jaipur": half})).get_forecast("Jaipur")["predicted_aqi"] == 151
     assert t.get_forecast("Pune")["error"] == "unknown_city"
-    assert tools("stale").get_forecast("Jaipur") == {"city": "Jaipur", "available": False, "tomorrow": "2026-12-25",
+    assert tools("stale").get_forecast("Jaipur") == {"city": "Jaipur", "available": False, "tomorrow": "2026-12-26",
                                                      "last_available_target_date": "2026-12-24"}
     assert t.call("delete_predictions", {})["error"] == "unknown_tool"
 
@@ -225,3 +225,15 @@ def test_hindi_and_hinglish_texts_never_speak_as_a_man_or_a_woman():
         assert not re.search(r"सकता हूँ|सकती हूँ|दे सकता|दे सकती", versions["hi"]), key
         assert not re.search(r"\bsakt[ai] hoon\b|\bde sakt[ai]\b", versions["hinglish"], re.I), key
     assert texts.REVIEW == {"hi": "pending", "hinglish": "pending"}
+
+
+def test_todays_forecast_is_never_given_to_the_assistant_as_tomorrows():
+    # Daytime: the API holds today's forecast (made yesterday evening). The assistant only talks about tomorrow,
+    # so for it there is no forecast yet, and no number at all.
+    daytime = fixture("forecast-jaipur-daytime.json")
+    assert daytime["showing"] == "today" and daytime["predicted_aqi"] is not None
+    t = Tools(DictForecastSource(dict(LIVE, Jaipur=daytime)))
+    answer = t.get_forecast("Jaipur")
+    assert answer["available"] is False and "predicted_aqi" not in answer
+    assert answer["tomorrow"] == daytime["tomorrow"]
+    assert t.get_explanation("Jaipur") == {"city": "Jaipur", "available": False}

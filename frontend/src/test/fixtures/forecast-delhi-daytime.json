@@ -1,0 +1,61 @@
+{
+  "city": "Delhi",
+  "showing": "today",
+  "available": true,
+  "stale": false,
+  "status": "not_yet",
+  "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+  "today": "2026-12-24",
+  "tomorrow": "2026-12-25",
+  "last_available_target_date": "2026-12-24",
+  "target_date": "2026-12-24",
+  "bulletin_date": "2026-12-23",
+  "predicted_aqi": 324.4,
+  "category": "Very Poor",
+  "warning": {
+    "level": "Alert",
+    "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+    "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+  },
+  "aqi_today": 340,
+  "explanation": {
+    "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+    "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 37.5,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 37.5 compared with 2026-12-23"
+    },
+    "top_reasons": [
+      {
+        "group": "city",
+        "kind": "city",
+        "direction": "up",
+        "size": 11.2,
+        "wording_en": "The city itself pushes AQI up by 11.2 compared with 2026-12-23"
+      },
+      {
+        "group": "temperature",
+        "kind": "weather",
+        "direction": "up",
+        "size": 9.6,
+        "wording_en": "Forecast temperature pushes AQI up by 9.6 compared with 2026-12-23"
+      },
+      {
+        "group": "humidity",
+        "kind": "weather",
+        "direction": "down",
+        "size": 6.1,
+        "wording_en": "Forecast humidity pushes AQI down by 6.1 compared with 2026-12-23"
+      }
+    ],
+    "model_base": -0.03,
+    "other_reasons_total": 7.14,
+    "predicted_change": -15.6
+  },
+  "created_at": "2026-12-23T19:54:24.804401+05:30",
+  "is_live": true,
+  "weather_hours_not_day1": 2,
+  "model_version": "phase3b"
+}

@@ -89,7 +89,7 @@ looked for that day's bulletin, which did not exist yet, and failed. GitHub's sc
    real run with all 10 predictions saved, the workflow pings a secret URL. If no ping has arrived by 20:45 IST,
    Healthchecks.io emails you, even if no run started at all.
 
-### Setup (you do this; nothing here is deployed yet)
+### Setup steps (you do these; kept here for renewing the token or setting it up again)
 **A. Fine-grained GitHub token for the Worker**
 1. GitHub → your picture → *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens* →
    *Generate new token*.

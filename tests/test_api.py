@@ -337,16 +337,19 @@ def test_no_warning_forecast_does_not_say_safe(db):
 
 
 @needs_db
-def test_an_old_forecast_is_never_shown_as_tomorrows(db):
+def test_an_old_forecast_is_never_shown_as_current(db):
     owner, api_url = db
-    add_prediction(owner, "Delhi", "2026-12-22", today=340)  # target 2026-12-23
+    add_prediction(owner, "Delhi", "2026-12-21", today=340)  # target 2026-12-22: older than today (2026-12-23)
     for clock, status in [("2026-12-23 10:00", "not_yet"), ("2026-12-23 19:00", "not_yet"),
                           ("2026-12-23 22:00", "missing")]:
         body = client(api_url, clock=clock).get("/api/v1/forecast?city=Delhi").json()
-        assert body["available"] is False and body["stale"] is True and body["status"] == status
-        assert body["tomorrow"] == "2026-12-24" and body["last_available_target_date"] == "2026-12-23"
+        assert body["showing"] == "none" and body["available"] is False and body["stale"] is True
+        assert body["status"] == status and body["today"] == "2026-12-23" and body["tomorrow"] == "2026-12-24"
+        assert body["last_available_target_date"] == "2026-12-22"
         assert body["predicted_aqi"] is None and body["warning"] is None and body["explanation"] is None
-        assert "2026-12-24" in body["message_en"] and "latest saved forecast is for 2026-12-23" in body["message_en"]
+        assert body["target_date"] is None and body["aqi_today"] is None
+        assert "2026-12-24" in body["message_en"] and "latest saved forecast is for 2026-12-22" in body["message_en"]
+        assert "older than today" in body["message_en"]
 
 
 @needs_db
@@ -365,8 +368,9 @@ def test_no_data_at_all(db):
     assert forecast["available"] is False and forecast["last_available_target_date"] is None
     assert "No forecast has been saved yet" in forecast["message_en"]
     overview = c.get("/api/v1/overview").json()
-    assert overview["available"] == 0 and overview["missing"] == 10
-    assert all(i["available"] is False and i["predicted_aqi"] is None for i in overview["cities"])
+    assert (overview["showing_tomorrow"], overview["showing_today"], overview["showing_none"]) == (0, 0, 10)
+    assert all(i["showing"] == "none" and i["available"] is False and i["predicted_aqi"] is None
+               for i in overview["cities"])
     history = c.get("/api/v1/history?city=Mumbai&days=7").json()
     assert history["live"] == [] and len(history["test_2026"]) == 7
     performance = c.get("/api/v1/performance").json()
@@ -382,13 +386,14 @@ def test_overview_is_worst_first_and_skips_old_forecasts(db):
     add_prediction(owner, "Delhi", "2026-12-23", today=340)
     add_prediction(owner, "Hyderabad", "2026-12-23", today=84)
     add_prediction(owner, "Patna", "2026-12-23", today=222)
-    add_prediction(owner, "Lucknow", "2026-12-22", today=300)  # yesterday's: must NOT appear as tomorrow's
+    add_prediction(owner, "Lucknow", "2026-12-21", today=300)  # target 2026-12-22, older than today: never shown
     body = client(api_url).get("/api/v1/overview").json()
     order = [i["city"] for i in body["cities"]]
-    assert order[:3] == ["Delhi", "Patna", "Hyderabad"] and body["available"] == 3 and body["missing"] == 7
+    assert order[:3] == ["Delhi", "Patna", "Hyderabad"]
+    assert (body["showing_tomorrow"], body["showing_today"], body["showing_none"]) == (3, 0, 7)
     lucknow = next(i for i in body["cities"] if i["city"] == "Lucknow")
-    assert lucknow["available"] is False and lucknow["predicted_aqi"] is None
-    assert lucknow["last_available_target_date"] == "2026-12-23"
+    assert lucknow["showing"] == "none" and lucknow["available"] is False and lucknow["predicted_aqi"] is None
+    assert lucknow["last_available_target_date"] == "2026-12-22"
     assert all(not i["available"] for i in body["cities"][3:])
 
 
@@ -457,3 +462,104 @@ def test_saved_openapi_schema_for_the_website_is_up_to_date():
     from export_openapi import OUT, current_schema
     assert OUT.exists(), "run scripts/export_openapi.py"
     assert json.loads(OUT.read_text(encoding="utf-8")) == current_schema(), "run scripts/export_openapi.py again"
+
+
+# ---------------- daytime: today's forecast until tomorrow's exists ----------------
+def day_of_forecasts(owner, bulletin: str, cities=CITIES, today=150):
+    for i, city in enumerate(cities):
+        add_prediction(owner, city, bulletin, today=today + 10 * i)
+
+
+def get(api_url, clock, path):
+    return client(api_url, clock=clock).get(path).json()
+
+
+@needs_db
+@pytest.mark.parametrize("clock", ["2026-12-24 00:05", "2026-12-24 13:00"])
+def test_after_midnight_and_at_midday_todays_forecast_is_shown_and_labelled_as_today(db, clock):
+    """At 00:05 and 13:00 on 24 December the forecast made on the 23rd evening is TODAY's, not tomorrow's."""
+    owner, api_url = db
+    predicted = add_prediction(owner, "Jaipur", "2026-12-23", today=207, today_push=-23.6, wind=-19.9)
+    body = get(api_url, clock, "/api/v1/forecast?city=Jaipur")
+    assert body["showing"] == "today" and body["available"] is True and body["stale"] is False
+    assert body["status"] == "not_yet"                                   # tomorrow's is not made yet
+    assert body["today"] == body["target_date"] == "2026-12-24" and body["tomorrow"] == "2026-12-25"
+    assert body["bulletin_date"] == "2026-12-23" and body["aqi_today"] == 207   # the bulletin it was made from
+    assert body["predicted_aqi"] == round(predicted, 1)
+    assert body["message_en"].startswith("Today's forecast (2026-12-24), made yesterday evening from the CPCB "
+                                         "bulletin of 2026-12-23.")
+    assert "Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST" in body["message_en"]
+    assert "tomorrow's AQI" not in body["warning"]["message_en"] and "today's AQI" in body["warning"]["message_en"]
+    e = body["explanation"]
+    assert "pushes today's AQI up or down compared with 2026-12-23" in e["note"]
+    assert e["todays_level"]["wording_en"] == "The AQI level on 2026-12-23 pushes AQI down by 23.6 compared with 2026-12-23"
+    assert all("compared with 2026-12-23" in r["wording_en"] for r in e["top_reasons"])
+    assert "compared with today" not in json.dumps(e)
+
+
+@needs_db
+def test_at_1825_tomorrows_forecast_replaces_todays(db):
+    owner, api_url = db
+    add_prediction(owner, "Jaipur", "2026-12-23", today=207)              # today's (target 24th)
+    tomorrows = add_prediction(owner, "Jaipur", "2026-12-24", today=190, saved_at="18:21")   # target 25th
+    body = get(api_url, "2026-12-24 18:25", "/api/v1/forecast?city=Jaipur")
+    assert body["showing"] == "tomorrow" and body["status"] == "ok" and body["target_date"] == "2026-12-25"
+    assert body["bulletin_date"] == "2026-12-24" and body["aqi_today"] == 190
+    assert body["predicted_aqi"] == round(tomorrows, 1) and body["message_en"] == "Forecast for tomorrow."
+    assert "tomorrow's AQI" in body["warning"]["message_en"] and "compared with today" in body["explanation"]["note"]
+
+
+@needs_db
+def test_a_missed_day_shows_no_forecast_never_an_older_one(db):
+    """The job of the 23rd did not run: on the 24th there is no forecast for today or tomorrow."""
+    owner, api_url = db
+    add_prediction(owner, "Jaipur", "2026-12-22", today=180)              # target 23rd: yesterday's
+    for clock, status in [("2026-12-24 00:05", "not_yet"), ("2026-12-24 13:00", "not_yet"),
+                          ("2026-12-24 22:00", "missing")]:
+        body = get(api_url, clock, "/api/v1/forecast?city=Jaipur")
+        assert body["showing"] == "none" and body["available"] is False and body["status"] == status
+        assert body["predicted_aqi"] is None and body["last_available_target_date"] == "2026-12-23"
+        assert "There is no forecast for today (2026-12-24) either." in body["message_en"]
+    overview = get(api_url, "2026-12-24 13:00", "/api/v1/overview")
+    assert (overview["showing_tomorrow"], overview["showing_today"], overview["showing_none"]) == (0, 0, 10)
+
+
+@needs_db
+def test_after_21_a_missed_tomorrow_still_shows_todays_forecast(db):
+    owner, api_url = db
+    add_prediction(owner, "Jaipur", "2026-12-23", today=207)
+    body = get(api_url, "2026-12-24 22:00", "/api/v1/forecast?city=Jaipur")
+    assert body["showing"] == "today" and body["status"] == "missing"
+    assert "No forecast was saved for tomorrow (2026-12-25)." in body["message_en"]
+
+
+@needs_db
+def test_overview_in_the_daytime_lists_todays_forecasts_labelled_today(db):
+    owner, api_url = db
+    day_of_forecasts(owner, "2026-12-23")
+    body = get(api_url, "2026-12-24 13:00", "/api/v1/overview")
+    assert body["today"] == "2026-12-24" and body["tomorrow"] == "2026-12-25"
+    assert (body["showing_tomorrow"], body["showing_today"], body["showing_none"]) == (0, 10, 0)
+    assert all(i["showing"] == "today" and i["target_date"] == "2026-12-24" and i["bulletin_date"] == "2026-12-23"
+               for i in body["cities"])
+    aqis = [i["predicted_aqi"] for i in body["cities"]]
+    assert aqis == sorted(aqis, reverse=True)                              # worst first
+
+
+@needs_db
+def test_one_city_missing_at_1825_keeps_its_todays_forecast_and_comes_after_the_others(db):
+    """At 18:25 the job saved 9 cities; Lucknow was skipped. Lucknow shows TODAY's forecast, labelled today,
+    after all of tomorrow's, and is never ranked against them."""
+    owner, api_url = db
+    day_of_forecasts(owner, "2026-12-23")                                  # today's, all 10
+    nine = [c for c in CITIES if c != "Lucknow"]
+    day_of_forecasts(owner, "2026-12-24", cities=nine, today=100)          # tomorrow's, 9 cities
+    body = get(api_url, "2026-12-24 18:25", "/api/v1/overview")
+    assert (body["showing_tomorrow"], body["showing_today"], body["showing_none"]) == (9, 1, 0)
+    assert [i["showing"] for i in body["cities"]] == ["tomorrow"] * 9 + ["today"]
+    lucknow = body["cities"][-1]
+    assert lucknow["city"] == "Lucknow" and lucknow["target_date"] == "2026-12-24"
+    assert lucknow["bulletin_date"] == "2026-12-23"
+    assert all(i["target_date"] == "2026-12-25" and i["bulletin_date"] == "2026-12-24" for i in body["cities"][:9])
+    forecast = get(api_url, "2026-12-24 18:25", "/api/v1/forecast?city=Lucknow")
+    assert forecast["showing"] == "today" and forecast["status"] == "not_yet" and forecast["target_date"] == "2026-12-24"

@@ -1,1 +1,61 @@
-{"city":"Jaipur","available":true,"stale":false,"status":"ok","message_en":"Forecast for tomorrow.","tomorrow":"2026-12-24","last_available_target_date":"2026-12-24","target_date":"2026-12-24","bulletin_date":"2026-12-23","predicted_aqi":150.3,"category":"Moderate","warning":{"level":"Caution","message_en":"Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).","rule":"Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."},"aqi_today":207,"explanation":{"note":"The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.","todays_level":{"group":"todays_level","kind":"todays_level","direction":"down","size":23.6,"wording_en":"Today's AQI level pushes AQI down by 23.6 compared with today"},"top_reasons":[{"group":"wind_speed","kind":"weather","direction":"down","size":19.9,"wording_en":"Forecast wind speed pushes AQI down by 19.9 compared with today"},{"group":"recent_aqi","kind":"recent_aqi","direction":"down","size":15.8,"wording_en":"AQI of the last 7 days pushes AQI down by 15.8 compared with today"},{"group":"humidity","kind":"weather","direction":"down","size":5.9,"wording_en":"Forecast humidity pushes AQI down by 5.9 compared with today"}],"model_base":-0.03,"other_reasons_total":8.6,"predicted_change":-56.71},"created_at":"2026-12-23T19:54:24.148532+05:30","is_live":true,"weather_hours_not_day1":3,"model_version":"phase3b"}
+{
+  "city": "Jaipur",
+  "showing": "tomorrow",
+  "available": true,
+  "stale": false,
+  "status": "ok",
+  "message_en": "Forecast for tomorrow.",
+  "today": "2026-12-23",
+  "tomorrow": "2026-12-24",
+  "last_available_target_date": "2026-12-24",
+  "target_date": "2026-12-24",
+  "bulletin_date": "2026-12-23",
+  "predicted_aqi": 150.3,
+  "category": "Moderate",
+  "warning": {
+    "level": "Caution",
+    "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+    "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+  },
+  "aqi_today": 207,
+  "explanation": {
+    "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+    "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 23.6,
+      "wording_en": "Today's AQI level pushes AQI down by 23.6 compared with today"
+    },
+    "top_reasons": [
+      {
+        "group": "wind_speed",
+        "kind": "weather",
+        "direction": "down",
+        "size": 19.9,
+        "wording_en": "Forecast wind speed pushes AQI down by 19.9 compared with today"
+      },
+      {
+        "group": "recent_aqi",
+        "kind": "recent_aqi",
+        "direction": "down",
+        "size": 15.8,
+        "wording_en": "AQI of the last 7 days pushes AQI down by 15.8 compared with today"
+      },
+      {
+        "group": "humidity",
+        "kind": "weather",
+        "direction": "down",
+        "size": 5.9,
+        "wording_en": "Forecast humidity pushes AQI down by 5.9 compared with today"
+      }
+    ],
+    "model_base": -0.03,
+    "other_reasons_total": 8.6,
+    "predicted_change": -56.71
+  },
+  "created_at": "2026-12-23T19:54:24.148532+05:30",
+  "is_live": true,
+  "weather_hours_not_day1": 3,
+  "model_version": "phase3b"
+}
