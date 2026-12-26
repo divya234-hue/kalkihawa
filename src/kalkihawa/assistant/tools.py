@@ -18,7 +18,9 @@ CITY_NAMES = [c["name"] for c in load_cities()]
 # Tool descriptions in the common JSON-schema form that tool-calling LLM APIs accept.
 TOOL_SPECS = [
     {"name": "get_forecast",
-     "description": "Tomorrow's predicted AQI, category and warning for one KalKiHawa city. The ONLY source of AQI numbers.",
+     "description": "Tomorrow's forecast for one KalKiHawa city: predicted_aqi (a forecast for target_date, which is "
+                    "TOMORROW), its category and warning, and aqi_today (today's MEASURED AQI from today's CPCB bulletin, "
+                    "not a forecast). The ONLY source of AQI numbers.",
      "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}},
                       "required": ["city"]}},
     {"name": "get_explanation",
@@ -98,14 +100,19 @@ class Tools:
         # the assistant only talks about TOMORROW: today's forecast (shown on the website in the daytime)
         # counts as "no forecast for tomorrow yet", so it can never be called tomorrow's
         if not is_tomorrows(f):
-            return {"city": official, "available": False, "tomorrow": f.get("tomorrow"),
-                    "last_available_target_date": f.get("last_available_target_date")}
-        return {"city": official, "available": True, "target_date": f["target_date"],
+            return {"city": official, "available": False, "forecast_for": "tomorrow", "tomorrow": f.get("tomorrow"),
+                    "last_available_target_date": f.get("last_available_target_date"),
+                    "note": "There is no forecast for tomorrow yet. Give no AQI number for this city."}
+        # every number says which day it is about, so the LLM cannot mix up today and tomorrow
+        return {"city": official, "available": True, "forecast_for": "tomorrow", "target_date": f["target_date"],
                 # whole number, rounded like the website (Math.round: halves go up; Python's round() would give
                 # 150.5 -> 150 because it rounds halves to even)
                 "predicted_aqi": math.floor(f["predicted_aqi"] + 0.5),
+                "predicted_aqi_is": "the FORECAST for tomorrow (target_date)",
                 "category": f["category"], "warning_level": f["warning"]["level"],
-                "aqi_today": f["aqi_today"], "model_version": f["model_version"]}
+                "today_date": f["bulletin_date"], "aqi_today": f["aqi_today"],
+                "aqi_today_is": "today's MEASURED AQI from today's CPCB bulletin (today_date), not a forecast",
+                "model_version": f["model_version"]}
 
     def get_explanation(self, city: str) -> dict:
         official = find_city(city)

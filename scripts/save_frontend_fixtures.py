@@ -9,6 +9,9 @@ saved answer shows, using the 10 predictions the local job saved on 2026-12-23 e
     2026-12-25 10:00 IST  -> nothing current (missed day)   (forecast-jaipur-stale.json, overview-stale.json)
 
     .\\.venv\\Scripts\\python.exe scripts\\save_frontend_fixtures.py
+
+It also saves the forecast of all 10 cities at 2026-12-23 19:30 IST to tests/data/assistant_forecasts_20261223.json,
+for the assistant's real-LLM check (scripts/assistant_check_gemini.py).
 """
 import json
 import sys
@@ -24,6 +27,7 @@ from kalkihawa.api.app import create_app  # noqa: E402
 from kalkihawa.api.settings import Settings  # noqa: E402
 
 OUT = ROOT / "frontend" / "src" / "test" / "fixtures"
+ASSISTANT_OUT = ROOT / "tests" / "data" / "assistant_forecasts_20261223.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 SAVES = {
     "2026-12-23 19:30": {"forecast-jaipur.json": "/forecast?city=Jaipur", "forecast-delhi.json": "/forecast?city=Delhi",
@@ -49,6 +53,18 @@ def main() -> None:
             print(f"{clock} IST  {path:28s} -> {name:30s} showing={body.get('showing', '-')}"
                   + (f" counts={body['showing_tomorrow']}/{body['showing_today']}/{body['showing_none']}"
                      if "showing_today" in body else ""))
+    # all 10 cities, for the assistant check
+    moment = datetime.fromisoformat("2026-12-23 19:30").replace(tzinfo=IST)
+    api = TestClient(create_app(settings, clock=lambda: moment.astimezone(timezone.utc)))
+    cities = [c["name"] for c in api.get("/api/v1/cities").json()["cities"]]
+    forecasts = {}
+    for city in cities:
+        response = api.get("/api/v1/forecast", params={"city": city})
+        response.raise_for_status()
+        forecasts[city] = response.json()
+    ASSISTANT_OUT.write_text(json.dumps(forecasts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"2026-12-23 19:30 IST  /forecast for {len(forecasts)} cities -> {ASSISTANT_OUT.name}: "
+          + ", ".join(f"{c} {f['predicted_aqi']:.1f}" for c, f in forecasts.items()))
 
 
 if __name__ == "__main__":

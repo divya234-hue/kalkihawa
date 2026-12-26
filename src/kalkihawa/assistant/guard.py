@@ -6,10 +6,14 @@ template (built from the tool results alone). The checks are plain code, not ano
    comparison or a range ("above 200", "100 से ऊपर", "0 to 500"), never as a value ("AQI will be 300").
 2. "Safe": the reply must never say the air is safe (in English, Hindi or Hinglish).
 3. Medical: no medicine, dose, inhaler or diagnosis wording.
-4. An empty reply is refused.
+4. An empty reply, or one longer than MAX_REPLY_CHARS, is refused.
+5. Today and tomorrow are never mixed up: tomorrow's predicted AQI may only appear in a sentence that says
+   "tomorrow" (tomorrow / कल / kal), and today's measured AQI only in a sentence that says "today" (today / आज /
+   aaj). So "Tomorrow's AQI will be 207" (today's number) is refused.
 
-Known limit: rule 1 checks that a number came from a tool, not which field it came from (for example today's AQI
-207 written as if it were tomorrow's). The fixed template never mixes them up.
+Known limit of rule 5: it works sentence by sentence. One sentence that holds both numbers and both day words
+("Tomorrow 207, today 150") is not checked for which number belongs to which word. The fixed template never
+mixes them up.
 """
 import json
 import re
@@ -27,6 +31,12 @@ SAFE_WORDS = re.compile(
 MEDICAL_WORDS = re.compile(
     r"medicine|medication|tablet|\bdose\b|dosage|inhaler|steroid|antibiotic|paracetamol|antihistamine|"
     r"diagnos|prescri|\bpills?\b|दवा|दवाई|इनहेलर|खुराक|\bdawai\b|\bdawa\b|\bdavai\b", re.IGNORECASE)
+
+
+MAX_REPLY_CHARS = 1200
+TOMORROW_WORDS = re.compile(r"\btomorrow|कल|\bkal\b", re.IGNORECASE)
+TODAY_WORDS = re.compile(r"\btoday|आज|\baaj\b", re.IGNORECASE)
+SENTENCE_END = re.compile(r"(?<=[.!?।])\s+|\n+")
 
 
 @dataclass
@@ -57,9 +67,32 @@ def allowed_numbers(tool_results: list) -> set:
     return {_normal(n) for n in found}
 
 
+def _sentences(text: str) -> list:
+    return [s for s in SENTENCE_END.split(text) if s.strip()]
+
+
+def day_mixup(text: str, tool_results: list) -> str:
+    """Rule 5. Returns what is wrong, or "" if today's and tomorrow's numbers are each with their own day word."""
+    for result in tool_results:
+        if not (isinstance(result, dict) and result.get("forecast_for") == "tomorrow" and result.get("available")):
+            continue
+        tomorrow, today = str(result["predicted_aqi"]), _normal(str(result["aqi_today"]))
+        if tomorrow == today:
+            continue  # the same number for both days: nothing can be mixed up
+        for sentence in _sentences(text.translate(DEVANAGARI_DIGITS)):
+            found = {_normal(n.replace(",", ".")) for n in NUMBER.findall(sentence)}
+            if tomorrow in found and not TOMORROW_WORDS.search(sentence):
+                return f"tomorrow's AQI {tomorrow} ({result['city']}) in a sentence that does not say tomorrow"
+            if today in found and not TODAY_WORDS.search(sentence):
+                return f"today's AQI {today} ({result['city']}) in a sentence that does not say today"
+    return ""
+
+
 def check_reply(text: str, tool_results: list) -> GuardResult:
     if not text or not text.strip():
         return GuardResult(False, "empty reply")
+    if len(text) > MAX_REPLY_CHARS:
+        return GuardResult(False, f"reply longer than {MAX_REPLY_CHARS} characters")
     allowed = allowed_numbers(tool_results)
     plain = text.translate(DEVANAGARI_DIGITS)
     invented = []
@@ -76,4 +109,7 @@ def check_reply(text: str, tool_results: list) -> GuardResult:
         return GuardResult(False, "says the air is safe (or not)")
     if MEDICAL_WORDS.search(text):
         return GuardResult(False, "medical or medicine wording")
+    mixup = day_mixup(text, tool_results)
+    if mixup:
+        return GuardResult(False, mixup)
     return GuardResult(True)

@@ -1,8 +1,8 @@
-"""The LLM provider interface. No real provider is connected yet: the project owner will choose one.
+"""The LLM provider interface.
 
 A provider gets the conversation so far plus the tool descriptions, and answers with EITHER tool calls OR a
 final text. A real provider (any tool-calling LLM API) is a small class with the same `reply` method; its key
-would go in .env (LLM_API_KEY), never in code.
+goes in .env (LLM_API_KEY), never in code. The real one is GeminiProvider (gemini.py), local only for now.
 
 FakeProvider plays back a script, so tests can make the "LLM" behave well or badly (invent a number, call the
 air safe, give medicine advice, ask for a tool that does not exist, fail completely).
@@ -14,12 +14,14 @@ from dataclasses import dataclass, field
 class ToolCall:
     name: str
     arguments: dict
+    id: str = ""          # the provider's own id for this call, sent back with the tool result (if it has one)
 
 
 @dataclass
 class ProviderReply:
     tool_calls: list = field(default_factory=list)   # list[ToolCall]; empty means this is the final answer
     text: str = ""
+    raw: object = None    # the provider's own form of this turn, sent back to it unchanged in the next request
 
 
 class ProviderError(Exception):
@@ -27,7 +29,11 @@ class ProviderError(Exception):
 
 
 class Provider:
-    """Interface. `messages` is a list of {"role": "user" | "assistant" | "tool", "content": ...}."""
+    """Interface. `messages` is a list of dicts:
+    {"role": "system" | "user", "content": text}
+    {"role": "assistant", "tool_calls": [ToolCall, ...], "raw": ProviderReply.raw}   the LLM asked for tools
+    {"role": "tool", "name": tool name, "id": call id, "content": result dict}       one tool result
+    """
 
     def reply(self, messages: list, tools: list) -> ProviderReply:  # pragma: no cover - interface only
         raise NotImplementedError

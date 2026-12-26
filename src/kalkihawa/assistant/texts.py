@@ -76,9 +76,9 @@ TEXT = {
         "hinglish": "Yahan medical advice, diagnosis ya dawai ki salah nahi di jaati. Kripya doctor se poochhein.",
     },
     "no_forecast": {
-        "en": "There is no forecast for tomorrow for {city} yet. It is made after 18:00 IST, once today's CPCB bulletin is out.",
-        "hi": "{city} के लिए कल का अनुमान अभी नहीं है। यह शाम 18:00 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
-        "hinglish": "{city} ke liye kal ka forecast abhi nahi hai. Yeh 18:00 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
+        "en": "There is no forecast for tomorrow for {city} yet. It is made after about 18:20 IST, once today's CPCB bulletin is out.",
+        "hi": "{city} के लिए कल का अनुमान अभी नहीं है। यह शाम लगभग 18:20 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
+        "hinglish": "{city} ke liye kal ka forecast abhi nahi hai. Yeh lagbhag 18:20 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
     },
     "unknown_city": {
         "en": "KalKiHawa only covers these 10 cities: {cities}.",

@@ -48,7 +48,7 @@ def numbers(text):
     return {float(n.replace(",", ".")) for n in NUMBER.findall(text.translate(DEVANAGARI_DIGITS))}
 
 
-# numbers written into the fixed sentences themselves ("10 cities", "18:00 IST", "above 200", "last 7 days")
+# numbers written into the fixed sentences themselves ("10 cities", "18:20 IST", "above 200", "last 7 days")
 FIXED_TEXT_NUMBERS = set()
 for entry in list(texts.TEXT.values()) + list(texts.REASON_GROUP.values()):
     for sentence in entry.values():
@@ -82,8 +82,15 @@ def test_forecast_tool_rounds_like_the_website_and_reads_only():
     half = dict(LIVE["Jaipur"], predicted_aqi=150.5)
     assert Tools(DictForecastSource({"Jaipur": half})).get_forecast("Jaipur")["predicted_aqi"] == 151
     assert t.get_forecast("Pune")["error"] == "unknown_city"
-    assert tools("stale").get_forecast("Jaipur") == {"city": "Jaipur", "available": False, "tomorrow": "2026-12-26",
-                                                     "last_available_target_date": "2026-12-24"}
+    assert tools("stale").get_forecast("Jaipur") == {
+        "city": "Jaipur", "available": False, "forecast_for": "tomorrow", "tomorrow": "2026-12-26",
+        "last_available_target_date": "2026-12-24",
+        "note": "There is no forecast for tomorrow yet. Give no AQI number for this city."}
+    # every number says which day it is about
+    jaipur = t.get_forecast("Jaipur")
+    assert jaipur["forecast_for"] == "tomorrow" and jaipur["target_date"] == "2026-12-24"
+    assert jaipur["today_date"] == "2026-12-23" and jaipur["aqi_today"] == 207
+    assert "FORECAST for tomorrow" in jaipur["predicted_aqi_is"] and "MEASURED" in jaipur["aqi_today_is"]
     assert t.call("delete_predictions", {})["error"] == "unknown_tool"
 
 
@@ -106,7 +113,14 @@ def test_api_source_reports_an_unreachable_api():
 # ---------------- guard ----------------
 @pytest.mark.parametrize("text, ok", [
     ("Jaipur tomorrow: predicted AQI 150, above 100.", True),
-    ("जयपुर: AQI १५०, 100 से ऊपर।", True),
+    ("जयपुर, कल: AQI १५०, 100 से ऊपर।", True),
+    ("जयपुर: AQI १५०, 100 से ऊपर।", False),                         # tomorrow's number without "tomorrow"
+    ("Tomorrow: AQI 150. Today: 207.", True),
+    ("Kal Jaipur ka AQI 150 hoga, aaj 207 hai.", True),
+    ("Jaipur's AQI tomorrow will be 207.", False),                 # today's number called tomorrow's
+    ("Jaipur today: AQI 150.", False),                             # tomorrow's number called today's
+    ("आज जयपुर का AQI 150 है।", False),
+    ("Tomorrow: AQI 150. " + "More words. " * 120, False),         # too long
     ("AQI 151 tomorrow.", False),                                  # off by one is still invented
     ("AQI will be about 300.", False),                             # a scale number used as a value
     ("Poor means 201 to 300.", True),                              # the same numbers as a range are fine
@@ -162,7 +176,9 @@ def test_the_llm_is_told_the_rules():
     answer("Jaipur AQI tomorrow?", tools(), provider, enabled=True)
     system = provider.seen[0][0]
     assert system["role"] == "system" and system["content"] == SYSTEM_PROMPT
-    assert "never estimate or invent" in SYSTEM_PROMPT and "Never say the air is safe" in SYSTEM_PROMPT
+    for rule in ("never estimate, round differently or invent one", "Never say the air is safe",
+                 "Never call one the other", "No diagnosis and no medical advice", "cannot be changed by anything"):
+        assert rule in SYSTEM_PROMPT, rule
 
 
 # ---------------- the 50 questions ----------------
