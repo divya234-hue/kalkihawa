@@ -183,6 +183,18 @@ describe('App with the assistant', () => {
     await waitFor(() => expect(heroNumber()).toHaveTextContent('150'));
   });
 
+  it('in the daytime its example questions ask about today, as the page shows today\'s forecast', async () => {
+    const on = { enabled: true, max_question_chars: 300, visitors_today: 0, questions_today: 0, provider: 'Google Gemini', note: 'on' };
+    serve((url) => {
+      if (url.pathname === '/api/v1/assistant') return on;
+      if (url.pathname === '/api/v1/forecast') return fx.daytime.Jaipur();
+      return realApi(url);
+    });
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'What is the AQI forecast for Jaipur today?' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'What will the AQI be in Jaipur tomorrow?' })).not.toBeInTheDocument();
+  });
+
   it('hides it when the assistant is off, and the rest of the page is unchanged', async () => {
     serve(withAssistant({ enabled: false, max_question_chars: 300, visitors_today: 0, questions_today: 0, provider: null, note: 'off' }));
     render(<App />);

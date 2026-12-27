@@ -563,3 +563,66 @@ def test_one_city_missing_at_1825_keeps_its_todays_forecast_and_comes_after_the_
     assert all(i["target_date"] == "2026-12-25" and i["bulletin_date"] == "2026-12-24" for i in body["cities"][:9])
     forecast = get(api_url, "2026-12-24 18:25", "/api/v1/forecast?city=Lucknow")
     assert forecast["showing"] == "today" and forecast["status"] == "not_yet" and forecast["target_date"] == "2026-12-24"
+
+
+# ---------------- ?day= for the assistant: today's and tomorrow's forecast, each only for its own day ----------------
+@needs_db
+def test_forecast_for_one_day_when_both_exist(db):
+    owner, api_url = db
+    add_prediction(owner, "Delhi", "2026-12-22", today=300)   # target 2026-12-23: today's forecast
+    add_prediction(owner, "Delhi", "2026-12-23", today=340)   # target 2026-12-24: tomorrow's forecast
+    api = client(api_url, clock="2026-12-23 19:30")
+    current = api.get("/api/v1/forecast?city=Delhi").json()
+    today = api.get("/api/v1/forecast?city=Delhi&day=today").json()
+    tomorrow = api.get("/api/v1/forecast?city=Delhi&day=tomorrow").json()
+    assert current["showing"] == "tomorrow" and current["target_date"] == "2026-12-24"   # the website's rule
+    assert tomorrow == current
+    assert today["showing"] == "today" and today["target_date"] == "2026-12-23" and today["bulletin_date"] == "2026-12-22"
+    assert today["aqi_today"] == 300 and today["status"] == "ok"                     # status: tomorrow's is ready
+    assert "made yesterday evening" in today["message_en"] and "Tomorrow's forecast (2026-12-24) is ready." in today["message_en"]
+    assert "today's AQI is predicted" in today["warning"]["message_en"]
+    assert api.get("/api/v1/forecast?city=Delhi&day=yesterday").status_code == 422
+
+
+@needs_db
+def test_one_day_only_never_shows_the_other_day(db):
+    owner, api_url = db
+    add_prediction(owner, "Delhi", "2026-12-22", today=300)   # only today's exists (target 2026-12-23)
+    daytime = client(api_url, clock="2026-12-23 10:00")
+    tomorrow = daytime.get("/api/v1/forecast?city=Delhi&day=tomorrow").json()
+    assert tomorrow["showing"] == "none" and tomorrow["predicted_aqi"] is None and tomorrow["status"] == "not_yet"
+    assert "It is made after about 18:20 IST" in tomorrow["message_en"]
+    assert "There is no forecast for today" not in tomorrow["message_en"]            # today's was not looked at
+    assert daytime.get("/api/v1/forecast?city=Delhi&day=today").json()["target_date"] == "2026-12-23"
+    # evening, tomorrow's ready but no today's: day=today says so, and gives no number
+    add_prediction(owner, "Mumbai", "2026-12-23", today=160)
+    evening = client(api_url, clock="2026-12-23 19:30").get("/api/v1/forecast?city=Mumbai&day=today").json()
+    assert evening["showing"] == "none" and evening["predicted_aqi"] is None and evening["status"] == "ok"
+    assert evening["message_en"] == "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready."
+
+
+@needs_db
+def test_the_assistant_tools_pick_the_day_asked_for_through_the_api(db):
+    from kalkihawa.assistant.assistant import answer
+    from kalkihawa.assistant.tools import Tools
+
+    owner, api_url = db
+    add_prediction(owner, "Delhi", "2026-12-22", today=300)   # today's forecast (2026-12-23)
+    add_prediction(owner, "Delhi", "2026-12-23", today=340)   # tomorrow's forecast (2026-12-24)
+    api = client(api_url, clock="2026-12-23 19:30")
+
+    class ThroughApi:   # the tools read the real API (in a test client), as the assistant does inside the API
+        def forecast(self, city, day=None):
+            return api.get("/api/v1/forecast", params={"city": city, **({"day": day} if day else {})}).json()
+
+    t = Tools(ThroughApi())
+    today, tomorrow = t.get_forecast("Delhi", "today"), t.get_forecast("Delhi", "tomorrow")
+    assert today["forecast_for"] == "today" and today["target_date"] == "2026-12-23" and today["measured_on"] == "2026-12-22"
+    assert tomorrow["forecast_for"] == "tomorrow" and tomorrow["target_date"] == "2026-12-24"
+    assert tomorrow["measured_aqi"] == 340 and tomorrow["measured_on"] == tomorrow["today"] == "2026-12-23"
+    assert today["predicted_aqi"] != tomorrow["predicted_aqi"]
+    asked_today = answer("What is the AQI in Delhi today?", t, None).text
+    asked_tomorrow = answer("What is the AQI in Delhi tomorrow?", t, None).text
+    assert f"Delhi, today (2026-12-23): predicted AQI {today['predicted_aqi']}" in asked_today
+    assert f"Delhi, tomorrow (2026-12-24): predicted AQI {tomorrow['predicted_aqi']}" in asked_tomorrow
+    assert str(tomorrow["predicted_aqi"]) not in asked_today and str(today["predicted_aqi"]) not in asked_tomorrow

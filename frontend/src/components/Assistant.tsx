@@ -11,7 +11,9 @@ type State =
 
 /** "Ask about the forecast". Shown only when the API says the assistant is on. Every answer comes from the API,
  *  and says whether the AI wrote it (checked by the API's guard) or it is the standard answer. */
-export function Assistant({ status, city, lang }: { status: AssistantStatus; city: string; lang: Lang }) {
+/** day: the day of the forecast the page shows. In the daytime that is today's, so the examples ask about today. */
+export function Assistant({ status, city, lang, day = 'tomorrow' }:
+  { status: AssistantStatus; city: string; lang: Lang; day?: 'today' | 'tomorrow' }) {
   const [question, setQuestion] = useState('');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const controller = useRef<AbortController | null>(null);
@@ -55,7 +57,7 @@ export function Assistant({ status, city, lang }: { status: AssistantStatus; cit
       </form>
       <p className="ask-examples-label">{tr(strings.askExamplesLabel, lang)}</p>
       <ul className="ask-examples">
-        {tr(strings.askExamples, lang)(trName(strings.city, city, lang)).map((example) => (
+        {tr(day === 'today' ? strings.askExamplesToday : strings.askExamples, lang)(trName(strings.city, city, lang)).map((example) => (
           <li key={example}>
             <button type="button" className="text-button" disabled={loading}
               onClick={() => { setQuestion(example); ask(example); }}>{example}</button>

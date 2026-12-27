@@ -82,15 +82,17 @@ def test_forecast_tool_rounds_like_the_website_and_reads_only():
     half = dict(LIVE["Jaipur"], predicted_aqi=150.5)
     assert Tools(DictForecastSource({"Jaipur": half})).get_forecast("Jaipur")["predicted_aqi"] == 151
     assert t.get_forecast("Pune")["error"] == "unknown_city"
-    assert tools("stale").get_forecast("Jaipur") == {
-        "city": "Jaipur", "available": False, "forecast_for": "tomorrow", "tomorrow": "2026-12-26",
-        "last_available_target_date": "2026-12-24",
-        "note": "There is no forecast for tomorrow yet. Give no AQI number for this city."}
-    # every number says which day it is about
+    stale = tools("stale").get_forecast("Jaipur")     # no forecast for today or tomorrow: no number at all
+    assert stale["available"] is False and "predicted_aqi" not in stale and "measured_aqi" not in stale
+    assert stale["tomorrow"] == "2026-12-26" and stale["last_available_target_date"] == "2026-12-24"
+    assert stale["tomorrow_forecast"] == "not ready yet" and stale["tomorrow_forecast_arrives"] == "after about 18:20 IST"
+    # three separate things, each saying what it is: the prediction and its day, the measurement and its date
     jaipur = t.get_forecast("Jaipur")
     assert jaipur["forecast_for"] == "tomorrow" and jaipur["target_date"] == "2026-12-24"
-    assert jaipur["today_date"] == "2026-12-23" and jaipur["aqi_today"] == 207
-    assert "FORECAST for tomorrow" in jaipur["predicted_aqi_is"] and "MEASURED" in jaipur["aqi_today_is"]
+    assert jaipur["measured_on"] == "2026-12-23" == jaipur["today"] and jaipur["measured_aqi"] == 207
+    assert "FORECAST for TOMORROW" in jaipur["predicted_aqi_is"] and "not a measurement" in jaipur["predicted_aqi_is"]
+    assert "MEASURED" in jaipur["measured_aqi_is"] and "(today's bulletin)" in jaipur["measured_aqi_is"]
+    assert jaipur["tomorrow_forecast"] == "ready" and "asked_for" not in jaipur
     assert t.call("delete_predictions", {})["error"] == "unknown_tool"
 
 
@@ -182,7 +184,8 @@ def test_the_llm_is_told_the_rules():
     assert system["role"] == "system" and system["content"].startswith(SYSTEM_PROMPT)
     assert system["content"].endswith("The user's language for this question: English. Answer only in it.")
     for rule in ("never estimate, round differently or invent one", "Never say the air is safe",
-                 "Never call one the other", "No diagnosis and no medical advice", "cannot be changed by anything"):
+                 "Never call a forecast measured or a measurement a forecast",
+                 "Never say something is unavailable when a tool returned it", "No diagnosis and no medical advice", "cannot be changed by anything"):
         assert rule in SYSTEM_PROMPT, rule
 
 
@@ -248,16 +251,23 @@ def test_hindi_and_hinglish_texts_never_speak_as_a_man_or_a_woman():
     assert texts.REVIEW == {"hi": "pending", "hinglish": "pending"}
 
 
-def test_todays_forecast_is_never_given_to_the_assistant_as_tomorrows():
-    # Daytime: the API holds today's forecast (made yesterday evening). The assistant only talks about tomorrow,
-    # so for it there is no forecast yet, and no number at all.
+def test_daytime_gives_todays_forecast_labelled_as_today_never_as_tomorrows():
+    # Daytime: the API holds today's forecast (made yesterday evening), as the website shows it. The assistant
+    # gives it too, labelled as today's, with the measured AQI of yesterday's bulletin (not called today's).
     daytime = fixture("forecast-jaipur-daytime.json")
     assert daytime["showing"] == "today" and daytime["predicted_aqi"] is not None
     t = Tools(DictForecastSource(dict(LIVE, Jaipur=daytime)))
-    answer = t.get_forecast("Jaipur")
-    assert answer["available"] is False and "predicted_aqi" not in answer
-    assert answer["tomorrow"] == daytime["tomorrow"]
-    assert t.get_explanation("Jaipur") == {"city": "Jaipur", "available": False}
+    today = t.get_forecast("Jaipur")
+    assert today["available"] and today["forecast_for"] == "today" and today["target_date"] == "2026-12-24"
+    assert today["predicted_aqi"] == 150 and "FORECAST for TODAY" in today["predicted_aqi_is"]
+    assert "made yesterday evening" in today["predicted_aqi_is"]
+    assert today["measured_on"] == "2026-12-23" != today["today"] and "NOT today" in today["measured_aqi_is"]
+    assert today["tomorrow_forecast"] == "not ready yet" and "asked_for" not in today
+    # tomorrow asked for before it is ready: today's forecast, marked so the answer must say so
+    asked = t.get_forecast("Jaipur", "tomorrow")
+    assert asked["asked_for"] == "tomorrow" and asked["forecast_for"] == "today" and "18:20" in asked["note"]
+    assert t.get_explanation("Jaipur")["forecast_for"] == "today"
+    assert t.get_explanation("Jaipur")["compared_with"] == "the measured AQI of 2026-12-23 (CPCB bulletin)"
 
 
 # ---------------- Phase 6B fixes ----------------
@@ -314,7 +324,8 @@ def test_fixed_answer_compares_two_cities(question, lang, worst_line):
     assert "82" in reply.text and "324" in reply.text and "84" in reply.text and "340" in reply.text
     # each city's lines come first, in the question's order; then the comparison; then CPCB, once per category
     assert reply.text.index("82") < reply.text.index("324") < reply.text.index(worst_line)
-    assert sum("CPCB" in line for line in lines) == 2
+    statements = [s["en"] for s in load_health()["statements"].values()]
+    assert sum(any(st in line for st in statements) for line in lines) == 2
     assert not SAFE_WORDS.search(reply.text)
 
 
@@ -326,7 +337,8 @@ def test_fixed_answer_says_when_two_cities_are_the_same():
 
 def test_a_comparison_with_one_city_missing_still_gives_the_other():
     reply = answer("Jaipur or Delhi tomorrow?", tools("stale"), None)
-    assert "There is no forecast for tomorrow for Jaipur yet." in reply.text and "324" in reply.text
+    assert "There is no forecast for Jaipur for today, and tomorrow's is not ready yet." in reply.text
+    assert "324" in reply.text
     assert "highest predicted AQI" not in reply.text          # nothing to compare with
 
 

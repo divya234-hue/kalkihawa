@@ -153,6 +153,6 @@ def test_a_reply_that_mixes_up_today_and_tomorrow_is_replaced():
     p, _, _ = provider([ok([call_part("get_forecast", {"city": "Jaipur"})]),
                         ok([{"text": "Jaipur's AQI tomorrow will be 207."}])])      # 207 is TODAY's AQI
     reply = answer("What will Jaipur's AQI be tomorrow?", Tools(DictForecastSource(LIVE)), p, enabled=True)
-    assert reply.mode == "template" and "today's AQI 207" in reply.reason
+    assert reply.mode == "template" and "the measured AQI 207 (Jaipur) in a sentence that says tomorrow" in reply.reason
     assert reply.llm_text == "Jaipur's AQI tomorrow will be 207."
-    assert "predicted AQI 150" in reply.text and "Today's AQI: 207." in reply.text
+    assert "predicted AQI 150" in reply.text and "Today's measured AQI (CPCB bulletin of 2026-12-23): 207." in reply.text

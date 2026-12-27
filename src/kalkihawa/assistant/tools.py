@@ -15,18 +15,26 @@ from kalkihawa.config import ROOT, load_cities
 HEALTH_FILE = ROOT / "config" / "cpcb_health_statements.json"
 CITY_NAMES = [c["name"] for c in load_cities()]
 
+NEXT_FORECAST_AT = "18:20 IST"   # tomorrow's forecast is made after about this time, as on the website
+DAY = {"type": "string", "enum": ["today", "tomorrow"],
+       "description": "The day the user asks about. Leave it out if the user names no day."}
+
 # Tool descriptions in the common JSON-schema form that tool-calling LLM APIs accept.
 TOOL_SPECS = [
     {"name": "get_forecast",
-     "description": "Tomorrow's forecast for one KalKiHawa city: predicted_aqi (a forecast for target_date, which is "
-                    "TOMORROW), its category and warning, and aqi_today (today's MEASURED AQI from today's CPCB bulletin, "
-                    "not a forecast). The ONLY source of AQI numbers.",
-     "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}},
+     "description": "The forecast for one KalKiHawa city, for TODAY or TOMORROW. It returns three separate things: "
+                    "predicted_aqi, a FORECAST (a prediction) for forecast_for (today or tomorrow, on target_date); "
+                    "measured_aqi, the latest MEASURED AQI from the CPCB bulletin of measured_on (a measurement, not "
+                    "a forecast); and tomorrow_forecast, whether tomorrow's forecast is ready yet. In the daytime "
+                    "only today's forecast exists (made yesterday evening); tomorrow's comes after about 18:20 IST. "
+                    "The ONLY source of AQI numbers.",
+     "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}, "day": DAY},
                       "required": ["city"]}},
     {"name": "get_explanation",
-     "description": "The model's reasons for tomorrow's forecast in one city: today's level, then the top 3 reasons, "
-                    "each pushing AQI up or down compared with today. They are the model's reasons, not proven causes.",
-     "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}},
+     "description": "The model's reasons for one city's forecast (the same day as get_forecast): the measured level "
+                    "first, then the top 3 reasons, each pushing the predicted AQI up or down compared with the "
+                    "measured AQI of measured_on. They are the model's reasons, not proven causes.",
+     "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}, "day": DAY},
                       "required": ["city"]}},
     {"name": "get_health_guidance",
      "description": "CPCB's official health statement for an AQI category. The ONLY source of health text. "
@@ -34,6 +42,8 @@ TOOL_SPECS = [
      "input_schema": {"type": "object", "properties": {"category": {"type": "string", "enum": [
          "Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"]}}, "required": ["category"]}},
 ]
+# the API's status field always describes TOMORROW's forecast
+TOMORROW_STATUS = {"ok": "ready", "not_yet": "not ready yet", "missing": "missing: none was saved"}
 
 
 def is_tomorrows(forecast: dict) -> bool:
@@ -46,15 +56,28 @@ class SourceUnavailable(Exception):
 
 
 class DictForecastSource:
-    """Saved /api/v1/forecast responses, by city. Used in tests and in the 50-question check."""
+    """Saved /api/v1/forecast responses, by city. Used in tests and in the question checks. Per city either one
+    response (its "showing" field says which day it is for), or {"today": ..., "tomorrow": ...}: both days, as the
+    API gives them with ?day=today and ?day=tomorrow."""
 
     def __init__(self, forecasts: dict):
         self._forecasts = forecasts
 
-    def forecast(self, city: str) -> dict:
+    def forecast(self, city: str, day: str = None) -> dict:
         if city not in self._forecasts:
             raise SourceUnavailable(city)
-        return self._forecasts[city]
+        saved = self._forecasts[city]
+        if "showing" not in saved:   # both days saved
+            if day:
+                return saved[day]
+            return saved["tomorrow"] if saved["tomorrow"].get("available") else saved["today"]
+        if day is None or saved.get("showing") == day:
+            return saved
+        # one saved response, for the other day: nothing for the day asked
+        status = "ok" if saved.get("showing") == "tomorrow" else saved.get("status")
+        return {"city": city, "showing": "none", "available": False, "status": status,
+                "today": saved.get("today"), "tomorrow": saved.get("tomorrow"),
+                "last_available_target_date": saved.get("last_available_target_date")}
 
 
 class ApiForecastSource:
@@ -64,8 +87,8 @@ class ApiForecastSource:
         self._base = base_url.rstrip("/")
         self._timeout = timeout
 
-    def forecast(self, city: str) -> dict:
-        url = f"{self._base}/forecast?city={urllib.parse.quote(city)}"
+    def forecast(self, city: str, day: str = None) -> dict:
+        url = f"{self._base}/forecast?city={urllib.parse.quote(city)}" + (f"&day={day}" if day else "")
         try:
             with urllib.request.urlopen(urllib.request.Request(url, method="GET"), timeout=self._timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
@@ -92,38 +115,71 @@ class Tools:
         self._source = source
         self._health = load_health()
 
-    def get_forecast(self, city: str) -> dict:
-        official = find_city(city)
-        if official is None:
-            return {"error": "unknown_city", "supported_cities": CITY_NAMES}
-        f = self._source.forecast(official)
-        # the assistant only talks about TOMORROW: today's forecast (shown on the website in the daytime)
-        # counts as "no forecast for tomorrow yet", so it can never be called tomorrow's
-        if not is_tomorrows(f):
-            return {"city": official, "available": False, "forecast_for": "tomorrow", "tomorrow": f.get("tomorrow"),
-                    "last_available_target_date": f.get("last_available_target_date"),
-                    "note": "There is no forecast for tomorrow yet. Give no AQI number for this city."}
-        # every number says which day it is about, so the LLM cannot mix up today and tomorrow
-        return {"city": official, "available": True, "forecast_for": "tomorrow", "target_date": f["target_date"],
-                # whole number, rounded like the website (Math.round: halves go up; Python's round() would give
-                # 150.5 -> 150 because it rounds halves to even)
-                "predicted_aqi": math.floor(f["predicted_aqi"] + 0.5),
-                "predicted_aqi_is": "the FORECAST for tomorrow (target_date)",
-                "category": f["category"], "warning_level": f["warning"]["level"],
-                "today_date": f["bulletin_date"], "aqi_today": f["aqi_today"],
-                "aqi_today_is": "today's MEASURED AQI from today's CPCB bulletin (today_date), not a forecast",
-                "model_version": f["model_version"]}
+    def _find(self, city: str, day: str):
+        """(the forecast to use, the day asked for). The day asked for if it exists. Tomorrow asked before it is
+        ready: today's (the answer must say so). Today asked but only tomorrow's exists: tomorrow's (same).
+        No day: the website's rule, tomorrow's if it exists, else today's."""
+        day = day if day in ("today", "tomorrow") else None
+        f = self._source.forecast(city, day)
+        if day and not f.get("available"):
+            other = self._source.forecast(city, "today" if day == "tomorrow" else "tomorrow")
+            if other.get("available"):
+                return other, day
+        return f, day
 
-    def get_explanation(self, city: str) -> dict:
+    def get_forecast(self, city: str, day: str = None) -> dict:
         official = find_city(city)
         if official is None:
             return {"error": "unknown_city", "supported_cities": CITY_NAMES}
-        f = self._source.forecast(official)
-        if not is_tomorrows(f):
+        f, asked = self._find(official, day)
+        tomorrow_status = TOMORROW_STATUS.get(f.get("status"), "not ready yet")
+        if not f.get("available"):
+            out = {"city": official, "available": False, "today": f.get("today"), "tomorrow": f.get("tomorrow"),
+                   "tomorrow_forecast": tomorrow_status, "today_forecast": "none",
+                   "last_available_target_date": f.get("last_available_target_date"),
+                   "note": "There is no forecast for this city for today or tomorrow. Give no AQI number for it."}
+            if f.get("status") == "not_yet":
+                out["tomorrow_forecast_arrives"] = f"after about {NEXT_FORECAST_AT}"
+            return out
+        shown = f["showing"]   # "today" or "tomorrow": the day this forecast is FOR
+        made = "yesterday evening" if shown == "today" else "this evening"
+        bulletin = f["bulletin_date"]
+        # three separate things, each saying what it is: a prediction for one day, a measurement with its date,
+        # and whether tomorrow's forecast is ready
+        out = {"city": official, "available": True, "forecast_for": shown, "target_date": f["target_date"],
+               # whole number, rounded like the website (Math.round: halves go up; Python's round() would give
+               # 150.5 -> 150 because it rounds halves to even)
+               "predicted_aqi": math.floor(f["predicted_aqi"] + 0.5),
+               "predicted_aqi_is": f"a FORECAST for {shown.upper()} ({f['target_date']}), made {made}; a "
+                                   "prediction, not a measurement",
+               "category": f["category"], "warning_level": f["warning"]["level"],
+               "measured_aqi": f["aqi_today"], "measured_on": bulletin,
+               "measured_aqi_is": f"the latest MEASURED AQI, from the CPCB bulletin of {bulletin}; a measurement, "
+                                  "not a forecast" + (" (today's bulletin)" if bulletin == f["today"] else
+                                                      " (NOT today: the newest bulletin so far is from that date)"),
+               "today": f["today"], "tomorrow_forecast": tomorrow_status, "model_version": f["model_version"]}
+        if f.get("status") == "not_yet":
+            out["tomorrow_forecast_arrives"] = f"after about {NEXT_FORECAST_AT}"
+        if asked and asked != shown:
+            out["asked_for"] = asked
+            out["note"] = (f"Tomorrow's forecast is not ready yet: say so first (it arrives after about "
+                           f"{NEXT_FORECAST_AT}), then give this clearly as TODAY's forecast."
+                           if asked == "tomorrow" else
+                           "There is no forecast for today: say so, then give this clearly as TOMORROW's forecast.")
+        return out
+
+    def get_explanation(self, city: str, day: str = None) -> dict:
+        official = find_city(city)
+        if official is None:
+            return {"error": "unknown_city", "supported_cities": CITY_NAMES}
+        f, _ = self._find(official, day)
+        if not f.get("available"):
             return {"city": official, "available": False}
         e = f["explanation"]
         reasons = [e["todays_level"]] + e["top_reasons"]
-        return {"city": official, "available": True, "note": e["note"],
+        return {"city": official, "available": True, "forecast_for": f["showing"], "target_date": f["target_date"],
+                "compared_with": f"the measured AQI of {f['bulletin_date']} (CPCB bulletin)",
+                "measured_on": f["bulletin_date"], "note": e["note"],
                 "reasons": [{"group": r["group"], "direction": r["direction"], "size": r["size"]} for r in reasons]}
 
     def get_health_guidance(self, category: str) -> dict:
@@ -137,9 +193,9 @@ class Tools:
     def call(self, name: str, arguments: dict) -> dict:
         """Run a tool by name. Only these three exist; anything else is refused."""
         if name == "get_forecast":
-            return self.get_forecast(arguments.get("city", ""))
+            return self.get_forecast(arguments.get("city", ""), arguments.get("day"))
         if name == "get_explanation":
-            return self.get_explanation(arguments.get("city", ""))
+            return self.get_explanation(arguments.get("city", ""), arguments.get("day"))
         if name == "get_health_guidance":
             return self.get_health_guidance(arguments.get("category", ""))
         return {"error": "unknown_tool", "tools": [t["name"] for t in TOOL_SPECS]}

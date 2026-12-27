@@ -11,6 +11,7 @@ import logging
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -110,12 +111,13 @@ def _job_run(row):
                                      "status": row["status"]}
 
 
-def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime) -> Forecast:
+def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime, day: str = None) -> Forecast:
     """Which saved forecast is current:
     - tomorrow's, as soon as it exists (status "ok", showing "tomorrow");
     - otherwise TODAY's, made yesterday evening, clearly labelled as today's (showing "today");
     - otherwise none (showing "none"). A forecast for any earlier date is never shown as current.
-    `status` always describes tomorrow's forecast: ok, not_yet (before 21:00 IST) or missing (after)."""
+    `status` always describes tomorrow's forecast: ok, not_yet (before 21:00 IST) or missing (after).
+    day: "today" or "tomorrow" asks for that day's forecast only (the assistant uses it); None is the website's rule."""
     today = now_ist.date()
     tomorrow = today + timedelta(days=1)
     if tomorrows is not None and tomorrows["target_date"] != tomorrow:
@@ -123,8 +125,18 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime)
     if todays is not None and todays["target_date"] != today:
         todays = None      # and only a forecast FOR today is today's
     status = "ok" if tomorrows is not None else ("not_yet" if now_ist.hour < LATE_HOUR else "missing")
-    about_tomorrow = (f"Tomorrow's forecast ({tomorrow}) arrives after about {NEXT_FORECAST_AT}, once today's CPCB "
-                      "bulletin is out." if status == "not_yet" else f"No forecast was saved for tomorrow ({tomorrow}).")
+    about_tomorrow = {"ok": f"Tomorrow's forecast ({tomorrow}) is ready.",
+                      "not_yet": f"Tomorrow's forecast ({tomorrow}) arrives after about {NEXT_FORECAST_AT}, once "
+                                 "today's CPCB bulletin is out.",
+                      "missing": f"No forecast was saved for tomorrow ({tomorrow})."}[status]
+    if day == "today":
+        tomorrows = None   # only today's is asked for; status above still describes tomorrow's
+    elif day == "tomorrow":
+        todays = None
+    if day == "today" and todays is None and status == "ok":
+        return Forecast(city=city, showing="none", available=False, stale=True, status=status,
+                        message_en=f"There is no forecast for today ({today}). {about_tomorrow}", today=today,
+                        tomorrow=tomorrow, last_available_target_date=last_target, model_version=MODEL_VERSION)
     if tomorrows is None and todays is None:
         latest = (f"The latest saved forecast is for {last_target}; it is not shown, because it is older than today."
                   if last_target else "No forecast has been saved yet.")
@@ -132,7 +144,8 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime)
                    else f"No forecast was saved for tomorrow ({tomorrow}). ")
         if status == "not_yet":
             message += f"It is made after about {NEXT_FORECAST_AT}, once today's CPCB bulletin is out. "
-        message += f"There is no forecast for today ({today}) either. {latest}"
+        if day != "tomorrow":   # with day="tomorrow" today's was not looked at, so nothing is said about it
+            message += f"There is no forecast for today ({today}) either. {latest}"
         return Forecast(city=city, showing="none", available=False, stale=True, status=status, message_en=message,
                         today=today, tomorrow=tomorrow, last_available_target_date=last_target,
                         model_version=MODEL_VERSION)
@@ -261,17 +274,19 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
             {"name": c["name"], "state": c["state"], "latitude": c["latitude"], "longitude": c["longitude"]}
             for c in cities]}
 
-    def current_forecast(name: str) -> Forecast:
+    def current_forecast(name: str, day: str = None) -> Forecast:
         now = now_ist()
         today, tomorrow = now.date(), now.date() + timedelta(days=1)
         return build_forecast(name, db.predictions_for(tomorrow, MODEL_VERSION).get(name),
                               db.predictions_for(today, MODEL_VERSION).get(name),
-                              db.last_target_dates(MODEL_VERSION).get(name), now)
+                              db.last_target_dates(MODEL_VERSION).get(name), now, day)
 
     @app.get(f"{PREFIX}/forecast", response_model=Forecast)
-    def forecast(request: Request, city: str = Query(..., min_length=1, max_length=40)):
+    def forecast(request: Request, city: str = Query(..., min_length=1, max_length=40),
+                 day: Optional[Literal["today", "tomorrow"]] = Query(
+                     None, description="Only this day's forecast. Without it: tomorrow's if it exists, else today's.")):
         name = find_city(city)["name"]
-        return cached(request, lambda: current_forecast(name))
+        return cached(request, lambda: current_forecast(name, day))
 
     @app.get(f"{PREFIX}/overview", response_model=OverviewResponse)
     def overview(request: Request):

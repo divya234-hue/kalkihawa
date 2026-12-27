@@ -1,0 +1,2564 @@
+{
+ "about": "Real /api/v1/forecast answers (?day=today and ?day=tomorrow) from the local database at three IST clock times; made by scripts/save_assistant_day_snapshots.py.",
+ "clocks": {
+  "0900": "2026-12-24T09:00",
+  "0030": "2026-12-24T00:30",
+  "1930": "2026-12-23T19:30"
+ },
+ "0900": {
+  "Jaipur": {
+   "today": {
+    "city": "Jaipur",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 150.3,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 207,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 23.6,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 23.6 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 19.9,
+       "wording_en": "Forecast wind speed pushes AQI down by 19.9 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 15.8,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 15.8 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 5.9,
+       "wording_en": "Forecast humidity pushes AQI down by 5.9 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 8.6,
+     "predicted_change": -56.71
+    },
+    "created_at": "2026-12-23T19:54:24.148532+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Jaipur",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Delhi": {
+   "today": {
+    "city": "Delhi",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 324.4,
+    "category": "Very Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 340,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 37.5,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 37.5 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "up",
+       "size": 11.2,
+       "wording_en": "The city itself pushes AQI up by 11.2 compared with 2026-12-23"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 9.6,
+       "wording_en": "Forecast temperature pushes AQI up by 9.6 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 6.1,
+       "wording_en": "Forecast humidity pushes AQI down by 6.1 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 7.14,
+     "predicted_change": -15.6
+    },
+    "created_at": "2026-12-23T19:54:24.804401+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Delhi",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Mumbai": {
+   "today": {
+    "city": "Mumbai",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 166.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 162,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 6.0,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 6.0 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.8,
+       "wording_en": "Forecast wind direction pushes AQI up by 3.8 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.7,
+       "wording_en": "Forecast wind speed pushes AQI up by 3.7 compared with 2026-12-23"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.4,
+       "wording_en": "The city itself pushes AQI down by 2.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 5.39,
+     "predicted_change": 4.46
+    },
+    "created_at": "2026-12-23T19:54:25.316844+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Mumbai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Kolkata": {
+   "today": {
+    "city": "Kolkata",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 188.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 193,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 15.5,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 15.5 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.0,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.0 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 4.4,
+       "wording_en": "Forecast wind direction pushes AQI up by 4.4 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 4.2,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 4.2 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.84,
+     "predicted_change": -4.4
+    },
+    "created_at": "2026-12-23T19:54:25.629314+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Kolkata",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Chennai": {
+   "today": {
+    "city": "Chennai",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 121.2,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 117,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 0.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 0.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.6,
+       "wording_en": "Forecast humidity pushes AQI up by 2.6 compared with 2026-12-23"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Forecast rain pushes AQI up by 1.9 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.4,
+       "wording_en": "Time of year pushes AQI up by 1.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -1.61,
+     "predicted_change": 4.21
+    },
+    "created_at": "2026-12-23T19:54:26.095301+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Chennai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Bengaluru": {
+   "today": {
+    "city": "Bengaluru",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 112.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 114,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 0.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI up by 0.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Time of year pushes AQI up by 1.9 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.8,
+       "wording_en": "Forecast humidity pushes AQI up by 1.8 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -7.03,
+     "predicted_change": -1.38
+    },
+    "created_at": "2026-12-23T19:54:26.646903+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Bengaluru",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Hyderabad": {
+   "today": {
+    "city": "Hyderabad",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 81.5,
+    "category": "Satisfactory",
+    "warning": {
+     "level": "none",
+     "message_en": "No warning: today's AQI is predicted at 100 or below. This is a forecast and it can be wrong.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 84,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 2.9,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI up by 2.9 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 4.8,
+       "wording_en": "Forecast wind speed pushes AQI down by 4.8 compared with 2026-12-23"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.0,
+       "wording_en": "The city itself pushes AQI down by 2.0 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.6,
+       "wording_en": "Time of year pushes AQI up by 1.6 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -0.25,
+     "predicted_change": -2.53
+    },
+    "created_at": "2026-12-23T19:54:27.179951+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Hyderabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Lucknow": {
+   "today": {
+    "city": "Lucknow",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 209.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 204,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 13.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 13.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 6.2,
+       "wording_en": "Forecast wind speed pushes AQI up by 6.2 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "up",
+       "size": 5.6,
+       "wording_en": "AQI of the last 7 days pushes AQI up by 5.6 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 3.9,
+       "wording_en": "Time of year pushes AQI up by 3.9 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 2.69,
+     "predicted_change": 5.25
+    },
+    "created_at": "2026-12-23T19:54:27.829645+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Lucknow",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Patna": {
+   "today": {
+    "city": "Patna",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 214.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 222,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 21.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 21.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.9,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.9 compared with 2026-12-23"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 7.9,
+       "wording_en": "Forecast temperature pushes AQI up by 7.9 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 6.4,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 6.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.9,
+     "predicted_change": -7.85
+    },
+    "created_at": "2026-12-23T19:54:28.717769+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Patna",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Ahmedabad": {
+   "today": {
+    "city": "Ahmedabad",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 131.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 128,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 1.6,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 1.6 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.3,
+       "wording_en": "Forecast humidity pushes AQI up by 3.3 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.2,
+       "wording_en": "Forecast wind direction pushes AQI up by 2.2 compared with 2026-12-23"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -2.24,
+     "predicted_change": 3.5
+    },
+    "created_at": "2026-12-23T19:54:29.140089+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Ahmedabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  }
+ },
+ "0030": {
+  "Jaipur": {
+   "today": {
+    "city": "Jaipur",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 150.3,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 207,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 23.6,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 23.6 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 19.9,
+       "wording_en": "Forecast wind speed pushes AQI down by 19.9 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 15.8,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 15.8 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 5.9,
+       "wording_en": "Forecast humidity pushes AQI down by 5.9 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 8.6,
+     "predicted_change": -56.71
+    },
+    "created_at": "2026-12-23T19:54:24.148532+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Jaipur",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Delhi": {
+   "today": {
+    "city": "Delhi",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 324.4,
+    "category": "Very Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 340,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 37.5,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 37.5 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "up",
+       "size": 11.2,
+       "wording_en": "The city itself pushes AQI up by 11.2 compared with 2026-12-23"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 9.6,
+       "wording_en": "Forecast temperature pushes AQI up by 9.6 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 6.1,
+       "wording_en": "Forecast humidity pushes AQI down by 6.1 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 7.14,
+     "predicted_change": -15.6
+    },
+    "created_at": "2026-12-23T19:54:24.804401+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Delhi",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Mumbai": {
+   "today": {
+    "city": "Mumbai",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 166.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 162,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 6.0,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 6.0 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.8,
+       "wording_en": "Forecast wind direction pushes AQI up by 3.8 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.7,
+       "wording_en": "Forecast wind speed pushes AQI up by 3.7 compared with 2026-12-23"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.4,
+       "wording_en": "The city itself pushes AQI down by 2.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 5.39,
+     "predicted_change": 4.46
+    },
+    "created_at": "2026-12-23T19:54:25.316844+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Mumbai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Kolkata": {
+   "today": {
+    "city": "Kolkata",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 188.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 193,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 15.5,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 15.5 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.0,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.0 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 4.4,
+       "wording_en": "Forecast wind direction pushes AQI up by 4.4 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 4.2,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 4.2 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.84,
+     "predicted_change": -4.4
+    },
+    "created_at": "2026-12-23T19:54:25.629314+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Kolkata",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Chennai": {
+   "today": {
+    "city": "Chennai",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 121.2,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 117,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 0.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 0.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.6,
+       "wording_en": "Forecast humidity pushes AQI up by 2.6 compared with 2026-12-23"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Forecast rain pushes AQI up by 1.9 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.4,
+       "wording_en": "Time of year pushes AQI up by 1.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -1.61,
+     "predicted_change": 4.21
+    },
+    "created_at": "2026-12-23T19:54:26.095301+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Chennai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Bengaluru": {
+   "today": {
+    "city": "Bengaluru",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 112.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 114,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 0.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI up by 0.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Time of year pushes AQI up by 1.9 compared with 2026-12-23"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.8,
+       "wording_en": "Forecast humidity pushes AQI up by 1.8 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -7.03,
+     "predicted_change": -1.38
+    },
+    "created_at": "2026-12-23T19:54:26.646903+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Bengaluru",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Hyderabad": {
+   "today": {
+    "city": "Hyderabad",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 81.5,
+    "category": "Satisfactory",
+    "warning": {
+     "level": "none",
+     "message_en": "No warning: today's AQI is predicted at 100 or below. This is a forecast and it can be wrong.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 84,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 2.9,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI up by 2.9 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 4.8,
+       "wording_en": "Forecast wind speed pushes AQI down by 4.8 compared with 2026-12-23"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.0,
+       "wording_en": "The city itself pushes AQI down by 2.0 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.6,
+       "wording_en": "Time of year pushes AQI up by 1.6 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -0.25,
+     "predicted_change": -2.53
+    },
+    "created_at": "2026-12-23T19:54:27.179951+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Hyderabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Lucknow": {
+   "today": {
+    "city": "Lucknow",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 209.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 204,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 13.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 13.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 6.2,
+       "wording_en": "Forecast wind speed pushes AQI up by 6.2 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "up",
+       "size": 5.6,
+       "wording_en": "AQI of the last 7 days pushes AQI up by 5.6 compared with 2026-12-23"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 3.9,
+       "wording_en": "Time of year pushes AQI up by 3.9 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 2.69,
+     "predicted_change": 5.25
+    },
+    "created_at": "2026-12-23T19:54:27.829645+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Lucknow",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Patna": {
+   "today": {
+    "city": "Patna",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 214.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: today's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 222,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 21.1,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 21.1 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.9,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.9 compared with 2026-12-23"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 7.9,
+       "wording_en": "Forecast temperature pushes AQI up by 7.9 compared with 2026-12-23"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 6.4,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 6.4 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.9,
+     "predicted_change": -7.85
+    },
+    "created_at": "2026-12-23T19:54:28.717769+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Patna",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  },
+  "Ahmedabad": {
+   "today": {
+    "city": "Ahmedabad",
+    "showing": "today",
+    "available": true,
+    "stale": false,
+    "status": "not_yet",
+    "message_en": "Today's forecast (2026-12-24), made yesterday evening from the CPCB bulletin of 2026-12-23. Tomorrow's forecast (2026-12-25) arrives after about 18:20 IST, once today's CPCB bulletin is out.",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 131.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: today's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 128,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from the bulletin of 2026-12-23, so each reason pushes today's AQI up or down compared with 2026-12-23.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 1.6,
+      "wording_en": "The AQI level on 2026-12-23 pushes AQI down by 1.6 compared with 2026-12-23"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.3,
+       "wording_en": "Forecast humidity pushes AQI up by 3.3 compared with 2026-12-23"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.2,
+       "wording_en": "Forecast wind direction pushes AQI up by 2.2 compared with 2026-12-23"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with 2026-12-23"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -2.24,
+     "predicted_change": 3.5
+    },
+    "created_at": "2026-12-23T19:54:29.140089+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Ahmedabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "not_yet",
+    "message_en": "There is no forecast for tomorrow (2026-12-25) yet. It is made after about 18:20 IST, once today's CPCB bulletin is out. ",
+    "today": "2026-12-24",
+    "tomorrow": "2026-12-25",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   }
+  }
+ },
+ "1930": {
+  "Jaipur": {
+   "today": {
+    "city": "Jaipur",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Jaipur",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 150.3,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 207,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 23.6,
+      "wording_en": "Today's AQI level pushes AQI down by 23.6 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 19.9,
+       "wording_en": "Forecast wind speed pushes AQI down by 19.9 compared with today"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 15.8,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 15.8 compared with today"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 5.9,
+       "wording_en": "Forecast humidity pushes AQI down by 5.9 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 8.6,
+     "predicted_change": -56.71
+    },
+    "created_at": "2026-12-23T19:54:24.148532+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   }
+  },
+  "Delhi": {
+   "today": {
+    "city": "Delhi",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Delhi",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 324.4,
+    "category": "Very Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: tomorrow's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 340,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 37.5,
+      "wording_en": "Today's AQI level pushes AQI down by 37.5 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "up",
+       "size": 11.2,
+       "wording_en": "The city itself pushes AQI up by 11.2 compared with today"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 9.6,
+       "wording_en": "Forecast temperature pushes AQI up by 9.6 compared with today"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "down",
+       "size": 6.1,
+       "wording_en": "Forecast humidity pushes AQI down by 6.1 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 7.14,
+     "predicted_change": -15.6
+    },
+    "created_at": "2026-12-23T19:54:24.804401+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Mumbai": {
+   "today": {
+    "city": "Mumbai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Mumbai",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 166.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 162,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 6.0,
+      "wording_en": "Today's AQI level pushes AQI down by 6.0 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.8,
+       "wording_en": "Forecast wind direction pushes AQI up by 3.8 compared with today"
+      },
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.7,
+       "wording_en": "Forecast wind speed pushes AQI up by 3.7 compared with today"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.4,
+       "wording_en": "The city itself pushes AQI down by 2.4 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 5.39,
+     "predicted_change": 4.46
+    },
+    "created_at": "2026-12-23T19:54:25.316844+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 3,
+    "model_version": "phase3b"
+   }
+  },
+  "Kolkata": {
+   "today": {
+    "city": "Kolkata",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Kolkata",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 188.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 193,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 15.5,
+      "wording_en": "Today's AQI level pushes AQI down by 15.5 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.0,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.0 compared with today"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 4.4,
+       "wording_en": "Forecast wind direction pushes AQI up by 4.4 compared with today"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 4.2,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 4.2 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.84,
+     "predicted_change": -4.4
+    },
+    "created_at": "2026-12-23T19:54:25.629314+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Chennai": {
+   "today": {
+    "city": "Chennai",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Chennai",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 121.2,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 117,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 0.1,
+      "wording_en": "Today's AQI level pushes AQI down by 0.1 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.6,
+       "wording_en": "Forecast humidity pushes AQI up by 2.6 compared with today"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Forecast rain pushes AQI up by 1.9 compared with today"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.4,
+       "wording_en": "Time of year pushes AQI up by 1.4 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -1.61,
+     "predicted_change": 4.21
+    },
+    "created_at": "2026-12-23T19:54:26.095301+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Bengaluru": {
+   "today": {
+    "city": "Bengaluru",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Bengaluru",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 112.6,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 114,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 0.1,
+      "wording_en": "Today's AQI level pushes AQI up by 0.1 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with today"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.9,
+       "wording_en": "Time of year pushes AQI up by 1.9 compared with today"
+      },
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 1.8,
+       "wording_en": "Forecast humidity pushes AQI up by 1.8 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -7.03,
+     "predicted_change": -1.38
+    },
+    "created_at": "2026-12-23T19:54:26.646903+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Hyderabad": {
+   "today": {
+    "city": "Hyderabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Hyderabad",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 81.5,
+    "category": "Satisfactory",
+    "warning": {
+     "level": "none",
+     "message_en": "No warning: tomorrow's AQI is predicted at 100 or below. This is a forecast and it can be wrong.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 84,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "up",
+      "size": 2.9,
+      "wording_en": "Today's AQI level pushes AQI up by 2.9 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "down",
+       "size": 4.8,
+       "wording_en": "Forecast wind speed pushes AQI down by 4.8 compared with today"
+      },
+      {
+       "group": "city",
+       "kind": "city",
+       "direction": "down",
+       "size": 2.0,
+       "wording_en": "The city itself pushes AQI down by 2.0 compared with today"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 1.6,
+       "wording_en": "Time of year pushes AQI up by 1.6 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -0.25,
+     "predicted_change": -2.53
+    },
+    "created_at": "2026-12-23T19:54:27.179951+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Lucknow": {
+   "today": {
+    "city": "Lucknow",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Lucknow",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 209.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: tomorrow's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 204,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 13.1,
+      "wording_en": "Today's AQI level pushes AQI down by 13.1 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 6.2,
+       "wording_en": "Forecast wind speed pushes AQI up by 6.2 compared with today"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "up",
+       "size": 5.6,
+       "wording_en": "AQI of the last 7 days pushes AQI up by 5.6 compared with today"
+      },
+      {
+       "group": "season",
+       "kind": "season",
+       "direction": "up",
+       "size": 3.9,
+       "wording_en": "Time of year pushes AQI up by 3.9 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 2.69,
+     "predicted_change": 5.25
+    },
+    "created_at": "2026-12-23T19:54:27.829645+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Patna": {
+   "today": {
+    "city": "Patna",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Patna",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 214.2,
+    "category": "Poor",
+    "warning": {
+     "level": "Alert",
+     "message_en": "Alert: tomorrow's AQI is predicted above 190, so it may reach Poor (above 200) or worse.",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 222,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 21.1,
+      "wording_en": "Today's AQI level pushes AQI down by 21.1 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "wind_speed",
+       "kind": "weather",
+       "direction": "up",
+       "size": 10.9,
+       "wording_en": "Forecast wind speed pushes AQI up by 10.9 compared with today"
+      },
+      {
+       "group": "temperature",
+       "kind": "weather",
+       "direction": "up",
+       "size": 7.9,
+       "wording_en": "Forecast temperature pushes AQI up by 7.9 compared with today"
+      },
+      {
+       "group": "recent_aqi",
+       "kind": "recent_aqi",
+       "direction": "down",
+       "size": 6.4,
+       "wording_en": "AQI of the last 7 days pushes AQI down by 6.4 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": 0.9,
+     "predicted_change": -7.85
+    },
+    "created_at": "2026-12-23T19:54:28.717769+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  },
+  "Ahmedabad": {
+   "today": {
+    "city": "Ahmedabad",
+    "showing": "none",
+    "available": false,
+    "stale": true,
+    "status": "ok",
+    "message_en": "There is no forecast for today (2026-12-23). Tomorrow's forecast (2026-12-24) is ready.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": null,
+    "bulletin_date": null,
+    "predicted_aqi": null,
+    "category": null,
+    "warning": null,
+    "aqi_today": null,
+    "explanation": null,
+    "created_at": null,
+    "is_live": null,
+    "weather_hours_not_day1": null,
+    "model_version": "phase3b"
+   },
+   "tomorrow": {
+    "city": "Ahmedabad",
+    "showing": "tomorrow",
+    "available": true,
+    "stale": false,
+    "status": "ok",
+    "message_en": "Forecast for tomorrow.",
+    "today": "2026-12-23",
+    "tomorrow": "2026-12-24",
+    "last_available_target_date": "2026-12-24",
+    "target_date": "2026-12-24",
+    "bulletin_date": "2026-12-23",
+    "predicted_aqi": 131.5,
+    "category": "Moderate",
+    "warning": {
+     "level": "Caution",
+     "message_en": "Caution: tomorrow's AQI is predicted above 100 (Moderate or worse).",
+     "rule": "Caution when the predicted AQI is above 100. Alert when it is above 190: the Alert line is set below 200 because the model tends to under-predict high days."
+    },
+    "aqi_today": 128,
+    "explanation": {
+     "note": "The model's reasons, not proven causes. The model predicts the change from today, so each reason pushes tomorrow's AQI up or down compared with today.",
+     "todays_level": {
+      "group": "todays_level",
+      "kind": "todays_level",
+      "direction": "down",
+      "size": 1.6,
+      "wording_en": "Today's AQI level pushes AQI down by 1.6 compared with today"
+     },
+     "top_reasons": [
+      {
+       "group": "humidity",
+       "kind": "weather",
+       "direction": "up",
+       "size": 3.3,
+       "wording_en": "Forecast humidity pushes AQI up by 3.3 compared with today"
+      },
+      {
+       "group": "wind_direction",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.2,
+       "wording_en": "Forecast wind direction pushes AQI up by 2.2 compared with today"
+      },
+      {
+       "group": "rain",
+       "kind": "weather",
+       "direction": "up",
+       "size": 2.0,
+       "wording_en": "Forecast rain pushes AQI up by 2.0 compared with today"
+      }
+     ],
+     "model_base": -0.03,
+     "other_reasons_total": -2.24,
+     "predicted_change": 3.5
+    },
+    "created_at": "2026-12-23T19:54:29.140089+05:30",
+    "is_live": true,
+    "weather_hours_not_day1": 2,
+    "model_version": "phase3b"
+   }
+  }
+ }
+}

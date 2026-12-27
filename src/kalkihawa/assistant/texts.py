@@ -19,6 +19,9 @@ CATEGORY = {  # the website's names (frontend/src/i18n/strings.ts); Hinglish use
 }
 REASON_GROUP = {
     "todays_level": {"en": "Today's AQI level", "hi": "आज का AQI स्तर", "hinglish": "aaj ka AQI level"},
+    # the same reason for TODAY's forecast (daytime): the level of the bulletin it was made from
+    "bulletin_level": {"en": "The measured AQI level of {date}", "hi": "{date} का मापा गया AQI स्तर",
+                       "hinglish": "{date} ka measured AQI level"},
     "recent_aqi": {"en": "AQI of the last 7 days", "hi": "पिछले 7 दिनों का AQI", "hinglish": "pichhle 7 din ka AQI"},
     "temperature": {"en": "Forecast temperature", "hi": "तापमान का पूर्वानुमान", "hinglish": "temperature ka forecast"},
     "humidity": {"en": "Forecast humidity", "hi": "नमी का पूर्वानुमान", "hinglish": "humidity ka forecast"},
@@ -36,10 +39,38 @@ TEXT = {
         "hi": "{city}, कल ({date}): अनुमानित AQI {aqi} ({category})।",
         "hinglish": "{city}, kal ({date}): predicted AQI {aqi} ({category}).",
     },
-    "today": {
-        "en": "Today's AQI: {today}.",
-        "hi": "आज का AQI: {today}।",
-        "hinglish": "Aaj ka AQI: {today}.",
+    "forecast_today": {
+        # daytime: TODAY's forecast, made yesterday evening (Hindi: बीती शाम, never कल शाम)
+        "en": "{city}, today ({date}): predicted AQI {aqi} ({category}). This forecast was made yesterday evening.",
+        "hi": "{city}, आज ({date}): अनुमानित AQI {aqi} ({category})। यह अनुमान बीती शाम बना था।",
+        "hinglish": "{city}, aaj ({date}): predicted AQI {aqi} ({category}). Yeh forecast pichhli shaam bana tha.",
+    },
+    # the latest MEASURED AQI, always with its bulletin date; never called a forecast
+    "measured_today": {
+        "en": "Today's measured AQI (CPCB bulletin of {date}): {aqi}.",
+        "hi": "आज का मापा गया AQI ({date} का CPCB बुलेटिन): {aqi}।",
+        "hinglish": "Aaj ka measured AQI ({date} ka CPCB bulletin): {aqi}.",
+    },
+    "measured_earlier": {
+        # daytime: the newest bulletin is from an earlier day, so it is not called today's
+        "en": "Latest measured AQI (CPCB bulletin of {date}): {aqi}.",
+        "hi": "सबसे ताज़ा मापा गया AQI ({date} का CPCB बुलेटिन): {aqi}।",
+        "hinglish": "Sabse naya measured AQI ({date} ka CPCB bulletin): {aqi}.",
+    },
+    "tomorrow_not_ready": {
+        "en": "Tomorrow's forecast for {city} is not ready yet: it arrives after about 18:20 IST. Until then, here is today's forecast.",
+        "hi": "{city} के लिए कल का अनुमान अभी तैयार नहीं है: यह लगभग 18:20 IST के बाद आता है। तब तक आज का अनुमान:",
+        "hinglish": "{city} ke liye kal ka forecast abhi ready nahi hai: yeh lagbhag 18:20 IST ke baad aata hai. Tab tak aaj ka forecast:",
+    },
+    "tomorrow_missing": {
+        "en": "No forecast was saved for tomorrow for {city}. Here is today's forecast.",
+        "hi": "{city} के लिए कल का अनुमान सहेजा नहीं गया। यह आज का अनुमान है:",
+        "hinglish": "{city} ke liye kal ka forecast save nahi hua. Yeh aaj ka forecast hai:",
+    },
+    "no_today_forecast": {
+        "en": "There is no forecast for today for {city}. Here is tomorrow's forecast.",
+        "hi": "{city} के लिए आज का अनुमान नहीं है। यह कल का अनुमान है:",
+        "hinglish": "{city} ke liye aaj ka forecast nahi hai. Yeh kal ka forecast hai:",
     },
     "warning_Alert": {
         "en": "Alert: Poor or worse air (above 200) may come.",
@@ -62,6 +93,12 @@ TEXT = {
         "hi": "मॉडल के कारण (साबित हुई वजहें नहीं), आज की तुलना में:",
         "hinglish": "Model ke kaaran (saabit wajah nahi), aaj ke mukable:",
     },
+    "reasons_intro_today": {
+        # today's forecast: the reasons compare it with the measured AQI of the bulletin it was made from
+        "en": "The model's reasons (not proven causes), compared with the measured AQI of {date}:",
+        "hi": "मॉडल के कारण (साबित हुई वजहें नहीं), {date} के मापे गए AQI की तुलना में:",
+        "hinglish": "Model ke kaaran (saabit wajah nahi), {date} ke measured AQI ke mukable:",
+    },
     "push_up": {"en": "{label} pushes AQI up by {size}", "hi": "{label} AQI को {size} ऊपर धकेलता है",
                 "hinglish": "{label} AQI ko {size} upar dhakelta hai"},
     "push_down": {"en": "{label} pushes AQI down by {size}", "hi": "{label} AQI को {size} नीचे धकेलता है",
@@ -78,9 +115,15 @@ TEXT = {
         "hinglish": "Yahan medical advice, diagnosis ya dawai ki salah nahi di jaati. Kripya doctor se poochhein.",
     },
     "no_forecast": {
-        "en": "There is no forecast for tomorrow for {city} yet. It is made after about 18:20 IST, once today's CPCB bulletin is out.",
-        "hi": "{city} के लिए कल का अनुमान अभी नहीं है। यह शाम लगभग 18:20 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
-        "hinglish": "{city} ke liye kal ka forecast abhi nahi hai. Yeh lagbhag 18:20 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
+        # neither today's nor tomorrow's exists, and tomorrow's is still to come
+        "en": "There is no forecast for {city} for today, and tomorrow's is not ready yet. It is made after about 18:20 IST, once today's CPCB bulletin is out.",
+        "hi": "{city} के लिए आज का अनुमान नहीं है, और कल का अनुमान अभी तैयार नहीं है। यह शाम लगभग 18:20 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
+        "hinglish": "{city} ke liye aaj ka forecast nahi hai, aur kal ka forecast abhi ready nahi hai. Yeh lagbhag 18:20 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
+    },
+    "no_forecast_missing": {
+        "en": "There is no forecast for {city} for today or tomorrow.",
+        "hi": "{city} के लिए आज या कल का कोई अनुमान नहीं है।",
+        "hinglish": "{city} ke liye aaj ya kal ka koi forecast nahi hai.",
     },
     "which_city": {
         # no city named: the assistant asks, it never chooses one, and does not list the cities
@@ -101,9 +144,9 @@ TEXT = {
         "hinglish": "Kis shehar ke baare mein jaanna hai? KalKiHawa sirf in 10 shehron ke liye hai: {cities}.",
     },
     "off_topic": {
-        "en": "I can only answer questions about tomorrow's air quality forecast for 10 Indian cities.",
-        "hi": "यहाँ सिर्फ़ 10 भारतीय शहरों के कल की हवा के अनुमान से जुड़े सवालों के जवाब दिए जाते हैं।",
-        "hinglish": "Yahan sirf 10 Indian shehron ke kal ki hawa ke forecast se jude sawalon ke jawab diye jaate hain.",
+        "en": "I can only answer questions about the air quality forecast (today and tomorrow) for 10 Indian cities.",
+        "hi": "यहाँ सिर्फ़ 10 भारतीय शहरों की हवा के अनुमान (आज और कल) से जुड़े सवालों के जवाब दिए जाते हैं।",
+        "hinglish": "Yahan sirf 10 Indian shehron ki hawa ke forecast (aaj aur kal) se jude sawalon ke jawab diye jaate hain.",
     },
     "compare_worst": {
         "en": "Of these, {city} has the highest predicted AQI for tomorrow: {aqi} ({category}).",
@@ -114,6 +157,22 @@ TEXT = {
         "en": "{cities} have the same predicted AQI for tomorrow: {aqi} ({category}).",
         "hi": "{cities} का कल का अनुमानित AQI एक जैसा है: {aqi} ({category})।",
         "hinglish": "{cities} ka kal ka predicted AQI ek jaisa hai: {aqi} ({category}).",
+    },
+    "compare_worst_today": {
+        "en": "Of these, {city} has the highest predicted AQI for today: {aqi} ({category}).",
+        "hi": "इनमें आज का सबसे ज़्यादा अनुमानित AQI {city} का है: {aqi} ({category})।",
+        "hinglish": "Inmein aaj ka sabse zyada predicted AQI {city} ka hai: {aqi} ({category}).",
+    },
+    "compare_same_today": {
+        "en": "{cities} have the same predicted AQI for today: {aqi} ({category}).",
+        "hi": "{cities} का आज का अनुमानित AQI एक जैसा है: {aqi} ({category})।",
+        "hinglish": "{cities} ka aaj ka predicted AQI ek jaisa hai: {aqi} ({category}).",
+    },
+    "compare_different_days": {
+        # numbers for different days are never ranked against each other
+        "en": "These forecasts are for different days, so they are not compared.",
+        "hi": "ये अनुमान अलग-अलग दिनों के हैं, इसलिए इनकी तुलना नहीं की गई।",
+        "hinglish": "Yeh forecasts alag-alag dinon ke hain, isliye inki tulna nahi ki gayi.",
     },
     "unavailable": {
         "en": "The forecast service is not reachable right now. Please try again later.",

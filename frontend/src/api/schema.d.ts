@@ -639,6 +639,8 @@ export interface operations {
         parameters: {
             query: {
                 city: string;
+                /** @description Only this day's forecast. Without it: tomorrow's if it exists, else today's. */
+                day?: ("today" | "tomorrow") | null;
             };
             header?: never;
             path?: never;

@@ -66,9 +66,9 @@ class InProcessForecastSource:
     def __init__(self, current_forecast):
         self._current = current_forecast
 
-    def forecast(self, city: str) -> dict:
+    def forecast(self, city: str, day: str = None) -> dict:
         try:
-            return self._current(city).model_dump(mode="json")
+            return self._current(city, day).model_dump(mode="json")
         except DatabaseUnavailable as error:
             raise SourceUnavailable("database") from error
 

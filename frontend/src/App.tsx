@@ -137,7 +137,8 @@ export default function App() {
         </Section>
         {assistant.state === 'ok' && assistant.data.enabled && (
           <Section id="ask" title={tr(strings.askTitle, lang)}>
-            <Assistant status={assistant.data} city={city} lang={lang} />
+            <Assistant status={assistant.data} city={city} lang={lang}
+              day={forecast.state === 'ok' && forecast.data.showing === 'tomorrow' ? 'tomorrow' : 'today'} />
           </Section>
         )}
         <Section id="history" title={tr(strings.historyTitle, lang)(cityName)}>

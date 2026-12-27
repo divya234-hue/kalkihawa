@@ -104,12 +104,23 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
   marks those cities "today's forecast" and puts them after the cities with tomorrow's.
 
 
-## AI assistant (prepared, switched off; `docs/assistant.md`)
-- Tested only with a FAKE LLM (scripted replies): 50 of 50 questions pass. A real LLM has not been tested.
-- The number guard checks that every number came from a tool, not which field it came from.
+## AI assistant (`docs/assistant.md`)
+- **Live bug found on 2026-12-27 (09:18 IST):** every earlier test used a 19:30 IST clock, when tomorrow's forecast
+  exists. Between midnight and about 18:20 IST only TODAY's forecast exists (made yesterday evening), and the
+  website shows it, but the assistant looked only for tomorrow's. So "Aaj Delhi mein bachhe bahar khel sakte hain
+  kya?" got no AQI at all, while the page showed Delhi today 249 (Poor). Fixed locally (`docs/assistant.md`,
+  "Today and tomorrow"); the live site still has the old assistant until it is redeployed.
+- The local database holds forecasts for one day only (2026-12-24), so the normal evening case "today's and
+  tomorrow's both exist" is tested with data built in the tests, not with real saved answers.
+- The number guard checks that every number came from a tool, and (rule 5) that the predicted and measured
+  numbers are each labelled with the right day and kind. One sentence holding both numbers is not checked for
+  which word belongs to which number.
 - Hindi health guidance shows CPCB's English sentence: no official Hindi wording has been verified.
-- City and language detection in the fixed answers use simple word lists; unusual spellings may be missed (the
-  answer then lists the supported cities).
+- City, day and language detection in the fixed answers use simple word lists; unusual spellings may be missed.
+  Some can-I questions ("take my baby out", "साइकिल से दफ़्तर जाना ठीक रहेगा?") are not recognised, so the fixed
+  answer leaves out the "cannot decide" sentence (it still gives the number, category and CPCB's sentence).
+- In Hindi, "कल" means both yesterday and tomorrow. The assistant uses it only for tomorrow, and "बीती शाम" for
+  "yesterday evening"; a reply that puts "कल" next to today's forecast is refused.
 
 
 ## Daily job timing (2026-12-26)

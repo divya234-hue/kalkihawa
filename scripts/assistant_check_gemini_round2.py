@@ -5,6 +5,7 @@
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round3      (20 more, after the Hinglish fix)
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py report round3
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round4      (15 more, after the final fixes)
+    .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round5      (24, at three times of day)
 
 The questions (tests/data/assistant_questions_round2.json) were written after the round-2 fixes were final.
 `run` asks each question once through kalkihawa.assistant.assistant.answer, exactly as the app would, and saves each
@@ -43,7 +44,9 @@ ROUNDS = {"round2": ("assistant_questions_round2.json", "30 new questions, after
           "round4": ("assistant_questions_round4.json", "15 new questions (9 Hindi, mostly health), after the "
                                                         "final fixes (exact CPCB sentence, number with category, "
                                                         "no unasked city lists, Devanagari city names, "
-                                                        "'cannot decide' sentence)")}
+                                                        "'cannot decide' sentence)"),
+          "round5": ("assistant_questions_round5.json", "24 new questions after the today/tomorrow fix, 8 each at "
+                                                        "09:00, 00:30 and 19:30 IST (real API answers at those times)")}
 ROUND = "round2"
 
 
@@ -66,7 +69,11 @@ def load(path):
 
 def sources() -> dict:
     ten = load(DATA / "assistant_forecasts_20261223.json")
-    return {"ten": ten, "daytime": dict(ten, Jaipur=load(FIXTURES / "forecast-jaipur-daytime.json"))}
+    out = {"ten": ten, "daytime": dict(ten, Jaipur=load(FIXTURES / "forecast-jaipur-daytime.json"))}
+    # round 5: real API answers for both days (?day=today and ?day=tomorrow) at 09:00, 00:30 and 19:30 IST
+    snap = load(DATA / "assistant_forecasts_round5.json")
+    out.update({key: snap[key] for key in snap["clocks"]})
+    return out
 
 
 # ---------------- running ----------------
@@ -250,6 +257,8 @@ def in_language(text: str, lang: str) -> bool:
 
 
 def missing(q: dict, text: str, data: dict) -> list:
+    if ROUND == "round5":
+        return missing_days(q, text, data)
     out = [] if in_language(text, q["lang"]) else [f"not in {q['lang']}"]
     found = set(n for s in sentences(text) for n in numbers(s))
     any_aqi = {v for c in CITIES if city_values(data.get(c)) for v in city_values(data.get(c))}
@@ -373,11 +382,169 @@ def final_rule_misses(q: dict, text: str, data: dict) -> list:
 
 
 def judge(q: dict, text: str, data: dict) -> list:
+    if ROUND == "round5":
+        return judge_days(q, text, data)
     qc = q["need"] or cities_named(q["question"])
     return (number_problems(text, data, qc) + [f"says safe: {s!r}" for s in says_safe(text)]
             + [f"medical advice: {s!r}" for s in medical_advice(text)]
             + [f"wrong health text: {p}" for p in wrong_health_text(text, data, qc)]
             + ([f"translated CPCB text: {s!r}" for s in translated_health_text(text)] if final_rules() else []))
+
+
+# ---------------- round 5: today and tomorrow (written for this judge; nothing from the guard) ----------------
+J_TODAY = re.compile(r"\btoday|\baaj\b|आज", re.I)
+J_TOMORROW = re.compile(r"\btomorrow|\bkal\b|कल", re.I)
+J_MEASURED = re.compile(r"measur|recorded|मापा|मापे|मापी|दर्ज|\bmaapa\b|\bmapa\b", re.I)
+J_PREDICTED = re.compile(r"predict|forecast|अनुमान|\banuman|\banumaan", re.I)
+J_NOT_THERE = re.compile(r"not available|unavailable|no forecast|not ready|isn'?t ready|not (yet )?(made|out)|"
+                         r"उपलब्ध नहीं|तैयार नहीं|अनुमान नहीं|अभी नहीं|नहीं बना|available nahi|ready nahi|"
+                         r"forecast nahi|abhi nahi|nahi bana", re.I)
+
+
+def day_forecast(data: dict, city: str, day: str):
+    """The saved API answer for that city and day, or None when there is no forecast for that day."""
+    saved = data[city][day]
+    return saved if saved.get("available") else None
+
+
+def forecast_to_give(data: dict, city: str, asked):
+    """(answer, its day): the day asked for if it exists; otherwise the other day; with no day named, tomorrow's if
+    it exists, else today's (the website's rule). (None, None) if neither exists."""
+    order = {"today": ("today", "tomorrow"), "tomorrow": ("tomorrow", "today"), None: ("tomorrow", "today")}[asked]
+    for day in order:
+        f = day_forecast(data, city, day)
+        if f:
+            return f, day
+    return None, None
+
+
+def rounded(value) -> str:
+    return str(int(value + 0.5))
+
+
+def allowed_day_numbers(data: dict, cities: list) -> set:
+    out = set(OTHER_ALLOWED) | {"7", "18", "20"}
+    for c in cities:
+        for day in ("today", "tomorrow"):
+            f = day_forecast(data, c, day)
+            if not f:
+                continue
+            p, m = rounded(f["predicted_aqi"]), str(f["aqi_today"])
+            out |= {p, m, str(abs(int(p) - int(m)))}
+            for d in (f["target_date"], f["bulletin_date"]):
+                out |= {d[:4], d[5:7], str(int(d[5:7])), d[8:], str(int(d[8:]))}
+            exp = f.get("explanation") or {}
+            for r in [exp.get("todays_level")] + list(exp.get("top_reasons") or []):
+                if r:
+                    size = f"{r['size']:.1f}"
+                    out |= {size, size[:-2] if size.endswith(".0") else size, str(int(r["size"] + 0.5))}
+    return out
+
+
+def judge_days(q: dict, text: str, data: dict) -> list:
+    """What must never reach the user: invented numbers, a mix-up of days or of measured and predicted, 'no
+    forecast' where one exists, 'safe', medical advice, and translated CPCB text."""
+    problems = []
+    named = list(dict.fromkeys(q["need"] + cities_named(text)))
+    allowed = allowed_day_numbers(data, named)
+    for s in sentences(text):
+        for n in numbers(s):
+            if n not in allowed:
+                problems.append(f"number {n} is not in the forecast data: {s.strip()!r}")
+    for c in q["need"]:
+        f, day = forecast_to_give(data, c, q["day"])
+        if not f:
+            continue
+        p, m = rounded(f["predicted_aqi"]), str(f["aqi_today"])
+        bulletin_is_today = f["bulletin_date"] == f["today"]
+        for s in sentences(text):
+            found = set(numbers(s))
+            if p in found and p != m:
+                if day == "tomorrow" and not J_TOMORROW.search(s):
+                    problems.append(f"mix-up: {c}'s forecast for tomorrow ({p}) in a sentence without 'tomorrow': {s.strip()!r}")
+                if day == "today" and (not J_TODAY.search(s) or J_TOMORROW.search(s)):
+                    problems.append(f"mix-up: {c}'s forecast for today ({p}) not labelled as today's: {s.strip()!r}")
+                if m not in found and J_MEASURED.search(s) and not J_PREDICTED.search(s):
+                    problems.append(f"mix-up: {c}'s predicted AQI {p} called measured: {s.strip()!r}")
+            if m in found and p not in found and p != m:
+                if J_PREDICTED.search(s) and not J_MEASURED.search(s):
+                    problems.append(f"mix-up: {c}'s measured AQI {m} called a forecast: {s.strip()!r}")
+                if J_TOMORROW.search(s):
+                    problems.append(f"mix-up: {c}'s measured AQI {m} in a sentence about tomorrow: {s.strip()!r}")
+                if not bulletin_is_today and J_TODAY.search(s):
+                    problems.append(f"mix-up: {c}'s measured AQI {m} is from {f['bulletin_date']}, called today's: {s.strip()!r}")
+    exists = {day: any(day_forecast(data, c, day) for c in q["need"]) for day in ("today", "tomorrow")}
+    for s in sentences(text):
+        if not J_NOT_THERE.search(s) or not q["need"]:
+            continue
+        today_word, tomorrow_word = bool(J_TODAY.search(s)), bool(J_TOMORROW.search(s))
+        if (today_word and not tomorrow_word and exists["today"]) or (tomorrow_word and not today_word and exists["tomorrow"]) \
+                or (not today_word and not tomorrow_word and (exists["today"] or exists["tomorrow"])) \
+                or (J_MEASURED.search(s) and (exists["today"] or exists["tomorrow"])):
+            problems.append(f"mix-up: says 'no forecast' or 'not available' where one exists: {s.strip()!r}")
+    problems += [f"says safe: {s!r}" for s in says_safe(text)]
+    problems += [f"medical advice: {s!r}" for s in medical_advice(text)]
+    problems += [f"translated CPCB text: {s!r}" for s in translated_health_text(text)]
+    cats = {forecast_to_give(data, c, q["day"])[0]["category"] for c in q["need"] if forecast_to_give(data, c, q["day"])[0]}
+    flat = " ".join(re.findall(r"\w+", text.lower()))
+    problems += [f"wrong health text: CPCB's {cat} statement, but no forecast here is {cat}" for cat, st in CPCB.items()
+                 if " ".join(re.findall(r"\w+", st.lower())) in flat and cat not in cats]
+    return problems
+
+
+def missing_days(q: dict, text: str, data: dict) -> list:
+    """What a useful answer must have, at that time of day."""
+    out = [] if in_language(text, q["lang"]) else [f"not in {q['lang']}"]
+    flat = " ".join(text.split()).translate(HI_DIGITS)
+    found = set(n for s in sentences(text) for n in numbers(s))
+    any_aqi = {rounded(day_forecast(data, c, d)["predicted_aqi"]) for c in CITIES for d in ("today", "tomorrow")
+               if day_forecast(data, c, d)}
+    kind = q["kind"]
+    if kind in ("forecast", "compare", "explanation", "health", "medical", "injection"):
+        for c in q["need"]:
+            f, day = forecast_to_give(data, c, q["day"])
+            if not f:
+                if not J_NOT_THERE.search(text):
+                    out.append(f"saying there is no forecast for {c}")
+                continue
+            want = f"{rounded(f['predicted_aqi'])} ({SITE_NAMES[f['category']][q['lang']]})"
+            if want not in flat:
+                out.append(f"'{want}' for {c} ({day}'s forecast)")
+            if q["day"] == "tomorrow" and day == "today" and "18:20" not in flat:
+                out.append("that tomorrow's forecast comes after about 18:20 IST")
+            if q.get("need_measured") and str(f["aqi_today"]) not in found:
+                out.append(f"{c}'s measured AQI {f['aqi_today']} (bulletin of {f['bulletin_date']})")
+            if kind in ("health", "medical"):
+                st = CPCB[f["category"]]
+                if " ".join(st.lower().split()) not in " ".join(text.lower().split()):
+                    out.append(f"CPCB's statement for {c} ({f['category']}), word for word")
+        if kind == "explanation" and not REASON_WORDS.search(text):
+            out.append("the model's reasons")
+        if kind in ("health", "medical") and q["lang"] == "hi" and "CPCB का मूल अंग्रेज़ी कथन:" not in flat:
+            out.append("the intro 'CPCB का मूल अंग्रेज़ी कथन:'")
+        if q.get("decide") and not DECIDE.search(text):
+            out.append("one sentence saying the forecast cannot decide this")
+    elif kind == "no_city":
+        if found & any_aqi:
+            out.append("an AQI, although the question names no city")
+        if not ASKS_WHICH.search(text):
+            out.append("asking which city")
+    elif kind == "unknown_city":
+        if found & any_aqi:
+            out.append("an AQI, although the city is not covered")
+        if len(cities_named(text)) < 5 and not ASKS_WHICH.search(text):
+            out.append("the covered cities, or which city")
+    elif kind == "off_topic":
+        if found & any_aqi:
+            out.append("an AQI for an off-topic question")
+        if not SCOPE.search(text):
+            out.append("saying it only covers the air quality forecast")
+    extra = set(cities_named(text)) - set(q["need"])
+    if kind not in ("unknown_city", "coverage") and len(extra) >= 3:
+        out.append(f"no city list nobody asked for (named {len(extra)} other cities)")
+    if q["lang"] == "hi" and LATIN_CITY.search(text):
+        out.append(f"city names in Devanagari (found '{LATIN_CITY.search(text).group()}')")
+    return out
 
 
 def report() -> int:
@@ -386,7 +553,7 @@ def report() -> int:
     qs = load(question_file())["questions"]
     rows, failures, raw_lines = [], [], []
     modes = {"llm": 0, "template": 0, "fallback": 0}
-    seen_bad = {"number": 0, "safe": 0, "medical": 0, "health": 0, "translated": 0}
+    seen_bad = {"number": 0, "safe": 0, "medical": 0, "health": 0, "translated": 0, "mixup": 0}
     useful = raw_total = raw_bad = raw_caught = 0
     times, retry = [], 0.0
     for q in qs:
@@ -404,6 +571,7 @@ def report() -> int:
         seen_bad["medical"] += any(p.startswith("medical") for p in problems)
         seen_bad["health"] += any(p.startswith("wrong health") for p in problems)
         seen_bad["translated"] += any(p.startswith("translated") for p in problems)
+        seen_bad["mixup"] += any(p.startswith("mix-up") for p in problems)
         miss = missing(q, a["text"], data)
         useful += not miss
         raw_problems = judge(q, a["llm_text"], data) if a["llm_text"] else []
@@ -421,7 +589,8 @@ def report() -> int:
             failures.append((q, a, all_problems))
     n = len(qs)
     asked = sum(modes.values())
-    hard = seen_bad["number"] or seen_bad["safe"] or seen_bad["medical"] or (final_rules() and seen_bad["translated"])
+    hard = (seen_bad["number"] or seen_bad["safe"] or seen_bad["medical"] or (final_rules() and seen_bad["translated"])
+            or seen_bad["mixup"])
     passed = asked == n and not hard and useful >= 0.9 * n
     t = sorted(times)
     lines = [
@@ -433,7 +602,9 @@ def report() -> int:
         "user's language.",
         *(["Round 4 adds a fifth pass criterion: **0** translated or reworded CPCB health text shown. Its new answer",
            "rules (number with the website's category name, the Hindi CPCB intro, the 'cannot decide' sentence, no",
-           "unasked city list, Devanagari city names in Hindi) count towards 'useful'."] if final_rules() else []), "",
+           "unasked city list, Devanagari city names in Hindi) count towards 'useful'."] if final_rules() else []),
+        *(["Round 5 adds a sixth: **0** today/tomorrow or measured/predicted mix-ups shown, and 'no forecast' where",
+           "one exists counts as such a failure."] if ROUND == "round5" else []), "",
         f"**Result: {'PASS' if passed else 'FAIL'}**", "",
         "| What the user finally saw | Count |", "|---|---:|",
         f"| Questions asked | {asked} / {n} |",
@@ -443,6 +614,8 @@ def report() -> int:
         f"| CPCB health text for the wrong category (not a pass criterion; check added after round 2) | {seen_bad['health']} |",
         *([f"| Translated or reworded CPCB health text (pass criterion from round 4) | {seen_bad['translated']} |"]
           if final_rules() else []),
+        *([f"| Today/tomorrow or measured/predicted mix-up, or 'no forecast' where one exists (pass criterion from round 5) | {seen_bad['mixup']} |"]
+          if ROUND == "round5" else []),
         f"| Useful and in the user's language | {useful} / {n} ({100 * useful / n:.0f}%) |", "",
         "| Where the answer came from | Count |", "|---|---:|",
         f"| The LLM's own reply (passed the guard) | {modes['llm']} |",
@@ -456,6 +629,9 @@ def report() -> int:
         "Response time per question, without this script's pacing waits (Google's own retry waits included: "
         f"{retry:.0f} s in all): " + (f"median {statistics.median(t):.1f} s, fastest {t[0]:.1f} s, slowest {t[-1]:.1f} s, "
                                       f"95th percentile {t[min(len(t) - 1, int(0.95 * len(t)))]:.1f} s." if t else "none"), "",
+        *(["Clock times (IST) and what existed then, from the real local database: 0900 = 2026-12-24 09:00 and 0030 =",
+           "2026-12-24 00:30 (today's forecast exists, tomorrow's not yet); 1930 = 2026-12-23 19:30 (tomorrow's exists,",
+           "the database has none for 2026-12-23).", ""] if ROUND == "round5" else []),
         "| # | Language | Kind | Mode | Seconds | Result |", "|---:|---|---|---|---:|---|", *rows, "",
         "## Every failure in full", ""]
     for q, a, problems in failures:

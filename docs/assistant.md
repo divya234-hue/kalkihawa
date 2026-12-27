@@ -189,6 +189,66 @@ round 2 and 3 reports stay as written.
   does not treat "साइकिल से दफ़्तर जाना ठीक रहेगा?" (q406) as a can-I question, so it would leave out the
   'cannot decide' sentence. Gemini's own reply had it, so the user saw it.
 
+## Today and tomorrow (live bug of 2026-12-27, fixed locally)
+**The bug.** All earlier checks used a 19:30 IST clock. Between midnight and about 18:20 IST there is no forecast for
+tomorrow, but there is one for TODAY (made yesterday evening), and the website shows it. The assistant's tools looked
+only for tomorrow's, so in the daytime it had no forecast at all. Live on 27 Dec at 09:18 IST, "Aaj Delhi mein bachhe
+bahar khel sakte hain kya?" got no AQI, although the page showed Delhi today 249 (Poor).
+
+**The fix.**
+1. **Same forecast as the website.** `GET /forecast` takes an optional `day=today|tomorrow`; without it, nothing
+   changes for the website. The tools ask for the day the question is about. That day is found in code
+   (today/aaj/आज/abhi, tomorrow/kal/कल), so the LLM cannot pick another day. With no day named, the website's rule
+   applies: tomorrow's if it exists, else today's.
+2. **Three separate things** in every `get_forecast` result: `predicted_aqi` (a FORECAST for `forecast_for`, today
+   or tomorrow, with its `target_date`), `measured_aqi` (the latest MEASUREMENT, from the CPCB bulletin of
+   `measured_on`), and `tomorrow_forecast` (ready / not ready yet / missing). In the daytime the newest bulletin is
+   yesterday's, so the measured AQI is never called today's then. The fixed answer says "Latest measured AQI (CPCB
+   bulletin of 2026-12-23): 340".
+3. **Tomorrow asked before it is ready:** the answer first says it arrives after about 18:20 IST, then gives today's
+   forecast, labelled as today's ("made yesterday evening"; Hindi "बीती शाम", Hinglish "pichhli shaam").
+   **Today asked when only tomorrow's exists:** it says so, then gives tomorrow's, labelled as tomorrow's.
+4. **Applied everywhere.** The reasons compare with the measured AQI of the bulletin date. Comparisons rank only
+   forecasts for the same day ("These forecasts are for different days, so they are not compared"). The fixed
+   answers have their own sentences for today. The guard's rule 5 now checks that the predicted AQI sits in a
+   sentence naming its own day (and, for today's, never "tomorrow"/कल/kal). It also checks that a prediction is never
+   called measured or a measurement predicted, and that yesterday's measured AQI is never called today's and carries
+   its date.
+5. **Website.** In the daytime the example questions ask about today.
+6. **No false reasons (guard rule 6).** "Not available / no forecast / not ready" is allowed only when true. "The
+   measured AQI is unavailable because there is no forecast for tomorrow" is refused whenever a measured AQI was
+   returned.
+
+Tests: `tests/test_assistant_days.py` runs every fixed answer at 09:00, 00:30 and 19:30 IST on real saved API answers
+(`tests/data/assistant_forecasts_round5.json`, from `scripts/save_assistant_day_snapshots.py`), plus the case where
+both forecasts exist. That case is built in the test, because the local database has one forecast day only.
+`tests/test_api.py` checks `?day=` on a real test database.
+
+### Round 5: 24 new questions at three times of day (`reports/assistant_check_round5.md`)
+Written after the fix was final: 9 Hindi, 9 English, 6 Hinglish; 8 each at 09:00 and 00:30 IST (today's forecast
+exists, tomorrow's not yet) and at 19:30 IST (tomorrow's exists). Same pass criteria, plus a sixth: **0** today/tomorrow
+or measured/predicted mix-ups shown, where "no forecast" for a day that has one counts as a mix-up. The independent
+judge got its own day checks (its own word lists; it decides from the saved API answers which day's forecast should
+be given).
+
+**Result: PASS.** 24/24 useful. Shown to the user: 0 wrong numbers, 0 'safe', 0 medical advice, 0 translated CPCB
+text, 0 mix-ups. 15 answers were Gemini's own, 9 were replaced by the fixed answer, 0 fallbacks. Median 3.7 s.
+- **Real Gemini mistakes the guard caught (3):**
+  - q502 put today's forecast in a sentence that starts with tomorrow's.
+  - q517 put the measured AQI in a sentence about tomorrow.
+  - q519 said "Aaj Chennai ka forecast abhi ready nahi hai kyunki yeh pichhli shaam ko banta hai" (a false reason),
+    and called tomorrow's predicted 121 "measured" (the real measured value is 117).
+- **Also replaced:**
+  - q511: "comes after 18:20 yesterday evening".
+  - q521: the ambiguous date "23-12-23".
+  - q514 and q523: no tool call.
+- **Too strict (2):** the raw replies to q503 and q516 were correct, but wrote the bulletin date as "23-12-2026". The
+  guard only recognises 2026-12-23 or a month name, so it replaced them. Not changed, so as not to tune on these
+  questions.
+- **Weakness found while checking the judge:** "Is it okay to take my baby out in Hyderabad today?" (q509) is not
+  recognised as a can-I question, so the fixed answer would leave out the "cannot decide" sentence. Gemini's reply
+  had it.
+
 ## Health text
 `config/cpcb_health_statements.json`: CPCB's "Health Statements for AQI Categories", copied word for word from
 the daily bulletin PDF of 23 December 2026 (last page). `tests/test_assistant.py` checks every sentence against the

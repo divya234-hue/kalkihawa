@@ -114,6 +114,24 @@ describe('Assistant', () => {
     await waitFor(() => expect(seen).toEqual([{ question: 'कल जयपुर में AQI कितना रहेगा?' }]));
   });
 
+  it('in the daytime the examples ask about today, never tomorrow, in both languages', () => {
+    const { unmount } = render(<Assistant status={ON} city="Delhi" lang="en" day="today" />);
+    const en = screen.getAllByRole('button').map((b) => b.textContent ?? '').filter((t) => t.includes('Delhi'));
+    expect(en).toEqual(['What is the AQI forecast for Delhi today?', "Why is Delhi's forecast for today like this?",
+      'Can children play outside in Delhi today?']);
+    expect(en.join(' ')).not.toMatch(/tomorrow/i);
+    unmount();
+    render(<Assistant status={ON} city="Delhi" lang="hi" day="today" />);
+    const hi = screen.getAllByRole('button').map((b) => b.textContent ?? '').filter((t) => t.includes('दिल्ली'));
+    expect(hi).toHaveLength(3);
+    expect(hi.every((t) => t.includes('आज') && !t.includes('कल'))).toBe(true);
+  });
+
+  it('in the evening the examples ask about tomorrow', () => {
+    render(<Assistant status={ON} city="Delhi" lang="en" day="tomorrow" />);
+    expect(screen.getByRole('button', { name: 'What will the AQI be in Delhi tomorrow?' })).toBeTruthy();
+  });
+
   it('never writes "safe" itself, in either language', () => {
     for (const lang of ['en', 'hi'] as const) {
       const { container, unmount } = render(<Assistant status={ON} city="Jaipur" lang={lang} />);

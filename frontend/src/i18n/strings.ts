@@ -313,6 +313,14 @@ export const strings = {
     (city: string) => [`कल ${city} में AQI कितना रहेगा?`, `${city} का कल का अनुमान ऐसा क्यों है?`,
       `कल ${city} में बच्चों का बाहर खेलना ठीक है?`],
   ),
+  // in the daytime the current forecast is today's, so the examples ask about today (Hindi: pending review)
+  askExamplesToday: entry(
+    (city: string) => [`What is the AQI forecast for ${city} today?`, `Why is ${city}'s forecast for today like this?`,
+      `Can children play outside in ${city} today?`],
+    (city: string) => [`आज ${city} में AQI कितना रहेगा?`, `${city} का आज का अनुमान ऐसा क्यों है?`,
+      `आज ${city} में बच्चों का बाहर खेलना ठीक है?`],
+    'pending',
+  ),
   askCount: entry((n: number, max: number) => `${n} of ${max} characters`, (n: number, max: number) => `${max} में से ${n} अक्षर`),
   askLoading: entry('Getting an answer… This can take up to half a minute.', 'जवाब आ रहा है… इसमें आधा मिनट तक लग सकता है।'),
   askFromAi: entry((provider: string) => `Answer from the AI (${provider}), checked by code`,
