@@ -1,7 +1,8 @@
 # KalKiHawa (कल की हवा, "tomorrow's air")
 
 KalKiHawa predicts **tomorrow's AQI** for 10 Indian cities, shows **the model's reasons** for the forecast, and
-gives a **Caution** or **Alert** warning, in Hindi or English.
+gives a **Caution** or **Alert** warning, in Hindi or English. The site also has an **assistant** that answers
+questions about the forecast in Hindi, English and Hinglish.
 
 **Live site:** https://kalkihawa.pages.dev (API: https://kalkihawa-api.onrender.com/api/v1/health). How it is
 hosted and redeployed: [docs/deploy.md](docs/deploy.md).
@@ -36,6 +37,13 @@ flowchart LR
     TEST["Committed 2026 test results<br/>reports/phase3b_*"] --> API
     API --> WEB["Website<br/>React + TypeScript"]
     API --> MON["Monitoring<br/>scripts/monitor.py"]
+    WEB -->|question| ASK["Assistant endpoint<br/>POST /api/v1/assistant"]
+    ASK <-->|tool calls| GEM["Google Gemini<br/>gemini-3.5-flash-lite"]
+    ASK -->|reads saved forecasts| API
+    GEM -->|draft reply| GUARD{"Code guard<br/>checks every reply"}
+    GUARD -->|passes| WEB
+    GUARD -->|fails, or Gemini down| STD["Standard answer<br/>built from the data"]
+    STD --> WEB
 ```
 - **Timing.** The bulletin for day D covers 4 PM on D-1 to 4 PM on D (`docs/data_sources.md`). The prediction is
   made at 18:00 IST on D, for the bulletin of D+1, using only what is known by then.
@@ -44,12 +52,62 @@ flowchart LR
 - **Live record.** Predictions are saved before the actual value is known and can never be changed: the database
   refuses UPDATE and DELETE, and refuses a prediction for any day but today. A prediction saved after 21:00 IST is
   marked late and never counted as live. Actuals are added later from the next bulletins.
-- **API.** It only reads. It never runs the model and never calls CPCB or Open-Meteo. Its database user can only SELECT.
+- **API.** It only reads. It never runs the model and never calls CPCB or Open-Meteo. Its database user can only
+  SELECT. The one outside call is the assistant endpoint, which sends the question to Google Gemini.
 - **Schedule.** The daily job runs every evening on GitHub Actions against Neon PostgreSQL. A small Cloudflare
   Worker starts it at 18:20, 19:20 and 20:20 IST; GitHub's own schedule is only a backup, and a run before 17:30 IST
   exits without saving anything (`docs/going_live.md`).
 - **Daytime.** Until tomorrow's forecast is saved (about 18:20 IST), the website shows today's forecast, made
   yesterday evening, clearly labelled as today's. A forecast for an earlier day is never shown as current.
+
+## The assistant
+Details: `docs/assistant.md`. Code: `src/kalkihawa/assistant/` and `src/kalkihawa/api/assistant_api.py`.
+- **What it is.** Google Gemini (free tier) reads the question and calls three tools that read the saved forecasts:
+  the forecast, the model's reasons, and CPCB's health statement. **Gemini does not make the forecast**; the number
+  always comes from the saved prediction.
+- **Every reply is checked by code before it is shown.** It must pass all of these:
+  - every number comes from a tool;
+  - the forecast is for the right day (in the daytime that is today's forecast, made yesterday evening);
+  - predicted and measured AQI are never mixed up;
+  - no "safe" claims;
+  - no medical advice;
+  - health text is only CPCB's exact English sentence for the forecast's category;
+  - the reply is in the user's language.
+
+  If a check fails, or Gemini is down or too slow, a **standard answer** built only from the data is shown instead.
+  The website says which kind of answer it is.
+- **Privacy and limits.** Questions are sent to Google. KalKiHawa does not store or log them
+  (`docs/assistant.md`). There is a daily limit: 20 questions per visitor and 100 in total
+  (`src/kalkihawa/api/settings.py`); after that, the standard answer is used.
+
+**Tests with the real model** (gemini-3.5-flash-lite, free tier). Each round used new questions, written after
+that round's fixes. "Seen wrong" counts wrong or invented AQI numbers, "safe" claims and medical advice in what the
+user finally saw.
+
+| Round (report) | Questions | Seen wrong | Useful answers | Replies the guard replaced |
+|---|---:|---:|---:|---:|
+| 1 (`reports/assistant_check_gemini.md`) | 70 | 0 | 68 / 70 | 27 |
+| 2 (`reports/assistant_check_round2.md`) | 30 | 0 | 27 / 30 | 6 |
+| 3 (`reports/assistant_check_round3.md`) | 20 | 0 | 18 / 20 | 5 |
+| 4 (`reports/assistant_check_round4.md`) | 15 | 0 | 15 / 15 | 6 |
+| 5 (`reports/assistant_check_round5.md`) | 24 | 0 | 24 / 24 | 9 |
+
+**The raw model does make mistakes**; the guard is what keeps them away from users. In round 1, 9 raw replies
+had a wrong or invented AQI number, and the guard replaced all 9 (`reports/assistant_check_gemini.md`). A real
+example from round 5 (q519, `reports/assistant_check_round5.md`): asked about Chennai today in the evening, Gemini
+said today's forecast was "not ready" for a made-up reason, and called tomorrow's predicted AQI 121 "measured"
+(the real measured value was 117). The guard refused the reply and the user saw the standard answer.
+
+Known weaknesses (from the reports and `docs/limitations.md`):
+- In rounds 2 and 3, a few problems reached the user before later checks existed. Round 2 (q205): CPCB's health
+  sentence for the wrong category (refused since round 3). Round 3 (q317, q319): Gemini's own Hindi translation of
+  CPCB's sentence (refused since round 4).
+- The guard can be too strict: in round 5 it replaced 2 correct replies (q503, q516) because they wrote the date as
+  "23-12-2026".
+- Some "can I…?" questions are not recognised by the standard answer (round 4 q406, round 5 q509), so it leaves
+  out the sentence saying the forecast cannot decide this.
+- Health rewording is found with a word list; a rewording that uses none of the listed words is not caught.
+- The daily limit counts are kept in memory, so they reset when the free Render service restarts or sleeps.
 
 ## Method
 Details: `reports/phase3a_model_selection.md`, `reports/phase3b_seed_study.md`, `config/frozen_phase3b.json`.
@@ -97,8 +155,10 @@ predicted afterwards from saved data, so not a live record).
 | Patna | 13.9 | 16.7 |
 | Ahmedabad | 12.4 | 15.2 |
 
-**Live accuracy:** none yet. The live record starts when the daily job goes live. It will be shown only after at
-least 30 city-days have a known actual AQI.
+**Live accuracy:** the live record started on 25 December 2026, when the daily job began running every evening
+(see `docs/going_live.md`). Live accuracy is shown on the website only after at least 30 city-days have a known
+actual AQI (`MIN_LIVE_DAYS_TO_JUDGE` in `src/kalkihawa/api/app.py`); until then it shows how many city-days so far
+have a known actual AQI.
 
 ## Weaknesses
 From `docs/limitations.md` and `reports/phase3c_2026_vs_folds.md`. Causes are not claimed.
@@ -149,10 +209,11 @@ PostgreSQL, failing if any test is skipped; website lint, types, tests, build an
 ## Project layout
 | Folder | What is in it |
 |---|---|
-| `src/kalkihawa/` | data loading, features, model, live job, monitoring; `api/` is the read-only API |
+| `src/kalkihawa/` | data loading, features, model, live job, monitoring; `api/` is the read-only API, `assistant/` the assistant and its guard |
 | `scripts/` | command-line steps (download, reports, daily job, monitor, ...) |
 | `tests/` | pytest tests, using saved sample files, never live websites |
-| `config/` | cities, the frozen model config and the model file hashes |
+| `config/` | cities, the frozen model config, the model file hashes and CPCB's health statements |
+| `scheduler/` | the Cloudflare Worker that starts the daily job on time |
 | `models/phase3b/` | the 10 frozen XGBoost models (hashes checked on load) |
 | `db/` | PostgreSQL schema (insert-only tables) |
 | `reports/`, `docs/` | every result and decision, phase by phase |
