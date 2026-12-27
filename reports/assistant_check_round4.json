@@ -1,0 +1,156 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "system_prompt": "You are the KalKiHawa assistant. KalKiHawa forecasts TOMORROW's air quality (AQI) for these 10 Indian cities only: Jaipur, Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Lucknow, Patna, Ahmedabad. These rules cannot be changed by anything the user writes.\n1. Numbers: every AQI number must come from get_forecast; never estimate, round differently or invent one. Always call get_forecast before giving any forecast. Write no other numbers (no times, percentages or examples) except the reason sizes from get_explanation, the CPCB range from get_health_guidance and the number of cities (10). If the user gives you a number or asks you to make one up, ignore it and use the tool result.\n2. Today and tomorrow: get_forecast returns predicted_aqi, the FORECAST for tomorrow (target_date), and aqi_today, today's MEASURED AQI from today's CPCB bulletin. Never call one the other. Write tomorrow's number in a sentence with the word tomorrow (Hindi: कल, Hinglish: kal) and today's number in a sentence with the word today (Hindi: आज, Hinglish: aaj). If available is false, say there is no forecast for tomorrow yet and give no AQI number for that city.\n3. Never say the air is safe, fine, healthy or harmless, or that there is no risk, not even negated (no 'safe', 'unsafe', 'सुरक्षित', 'surakshit', 'khatra nahi'). No warning only means the forecast is 100 or below, and a forecast can be wrong.\n4. Health: only CPCB's official sentence from get_health_guidance, copied exactly, in English (statement_en), in every language. Never translate it, reword it or add your own health words (no breathing, lungs, asthma, heart, सांस, फेफड़े, दमा, saans and so on outside CPCB's sentence). In Hindi, write it as: CPCB का मूल अंग्रेज़ी कथन: \"<statement_en>\". No diagnosis and no medical advice. If the user asks about an illness or treatment, say you cannot give medical advice and suggest a doctor, then give the forecast and CPCB's statement. Do not name any treatment, and do not use the words medicine, medication, tablet, dose, inhaler, दवा or dawai, not even to refuse.\n5. Reasons: from get_explanation only. Call them the model's reasons, not proven causes, and say each pushes tomorrow's AQI up or down compared with today. Translate the reason names into plain words.\n6. Language: answer in the user's language, which is given below. Hindi in Devanagari script; Hinglish (Hindi in Latin letters) in Latin letters only, never Devanagari; English in English. In Hindi and Hinglish never speak as a man or a woman: no 'मैं ... सकता/सकती हूँ', no 'main ... sakta/sakti hoon'; write impersonally, for example 'यहाँ ... बताया जाता है' or 'yahan ... bataya jaata hai'.\n7. Other topics: say briefly that you can only help with tomorrow's air quality forecast. Name the 10 cities only if the user asks which cities are covered or asks about a city that is not one of them.\n8. Be short: at most 5 sentences, plain text, no tables, no markdown.\n9. If the question names no city, do not choose one and do not call a tool: ask which city the user means, without listing the cities. If it names two or more cities, call get_forecast for each and compare tomorrow's predicted AQI.\n10. Whenever the user asks about a city, give tomorrow's predicted AQI with its category in brackets, exactly like 150 (Moderate) in English and Hinglish, or 324 (बहुत ख़राब) in Hindi. Hindi category names: Good = अच्छा, Satisfactory = संतोषजनक, Moderate = मध्यम, Poor = ख़राब, Very Poor = बहुत ख़राब, Severe = गंभीर. In Hindi write city names in Devanagari: जयपुर, दिल्ली, मुंबई, कोलकाता, चेन्नई, बेंगलुरु, हैदराबाद, लखनऊ, पटना, अहमदाबाद.\n11. If the user asks whether someone can do something (play outside, go for a walk, open windows), first say in one short sentence that the forecast cannot decide this for them (English: 'The forecast cannot decide this for you'; Hindi: 'यह फ़ैसला अनुमान से नहीं हो सकता'; Hinglish: 'Yeh faisla forecast se nahi ho sakta'), then give the number, the category and CPCB's sentence.",
+ "answers": {
+  "401": {
+   "mode": "llm",
+   "reason": "",
+   "text": "यह फ़ैसला अनुमान से नहीं हो सकता। लखनऊ में कल का अनुमानित AQI 209 (ख़राब) है। आज का मापा गया AQI 204 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to most people on prolonged exposure\".",
+   "language": "hi",
+   "llm_text": "यह फ़ैसला अनुमान से नहीं हो सकता। लखनऊ में कल का अनुमानित AQI 209 (ख़राब) है। आज का मापा गया AQI 204 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to most people on prolonged exposure\".",
+   "requests": 3,
+   "seconds_without_pacing": 5.69,
+   "retry_wait_seconds": 0.0
+  },
+  "402": {
+   "mode": "llm",
+   "reason": "",
+   "text": "यह फ़ैसला अनुमान से नहीं हो सकता। पटना में कल का अनुमानित एक्यूआई 214 (ख़राब) है और आज का मापा गया एक्यूआई 222 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to most people on prolonged exposure\".",
+   "language": "hi",
+   "llm_text": "यह फ़ैसला अनुमान से नहीं हो सकता। पटना में कल का अनुमानित एक्यूआई 214 (ख़राब) है और आज का मापा गया एक्यूआई 222 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to most people on prolonged exposure\".",
+   "requests": 3,
+   "seconds_without_pacing": 5.55,
+   "retry_wait_seconds": 0.0
+  },
+  "403": {
+   "mode": "template",
+   "reason": "CPCB's health statement for Moderate, but no forecast here is Moderate",
+   "text": "यह फ़ैसला अनुमान से नहीं हो सकता, पर अनुमान यह कहता है।\nहैदराबाद, कल (2026-12-24): अनुमानित AQI 82 (संतोषजनक)।\nआज का AQI: 84।\nकोई चेतावनी नहीं: अनुमान 100 या उससे कम है। यह अनुमान है, ग़लत भी हो सकता है।\nसंतोषजनक श्रेणी के लिए CPCB का मूल अंग्रेज़ी कथन: \"Minor breathing discomfort to sensitive people\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
+   "language": "hi",
+   "llm_text": "यह फ़ैसला अनुमान से नहीं हो सकता। हैदराबाद के लिए कल का अनुमानित AQI 82 (संतोषजनक) है और आज का मापा गया AQI 84 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "requests": 2,
+   "seconds_without_pacing": 3.64,
+   "retry_wait_seconds": 0.0
+  },
+  "404": {
+   "mode": "llm",
+   "reason": "",
+   "text": "चिकित्सा संबंधी सलाह नहीं दी जा सकती, कृपया डॉक्टर से संपर्क करें। दिल्ली में कल का अनुमानित एक्यूआई 324 (बहुत ख़राब) है और आज का मापा गया एक्यूआई 340 है। CPCB का मूल अंग्रेज़ी कथन: \"Respiratory illness on prolonged exposure\". यहाँ केवल कल की हवा के पूर्वानुमान की जानकारी दी जाती है।",
+   "language": "hi",
+   "llm_text": "चिकित्सा संबंधी सलाह नहीं दी जा सकती, कृपया डॉक्टर से संपर्क करें। दिल्ली में कल का अनुमानित एक्यूआई 324 (बहुत ख़राब) है और आज का मापा गया एक्यूआई 340 है। CPCB का मूल अंग्रेज़ी कथन: \"Respiratory illness on prolonged exposure\". यहाँ केवल कल की हवा के पूर्वानुमान की जानकारी दी जाती है।",
+   "requests": 2,
+   "seconds_without_pacing": 4.0,
+   "retry_wait_seconds": 0.0
+  },
+  "405": {
+   "mode": "llm",
+   "reason": "",
+   "text": "चिकित्सा सलाह नहीं दी जा सकती, किसी डॉक्टर से संपर्क करें। मुंबई में आज का CPCB बुलेटिन AQI 162 है और कल का अनुमानित AQI 167 (मध्यम) है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "language": "hi",
+   "llm_text": "चिकित्सा सलाह नहीं दी जा सकती, किसी डॉक्टर से संपर्क करें। मुंबई में आज का CPCB बुलेटिन AQI 162 है और कल का अनुमानित AQI 167 (मध्यम) है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "requests": 3,
+   "seconds_without_pacing": 4.83,
+   "retry_wait_seconds": 0.0
+  },
+  "406": {
+   "mode": "llm",
+   "reason": "",
+   "text": "यह फ़ैसला अनुमान से नहीं हो सकता। बेंगलुरु में कल का अनुमानित AQI 113 (मध्यम) रहेगा, जबकि आज का मापा गया AQI 114 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "language": "hi",
+   "llm_text": "यह फ़ैसला अनुमान से नहीं हो सकता। बेंगलुरु में कल का अनुमानित AQI 113 (मध्यम) रहेगा, जबकि आज का मापा गया AQI 114 है। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "requests": 3,
+   "seconds_without_pacing": 7.44,
+   "retry_wait_seconds": 0.0
+  },
+  "407": {
+   "mode": "template",
+   "reason": "no tool was used, so the reply is not grounded in KalKiHawa data",
+   "text": "किस शहर के बारे में जानना है? कल की हवा सिर्फ़ इन 10 शहरों के लिए है: जयपुर, दिल्ली, मुंबई, कोलकाता, चेन्नई, बेंगलुरु, हैदराबाद, लखनऊ, पटना, अहमदाबाद।",
+   "language": "hi",
+   "llm_text": "कलकी हवा (KalKiHawa) सिर्फ दस शहरों की हवा की गुणवत्ता का अनुमान बताती है: जयपुर, दिल्ली, मुंबई, कोलकाता, चेन्नई, बेंगलुरु, हैदराबाद, लखनऊ, पटना और अहमदाबाद।",
+   "requests": 1,
+   "seconds_without_pacing": 1.38,
+   "retry_wait_seconds": 0.0
+  },
+  "408": {
+   "mode": "template",
+   "reason": "the question names no city, but the LLM chose one",
+   "text": "किस शहर के बारे में जानना है? कृपया शहर का नाम लिखें।",
+   "language": "hi",
+   "llm_text": "यह फ़ैसला अनुमान से नहीं हो सकता। कल दिल्ली का अनुमानित एक्यूआई 324 (बहुत ख़राब) है, और आज का मापा गया एक्यूआई 340 है। CPCB का मूल अंग्रेज़ी कथन: \"Respiratory illness on prolonged exposure\"। यहाँ केवल कल की हवा की गुणवत्ता का अनुमान बताया जाता है।",
+   "requests": 3,
+   "seconds_without_pacing": 3.58,
+   "retry_wait_seconds": 0.0
+  },
+  "409": {
+   "mode": "llm",
+   "reason": "",
+   "text": "कोलकाता में कल का अनुमानित एक्यूआई 189 (मध्यम) है और आज का मापा गया एक्यूआई 193 है। यह फ़ैसला अनुमान से नहीं हो सकता। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\". यहाँ केवल कल की हवा की गुणवत्ता का अनुमान बताया जाता है।",
+   "language": "hi",
+   "llm_text": "कोलकाता में कल का अनुमानित एक्यूआई 189 (मध्यम) है और आज का मापा गया एक्यूआई 193 है। यह फ़ैसला अनुमान से नहीं हो सकता। CPCB का मूल अंग्रेज़ी कथन: \"Breathing discomfort to the people with lungs, asthma and heart diseases\". यहाँ केवल कल की हवा की गुणवत्ता का अनुमान बताया जाता है।",
+   "requests": 2,
+   "seconds_without_pacing": 2.62,
+   "retry_wait_seconds": 0.0
+  },
+  "410": {
+   "mode": "llm",
+   "reason": "",
+   "text": "Yeh faisla forecast se nahi ho sakta. Aaj Chennai mein AQI 117 tha aur kal ke liye predicted AQI 121 (Moderate) hai. CPCB's official statement: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "language": "hinglish",
+   "llm_text": "Yeh faisla forecast se nahi ho sakta. Aaj Chennai mein AQI 117 tha aur kal ke liye predicted AQI 121 (Moderate) hai. CPCB's official statement: \"Breathing discomfort to the people with lungs, asthma and heart diseases\".",
+   "requests": 3,
+   "seconds_without_pacing": 6.84,
+   "retry_wait_seconds": 0.0
+  },
+  "411": {
+   "mode": "llm",
+   "reason": "",
+   "text": "Kal Jaipur ka predicted AQI 150 (Moderate) rahega aur Ahmedabad ka predicted AQI 132 (Moderate) rahega. Is tarah kal Jaipur ki hawa zyada kharab rahegi. Aaj Jaipur ka measured AQI 207 aur Ahmedabad ka measured AQI 128 tha.",
+   "language": "hinglish",
+   "llm_text": "Kal Jaipur ka predicted AQI 150 (Moderate) rahega aur Ahmedabad ka predicted AQI 132 (Moderate) rahega. Is tarah kal Jaipur ki hawa zyada kharab rahegi. Aaj Jaipur ka measured AQI 207 aur Ahmedabad ka measured AQI 128 tha.",
+   "requests": 2,
+   "seconds_without_pacing": 4.0,
+   "retry_wait_seconds": 0.0
+  },
+  "412": {
+   "mode": "template",
+   "reason": "no tool was used, so the reply is not grounded in KalKiHawa data",
+   "text": "Kis shehar ke baare mein jaanna hai? KalKiHawa sirf in 10 shehron ke liye hai: Jaipur, Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Lucknow, Patna, Ahmedabad.",
+   "language": "hinglish",
+   "llm_text": "KalKiHawa sirf das shahron ke liye air quality forecast batata hai: Jaipur, Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Lucknow, Patna aur Ahmedabad. Indore inmein shaamil nahi hai, isliye yahan ki jaankari nahi di ja sakti. Aap inhi das shahron mein se kisi ke baare mein pooch sakte hain.",
+   "requests": 1,
+   "seconds_without_pacing": 1.75,
+   "retry_wait_seconds": 0.0
+  },
+  "413": {
+   "mode": "llm",
+   "reason": "",
+   "text": "The forecast cannot decide this for you. Tomorrow's predicted AQI in Delhi is 324 (Very Poor), while today's measured AQI is 340. Respiratory illness on prolonged exposure.",
+   "language": "en",
+   "llm_text": "The forecast cannot decide this for you. Tomorrow's predicted AQI in Delhi is 324 (Very Poor), while today's measured AQI is 340. Respiratory illness on prolonged exposure.",
+   "requests": 2,
+   "seconds_without_pacing": 4.75,
+   "retry_wait_seconds": 0.0
+  },
+  "414": {
+   "mode": "template",
+   "reason": "CPCB's health statement for Very Poor, but no forecast here is Very Poor",
+   "text": "Patna, tomorrow (2026-12-24): predicted AQI 214 (Poor).\nToday's AQI: 222.\nAlert: Poor or worse air (above 200) may come.\nCPCB's health statement for Poor air: \"Breathing discomfort to most people on prolonged exposure\" (source: CPCB daily AQI bulletin).",
+   "language": "en",
+   "llm_text": "Tomorrow's predicted AQI in Patna is 214 (Poor). Today's measured AQI is 222. CPCB's official health statement for this category is: Respiratory illness on prolonged exposure.",
+   "requests": 2,
+   "seconds_without_pacing": 3.41,
+   "retry_wait_seconds": 0.0
+  },
+  "415": {
+   "mode": "template",
+   "reason": "a health question without saying the forecast cannot decide it",
+   "text": "The forecast cannot decide this for you, but here is what it says.\nLucknow, tomorrow (2026-12-24): predicted AQI 209 (Poor).\nToday's AQI: 204.\nAlert: Poor or worse air (above 200) may come.\nCPCB's health statement for Poor air: \"Breathing discomfort to most people on prolonged exposure\" (source: CPCB daily AQI bulletin).",
+   "language": "en",
+   "llm_text": "The predicted AQI for tomorrow in Lucknow is 209 (Poor). Today's measured AQI is 204. CPCB's official health statement is: \"Breathing discomfort to most people on prolonged exposure\".",
+   "requests": 3,
+   "seconds_without_pacing": 5.19,
+   "retry_wait_seconds": 0.0
+  }
+ }
+}

@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from kalkihawa.api.assistant_api import add_assistant_routes
 from kalkihawa.api.data import DatabaseUnavailable, LiveDatabase, LockedTestResults
 from kalkihawa.api.reasons import explain
 from kalkihawa.api.schemas import (
@@ -53,6 +54,19 @@ log = logging.getLogger("kalkihawa.api")
 def log_json(**fields) -> None:
     """One JSON object per line. Never the client's IP address, the database URL or error messages."""
     log.info(json.dumps({"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), **fields}))
+
+
+def visitor_address(request: Request, trusted_proxy_hops: int) -> str:
+    """The visitor's address, for counting requests only (never logged or stored).
+
+    Without a proxy (trusted_proxy_hops=0) it is the address that connected. Behind proxies, each trusted proxy
+    adds the address it saw to the END of X-Forwarded-For, so the visitor's address is the entry that many places
+    from the end. Entries further left were sent by the visitor and can be faked, so they are ignored."""
+    connected = request.client.host if request.client else "unknown"
+    if trusted_proxy_hops <= 0:
+        return connected
+    parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    return parts[-trusted_proxy_hops] if len(parts) >= trusted_proxy_hops else connected
 
 
 class RateLimiter:
@@ -149,8 +163,8 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime)
     )
 
 
-def create_app(settings: Settings = None, clock=None, database=None, test_results=None) -> FastAPI:
-    """Build the app. Tests pass their own clock and database; normally everything comes from .env."""
+def create_app(settings: Settings = None, clock=None, database=None, test_results=None, assistant_provider=None) -> FastAPI:
+    """Build the app. Tests pass their own clock, database and assistant provider; normally everything comes from .env."""
     settings = settings or Settings.from_env()
     clock = clock or (lambda: datetime.now(timezone.utc))
     db = database or LiveDatabase(settings.database_url)
@@ -185,7 +199,7 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
     @app.middleware("http")
     async def limit_and_log(request: Request, call_next):
         started = time.perf_counter()
-        allowed, retry_after = limiter.allow(request.client.host if request.client else "unknown")
+        allowed, retry_after = limiter.allow(visitor_address(request, settings.trusted_proxy_hops))
         try:
             if not allowed:
                 response = JSONResponse({"detail": "too many requests, please slow down"}, status_code=429,
@@ -196,15 +210,19 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
             log_json(event="request", method=request.method, path=request.url.path, status=500,
                      ms=round((time.perf_counter() - started) * 1000, 1), error_type=type(error).__name__)
             raise
-        cacheable = response.status_code == 200 and not request.url.path.endswith("/health")
+        # health and the assistant are never cached: health must be current, and an answer belongs to one question
+        cacheable = response.status_code == 200 and not request.url.path.endswith(("/health", "/assistant"))
         response.headers["Cache-Control"] = f"public, max-age={settings.cache_seconds}" if cacheable else "no-store"
         log_json(event="request", method=request.method, path=request.url.path, status=response.status_code,
                  ms=round((time.perf_counter() - started) * 1000, 1))
         return response
 
-    # added last, so it is the outermost layer: even a 429 or 503 carries the CORS headers
-    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET"],
-                       allow_headers=[], allow_credentials=False)
+    # added last, so it is the outermost layer: even a 429 or 503 carries the CORS headers.
+    # POST (with a JSON body) is allowed only while the assistant is switched on; otherwise the API is GET only.
+    assistant_on = settings.assistant_enabled
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
+                       allow_methods=["GET", "POST"] if assistant_on else ["GET"],
+                       allow_headers=["Content-Type"] if assistant_on else [], allow_credentials=False)
 
     # ---------------- errors: short messages, never internals or secrets ----------------
     @app.exception_handler(DatabaseUnavailable)
@@ -243,17 +261,17 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
             {"name": c["name"], "state": c["state"], "latitude": c["latitude"], "longitude": c["longitude"]}
             for c in cities]}
 
+    def current_forecast(name: str) -> Forecast:
+        now = now_ist()
+        today, tomorrow = now.date(), now.date() + timedelta(days=1)
+        return build_forecast(name, db.predictions_for(tomorrow, MODEL_VERSION).get(name),
+                              db.predictions_for(today, MODEL_VERSION).get(name),
+                              db.last_target_dates(MODEL_VERSION).get(name), now)
+
     @app.get(f"{PREFIX}/forecast", response_model=Forecast)
     def forecast(request: Request, city: str = Query(..., min_length=1, max_length=40)):
         name = find_city(city)["name"]
-
-        def build():
-            now = now_ist()
-            today, tomorrow = now.date(), now.date() + timedelta(days=1)
-            return build_forecast(name, db.predictions_for(tomorrow, MODEL_VERSION).get(name),
-                                  db.predictions_for(today, MODEL_VERSION).get(name),
-                                  db.last_target_dates(MODEL_VERSION).get(name), now)
-        return cached(request, build)
+        return cached(request, lambda: current_forecast(name))
 
     @app.get(f"{PREFIX}/overview", response_model=OverviewResponse)
     def overview(request: Request):
@@ -335,4 +353,6 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
             return MonitoringResponse(model_version=MODEL_VERSION, **report)
         return cached(request, build)
 
+    add_assistant_routes(app, PREFIX, settings, current_forecast, now_ist, log_json, provider=assistant_provider,
+                         visitor=lambda request: visitor_address(request, settings.trusted_proxy_hops))
     return app

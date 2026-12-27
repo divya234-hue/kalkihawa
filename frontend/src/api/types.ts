@@ -11,3 +11,5 @@ export type HistoryResponse = Schemas['HistoryResponse'];
 export type PerformanceResponse = Schemas['PerformanceResponse'];
 export type HealthResponse = Schemas['HealthResponse'];
 export type Reason = Schemas['Reason'];
+export type AssistantStatus = Schemas['AssistantStatus'];
+export type AssistantAnswer = Schemas['AssistantAnswer'];

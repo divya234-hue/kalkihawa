@@ -32,6 +32,18 @@
   unicode-range: U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09;
 }
 
+/* The assistant's answers: AI text can contain ANY Hindi word, so they use a font with every Devanagari letter and
+   every joined form (made by scripts/subset-font.mjs). The browser downloads it only when such an answer is shown. */
+@font-face {
+  font-family: 'Anek Devanagari Answers';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  src: url(./fonts/generated/anek-devanagari-answers.woff2) format('woff2-variations');
+  unicode-range: U+0900-097F,U+200C-200D,U+25CC;
+}
+
 @theme {
   --font-sans: 'Anek Devanagari Variable', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
@@ -469,3 +481,23 @@ tbody th { font-weight: 600; }
   .hero:has(.hero-kicker) .hero-warning-detail, .hero:has(.hero-kicker) .hero-today { font-size: 1rem; line-height: 1.4; }
   .hero:has(.hero-kicker) .hero-today { margin-top: 0.75rem; }
 }
+
+/* ---------------- "Ask about the forecast" (only when the assistant is on) ---------------- */
+.ask { max-width: 44rem; }
+.ask-form { margin-top: 1.5rem; }
+.ask-label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.ask-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.ask-input { flex: 1 1 14rem; min-width: 0; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--text-soft); border-radius: 4px; padding: 0.6rem 0.75rem; }
+.ask-button { font: inherit; font-weight: 700; color: var(--surface); background: var(--text); border: 0;
+  border-radius: 4px; padding: 0.6rem 1.25rem; cursor: pointer; }
+.ask-button:disabled, .ask-examples .text-button:disabled { opacity: 0.55; cursor: wait; }
+.ask-count { margin: 0.35rem 0 0; font-size: 0.875rem; }
+.ask-examples-label { margin: 1.5rem 0 0.4rem; }
+.ask-examples { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.45rem; }
+.ask-examples .text-button { text-align: left; font-weight: 500; }
+.ask-result { margin-top: 1.75rem; }
+.ask-answer { border-left: 3px solid var(--text-soft); padding-left: 1rem; }
+.ask-source { font-weight: 700; margin: 0.5rem 0 0.25rem; }
+.ask-asked, .ask-why { margin: 0; font-size: 0.9375rem; }
+.ask-text { white-space: pre-line; margin: 0.75rem 0 0; font-family: 'Anek Devanagari Answers', var(--font-sans); }

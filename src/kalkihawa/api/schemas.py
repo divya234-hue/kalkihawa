@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 Direction = Literal["up", "down", "none"]
 WarningLevel = Literal["none", "Caution", "Alert"]
@@ -203,3 +203,38 @@ class MonitoringResponse(BaseModel):
     job_runs: int
     warnings: list[str]
     note: str
+
+
+# ---------------- the assistant (switched off unless ASSISTANT_ENABLED is set) ----------------
+ASSISTANT_MAX_QUESTION_CHARS = 300
+
+
+class AssistantStatus(BaseModel):
+    enabled: bool
+    max_question_chars: int
+    # counts since the API last started (Render restarts it often), so the per-visitor limit can be checked
+    visitors_today: int
+    questions_today: int
+    provider: Optional[str]          # who writes the AI answers ("Google Gemini"), None while switched off
+    note: str
+
+
+class AssistantQuestion(BaseModel):
+    question: str = Field(min_length=1, max_length=ASSISTANT_MAX_QUESTION_CHARS)
+
+    @field_validator("question")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("the question is empty")
+        return value.strip()
+
+
+class AssistantAnswer(BaseModel):
+    answer: str
+    source: Literal["ai", "standard"]   # ai: the LLM's own reply, checked by the guard; standard: the fixed answer
+    # why a standard answer: guard = the LLM's reply failed a check; llm_failed = the LLM (or the data) was not
+    # available; limit = a daily question limit was reached
+    why: Literal["ai", "guard", "llm_failed", "limit"]
+    language: Literal["en", "hi", "hinglish"]
+    provider: Optional[str]

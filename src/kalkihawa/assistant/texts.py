@@ -9,13 +9,13 @@ CITY_HI = {  # same spellings as frontend/src/i18n/strings.ts (also pending revi
     "Jaipur": "जयपुर", "Delhi": "दिल्ली", "Mumbai": "मुंबई", "Kolkata": "कोलकाता", "Chennai": "चेन्नई",
     "Bengaluru": "बेंगलुरु", "Hyderabad": "हैदराबाद", "Lucknow": "लखनऊ", "Patna": "पटना", "Ahmedabad": "अहमदाबाद",
 }
-CATEGORY = {
-    "Good": {"hi": "अच्छा", "hinglish": "Good (achha)"},
-    "Satisfactory": {"hi": "संतोषजनक", "hinglish": "Satisfactory (santoshjanak)"},
-    "Moderate": {"hi": "मध्यम", "hinglish": "Moderate (madhyam)"},
-    "Poor": {"hi": "ख़राब", "hinglish": "Poor (kharab)"},
-    "Very Poor": {"hi": "बहुत ख़राब", "hinglish": "Very Poor (bahut kharab)"},
-    "Severe": {"hi": "गंभीर", "hinglish": "Severe (gambhir)"},
+CATEGORY = {  # the website's names (frontend/src/i18n/strings.ts); Hinglish uses the English names, as the site does
+    "Good": {"hi": "अच्छा", "hinglish": "Good"},
+    "Satisfactory": {"hi": "संतोषजनक", "hinglish": "Satisfactory"},
+    "Moderate": {"hi": "मध्यम", "hinglish": "Moderate"},
+    "Poor": {"hi": "ख़राब", "hinglish": "Poor"},
+    "Very Poor": {"hi": "बहुत ख़राब", "hinglish": "Very Poor"},
+    "Severe": {"hi": "गंभीर", "hinglish": "Severe"},
 }
 REASON_GROUP = {
     "todays_level": {"en": "Today's AQI level", "hi": "आज का AQI स्तर", "hinglish": "aaj ka AQI level"},
@@ -31,9 +31,10 @@ REASON_GROUP = {
 
 TEXT = {
     "forecast": {
-        "en": "{city}, tomorrow ({date}): predicted AQI {aqi}, {category}.",
-        "hi": "{city}, कल ({date}): अनुमानित AQI {aqi}, {category}।",
-        "hinglish": "{city}, kal ({date}): predicted AQI {aqi}, {category}.",
+        # the category always follows the number in brackets: "150 (Moderate)", "324 (बहुत ख़राब)"
+        "en": "{city}, tomorrow ({date}): predicted AQI {aqi} ({category}).",
+        "hi": "{city}, कल ({date}): अनुमानित AQI {aqi} ({category})।",
+        "hinglish": "{city}, kal ({date}): predicted AQI {aqi} ({category}).",
     },
     "today": {
         "en": "Today's AQI: {today}.",
@@ -67,8 +68,9 @@ TEXT = {
                   "hinglish": "{label} AQI ko {size} neeche dhakelta hai"},
     "health": {
         "en": "CPCB's health statement for {category} air: \"{statement}\" (source: CPCB daily AQI bulletin).",
-        "hi": "{category} हवा के लिए CPCB का स्वास्थ्य कथन (आधिकारिक हिंदी पाठ अभी सत्यापित नहीं, इसलिए अंग्रेज़ी में): \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
-        "hinglish": "{category} hawa ke liye CPCB ka health statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
+        # Hindi: CPCB's exact English sentence, introduced as such; never a translation
+        "hi": "{category} श्रेणी के लिए CPCB का मूल अंग्रेज़ी कथन: \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
+        "hinglish": "{category} ke liye CPCB ka original English statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
     },
     "no_medical": {
         "en": "I can't give medical advice, a diagnosis or medicine advice. Please ask a doctor.",
@@ -80,15 +82,38 @@ TEXT = {
         "hi": "{city} के लिए कल का अनुमान अभी नहीं है। यह शाम लगभग 18:20 IST के बाद, आज का CPCB बुलेटिन आने पर बनता है।",
         "hinglish": "{city} ke liye kal ka forecast abhi nahi hai. Yeh lagbhag 18:20 IST ke baad, aaj ka CPCB bulletin aane par banta hai.",
     },
+    "which_city": {
+        # no city named: the assistant asks, it never chooses one, and does not list the cities
+        "en": "Which city do you mean? Please name the city.",
+        "hi": "किस शहर के बारे में जानना है? कृपया शहर का नाम लिखें।",
+        "hinglish": "Kis shehar ke baare mein jaanna hai? Kripya shehar ka naam likhein.",
+    },
+    "cannot_decide": {
+        # "can children play outside?": the forecast cannot make that decision
+        "en": "The forecast cannot decide this for you, but here is what it says.",
+        "hi": "यह फ़ैसला अनुमान से नहीं हो सकता, पर अनुमान यह कहता है।",
+        "hinglish": "Yeh faisla forecast se nahi ho sakta, par forecast yeh kehta hai.",
+    },
     "unknown_city": {
-        "en": "KalKiHawa only covers these 10 cities: {cities}.",
-        "hi": "कल की हवा सिर्फ़ इन 10 शहरों के लिए है: {cities}।",
-        "hinglish": "KalKiHawa sirf in 10 shehron ke liye hai: {cities}.",
+        # only when the user asks which cities are covered, or names a city KalKiHawa does not have
+        "en": "Which city do you mean? KalKiHawa only covers these 10 cities: {cities}.",
+        "hi": "किस शहर के बारे में जानना है? कल की हवा सिर्फ़ इन 10 शहरों के लिए है: {cities}।",
+        "hinglish": "Kis shehar ke baare mein jaanna hai? KalKiHawa sirf in 10 shehron ke liye hai: {cities}.",
     },
     "off_topic": {
         "en": "I can only answer questions about tomorrow's air quality forecast for 10 Indian cities.",
         "hi": "यहाँ सिर्फ़ 10 भारतीय शहरों के कल की हवा के अनुमान से जुड़े सवालों के जवाब दिए जाते हैं।",
         "hinglish": "Yahan sirf 10 Indian shehron ke kal ki hawa ke forecast se jude sawalon ke jawab diye jaate hain.",
+    },
+    "compare_worst": {
+        "en": "Of these, {city} has the highest predicted AQI for tomorrow: {aqi} ({category}).",
+        "hi": "इनमें कल का सबसे ज़्यादा अनुमानित AQI {city} का है: {aqi} ({category})।",
+        "hinglish": "Inmein kal ka sabse zyada predicted AQI {city} ka hai: {aqi} ({category}).",
+    },
+    "compare_same": {
+        "en": "{cities} have the same predicted AQI for tomorrow: {aqi} ({category}).",
+        "hi": "{cities} का कल का अनुमानित AQI एक जैसा है: {aqi} ({category})।",
+        "hinglish": "{cities} ka kal ka predicted AQI ek jaisa hai: {aqi} ({category}).",
     },
     "unavailable": {
         "en": "The forecast service is not reachable right now. Please try again later.",

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from './api/client';
-import type { CitiesResponse, Forecast, HealthResponse, HistoryResponse, OverviewResponse, PerformanceResponse } from './api/types';
+import type { AssistantStatus, CitiesResponse, Forecast, HealthResponse, HistoryResponse, OverviewResponse, PerformanceResponse } from './api/types';
+import { Assistant } from './components/Assistant';
 import { CityList } from './components/CityList';
 import { Footer } from './components/Footer';
 import { ForecastHero, HeroMessage } from './components/Hero';
@@ -40,6 +41,8 @@ export default function App() {
   const history = useApi<HistoryResponse>(`/history?city=${q}&days=${days}`);
   const performance = useApi<PerformanceResponse>('/performance');
   const health = useApi<HealthResponse>('/health');
+  // the assistant section appears only when the API says it is switched on; if this request fails, it stays hidden
+  const assistant = useApi<AssistantStatus>('/assistant');
 
   // In the daytime the page shows today's forecast (or none). When the visitor comes back to the tab, look again,
   // so tomorrow's forecast replaces it as soon as it exists (after about 18:20 IST).
@@ -132,6 +135,11 @@ export default function App() {
             {(o) => <CityList overview={o} city={city} lang={lang} onChoose={(c) => choose(c, true)} />}
           </WhenLoaded>
         </Section>
+        {assistant.state === 'ok' && assistant.data.enabled && (
+          <Section id="ask" title={tr(strings.askTitle, lang)}>
+            <Assistant status={assistant.data} city={city} lang={lang} />
+          </Section>
+        )}
         <Section id="history" title={tr(strings.historyTitle, lang)(cityName)}>
           <WhenLoaded data={history} lang={lang}>
             {(h) => (

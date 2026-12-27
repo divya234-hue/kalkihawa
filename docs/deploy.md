@@ -85,6 +85,41 @@ cd ..
 show "Today's forecast, made yesterday evening"; after the evening run, tomorrow's forecast. In the browser's
 developer tools (*Network*), the requests go to `kalkihawa-api.onrender.com`.
 
+## Switch the assistant on and off (Render)
+Set these in the Render dashboard: the `kalkihawa-api` service → *Environment* → *Environment Variables*. Saving
+restarts the service. No value below is a secret except `LLM_API_KEY`. Type that one only into Render's form,
+never into a file you commit or a chat.
+
+| Setting name | Value to switch ON | Notes |
+|---|---|---|
+| `ASSISTANT_ENABLED` | `true` | The only on/off switch. Anything else, or not set, means off. |
+| `LLM_API_KEY` | your Gemini key (secret) | Needed only when on. Without it the assistant gives standard answers only. |
+| `ASSISTANT_MODEL` | `gemini-3.5-flash-lite` | Optional; this is the default. |
+| `ASSISTANT_PER_VISITOR_PER_DAY` | `20` | Optional; this is the default. |
+| `ASSISTANT_TOTAL_PER_DAY` | `100` | Optional; this is the default. |
+| `TRUSTED_PROXY_HOPS` | `1` | How many proxies sit in front of the API. On Render it is 1 (Render's own proxy). Without it every visitor counts as one. |
+| `CORS_ORIGINS` | `https://kalkihawa.pages.dev` | Already set. Must stay the website's exact address. |
+
+**To switch it off:** set `ASSISTANT_ENABLED` to `false` (or delete it) and save. The website then hides the
+"Ask about the forecast" section and the rest of the page works as before. `LLM_API_KEY` can stay or be deleted.
+
+**Check after switching on** (PowerShell):
+```powershell
+curl.exe -s "https://kalkihawa-api.onrender.com/api/v1/assistant"
+```
+`"enabled":true` means it is on. Ask one question on the website from your phone (mobile data) and one from a laptop
+(home Wi-Fi), then call it again: `visitors_today` should be 2. If it shows 1, check `TRUSTED_PROXY_HOPS`.
+
+**How the visitor count works.** The API takes the visitor's address from the last `TRUSTED_PROXY_HOPS` entry of
+the `X-Forwarded-For` header, which Render's proxy adds. A visitor who sends a fake header can add entries only to
+the start, so the fake part is ignored. Uvicorn's own proxy-header handling is turned off in the `Dockerfile`
+(`--no-proxy-headers`), so this one rule decides the address.
+
+**Counts reset when Render restarts.** The daily counts are kept only in memory. A redeploy, a settings change, or
+the free service going to sleep after 15 minutes without visitors starts them again from 0. So on a quiet day a
+visitor can ask more than 20 questions, and the total can pass 100. Google's free-tier limit still applies: when
+Gemini refuses, the visitor gets the standard answer.
+
 ## Sources (official pages)
 - Render: [Do Render apps sleep or have cold starts?](https://render.com/articles/do-render-apps-sleep-or-have-cold-starts),
   [Render FAQ](https://render.com/docs/faq), [Free instance types](https://render.com/blog/free-tier),

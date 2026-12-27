@@ -171,3 +171,32 @@ describe('App', () => {
     expect(heroNumber()).toBeNull();
   });
 });
+
+describe('App with the assistant', () => {
+  const withAssistant = (status: unknown): Answer => (url) =>
+    url.pathname === '/api/v1/assistant' ? status : realApi(url);
+
+  it('shows "Ask about the forecast" only when the API says the assistant is on', async () => {
+    serve(withAssistant({ enabled: true, max_question_chars: 300, visitors_today: 0, questions_today: 0, provider: 'Google Gemini', note: 'on' }));
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Ask about the forecast' })).toBeInTheDocument();
+    await waitFor(() => expect(heroNumber()).toHaveTextContent('150'));
+  });
+
+  it('hides it when the assistant is off, and the rest of the page is unchanged', async () => {
+    serve(withAssistant({ enabled: false, max_question_chars: 300, visitors_today: 0, questions_today: 0, provider: null, note: 'off' }));
+    render(<App />);
+    await waitFor(() => expect(heroNumber()).toHaveTextContent('150'));
+    await screen.findByRole('heading', { name: 'How good is it?' });
+    expect(screen.queryByRole('heading', { name: 'Ask about the forecast' })).not.toBeInTheDocument();
+  });
+
+  it('hides it when the assistant request fails, and the rest of the page still works', async () => {
+    serve((url) => (url.pathname === '/api/v1/assistant' ? NOT_FOUND : realApi(url)));
+    render(<App />);
+    await waitFor(() => expect(heroNumber()).toHaveTextContent('150'));
+    await screen.findByRole('heading', { name: 'How good is it?' });
+    expect(screen.queryByRole('heading', { name: 'Ask about the forecast' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
+  });
+});

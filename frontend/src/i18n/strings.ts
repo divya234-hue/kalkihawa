@@ -294,6 +294,39 @@ export const strings = {
     Patna: entry('Patna', 'पटना'),
     Ahmedabad: entry('Ahmedabad', 'अहमदाबाद'),
   } as Record<string, Entry<string>>,
+  // ---- "Ask about the forecast" (the assistant; shown only when the API says it is switched on) ----
+  askTitle: entry('Ask about the forecast', 'अनुमान के बारे में पूछें'),
+  askIntro: entry(
+    (provider: string) => `Answers are written by ${provider}, an AI service, and checked by code before they are shown. `
+      + 'Your question is sent to Google, so do not type personal information such as your name, phone number or health details. '
+      + 'This is not medical advice.',
+    (provider: string) => `जवाब ${provider} नाम की AI सेवा लिखती है, और दिखाने से पहले कोड उन्हें जाँचता है। `
+      + 'आपका सवाल Google को भेजा जाता है, इसलिए अपना नाम, फ़ोन नंबर या सेहत से जुड़ी निजी जानकारी न लिखें। '
+      + 'यह डॉक्टरी सलाह नहीं है।',
+  ),
+  askLabel: entry('Your question', 'आपका सवाल'),
+  askButton: entry('Ask', 'पूछें'),
+  askExamplesLabel: entry('Or try one of these:', 'या इनमें से कोई पूछें:'),
+  askExamples: entry(
+    (city: string) => [`What will the AQI be in ${city} tomorrow?`, `Why is ${city}'s forecast like this?`,
+      `Should children play outside in ${city} tomorrow?`],
+    (city: string) => [`कल ${city} में AQI कितना रहेगा?`, `${city} का कल का अनुमान ऐसा क्यों है?`,
+      `कल ${city} में बच्चों का बाहर खेलना ठीक है?`],
+  ),
+  askCount: entry((n: number, max: number) => `${n} of ${max} characters`, (n: number, max: number) => `${max} में से ${n} अक्षर`),
+  askLoading: entry('Getting an answer… This can take up to half a minute.', 'जवाब आ रहा है… इसमें आधा मिनट तक लग सकता है।'),
+  askFromAi: entry((provider: string) => `Answer from the AI (${provider}), checked by code`,
+    (provider: string) => `AI (${provider}) का जवाब, कोड से जाँचा हुआ`),
+  askStandard: entry('Standard answer, built from the forecast data', 'तय जवाब, अनुमान के आँकड़ों से बना'),
+  askWhyGuard: entry("The AI's reply did not pass the checks, so it is not shown.", 'AI का जवाब जाँच में पास नहीं हुआ, इसलिए वह नहीं दिखाया गया।'),
+  askWhyFailed: entry('The AI could not answer just now.', 'AI से अभी जवाब नहीं मिल पाया।'),
+  askWhyLimit: entry("Today's question limit has been reached, so the AI is not used.",
+    'आज के सवालों की सीमा पूरी हो गई है, इसलिए AI का इस्तेमाल नहीं हुआ।'),
+  askQuestionWas: entry('You asked:', 'आपका सवाल:'),
+  askErrorTooMany: entry('Too many questions at once. Please wait a minute and ask again.', 'एक साथ बहुत सवाल हो गए। एक मिनट रुककर फिर पूछें।'),
+  askErrorBad: entry('Please type a question first.', 'पहले एक सवाल लिखें।'),
+  askErrorOff: entry('The assistant has just been switched off.', 'यह सुविधा अभी बंद कर दी गई है।'),
+  askError: entry('No answer could be loaded. Please try again.', 'जवाब नहीं मिल सका। कृपया फिर से कोशिश करें।'),
   // Dates are built from these names (not from the browser), so every Hindi letter is in the font subset
   // and the spelling is the same in every browser.
   weekdays: entry(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],

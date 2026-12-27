@@ -35,7 +35,8 @@ class Provider:
     {"role": "tool", "name": tool name, "id": call id, "content": result dict}       one tool result
     """
 
-    def reply(self, messages: list, tools: list) -> ProviderReply:  # pragma: no cover - interface only
+    def reply(self, messages: list, tools: list, force_tool: bool = False) -> ProviderReply:  # pragma: no cover
+        """force_tool: the LLM must answer with a tool call this turn (not with text)."""
         raise NotImplementedError
 
 
@@ -46,9 +47,11 @@ class FakeProvider(Provider):
     def __init__(self, script: list):
         self._script = list(script)
         self.seen = []
+        self.forced = []
 
-    def reply(self, messages: list, tools: list) -> ProviderReply:
+    def reply(self, messages: list, tools: list, force_tool: bool = False) -> ProviderReply:
         self.seen.append([dict(m) for m in messages])
+        self.forced.append(force_tool)
         if not self._script:
             raise ProviderError("fake provider has no more replies")
         step = self._script.pop(0)
@@ -61,5 +64,5 @@ class NoProvider(Provider):
     """Used while the assistant is switched off or no provider is chosen: every call fails, so the assistant
     always uses its own fixed answers."""
 
-    def reply(self, messages: list, tools: list) -> ProviderReply:
+    def reply(self, messages: list, tools: list, force_tool: bool = False) -> ProviderReply:
         raise ProviderError("no LLM provider configured")

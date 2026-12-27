@@ -59,41 +59,56 @@ for (const wght of WEIGHTS) {
   }
 }
 
-// ---- 3. subset to exactly those glyphs (HarfBuzz's subsetter, the same one subset-font uses) ----
+// ---- 3. subset (HarfBuzz's subsetter, the same one subset-font uses) ----
 const { instance } = await WebAssembly.instantiate(readFileSync(require.resolve('harfbuzzjs/dist/harfbuzz-subset.wasm')));
 const w = instance.exports;
 w._initialize();
 const heap = () => new Uint8Array(w.memory.buffer);
 
-const fontPtr = w.malloc(fullTtf.byteLength);
-heap().set(new Uint8Array(fullTtf), fontPtr);
-const blob = w.hb_blob_create(fontPtr, fullTtf.byteLength, 2 /* writable */, 0, 0);
-const face = w.hb_face_create(blob, 0);
-w.hb_blob_destroy(blob);
-const input = w.hb_subset_input_create_or_fail();
-const features = w.hb_subset_input_set(input, 6 /* layout feature tags */);
-w.hb_set_clear(features);
-w.hb_set_invert(features); // keep all features; only glyphs are reduced
-for (const ch of characters) w.hb_set_add(w.hb_subset_input_unicode_set(input), ch.codePointAt(0));
-for (const g of glyphs) w.hb_set_add(w.hb_subset_input_glyph_set(input), g);
-// only our glyphs: do NOT add every glyph the rules could reach (that is what made the subset 536 KB)
-w.hb_subset_input_set_flags(input, w.hb_subset_input_get_flags(input) | 0x200 /* NO_LAYOUT_CLOSURE */);
-const subsetFace = w.hb_subset_or_fail(face, input);
-w.hb_subset_input_destroy(input);
-if (!subsetFace) throw new Error('HarfBuzz could not subset the font');
-const out = w.hb_face_reference_blob(subsetFace);
-const subsetTtf = Buffer.from(heap().subarray(w.hb_blob_get_data(out, 0), w.hb_blob_get_data(out, 0) + w.hb_blob_get_length(out)));
-w.hb_blob_destroy(out);
-w.hb_face_destroy(subsetFace);
-w.hb_face_destroy(face);
-w.free(fontPtr);
+/** Subset the full font to these characters. With `onlyGlyphs`, keep exactly those glyphs (no layout closure);
+ *  without it, keep every glyph the font's joining rules can make from the characters (all conjuncts). */
+function subset(chars, onlyGlyphs) {
+  const fontPtr = w.malloc(fullTtf.byteLength);
+  heap().set(new Uint8Array(fullTtf), fontPtr);
+  const blob = w.hb_blob_create(fontPtr, fullTtf.byteLength, 2 /* writable */, 0, 0);
+  const face = w.hb_face_create(blob, 0);
+  w.hb_blob_destroy(blob);
+  const input = w.hb_subset_input_create_or_fail();
+  const features = w.hb_subset_input_set(input, 6 /* layout feature tags */);
+  w.hb_set_clear(features);
+  w.hb_set_invert(features); // keep all features; only glyphs are reduced
+  for (const ch of chars) w.hb_set_add(w.hb_subset_input_unicode_set(input), ch.codePointAt(0));
+  if (onlyGlyphs) {
+    for (const g of onlyGlyphs) w.hb_set_add(w.hb_subset_input_glyph_set(input), g);
+    // only our glyphs: do NOT add every glyph the rules could reach (that is what made the subset 536 KB)
+    w.hb_subset_input_set_flags(input, w.hb_subset_input_get_flags(input) | 0x200 /* NO_LAYOUT_CLOSURE */);
+  }
+  const subsetFace = w.hb_subset_or_fail(face, input);
+  w.hb_subset_input_destroy(input);
+  if (!subsetFace) throw new Error('HarfBuzz could not subset the font');
+  const out = w.hb_face_reference_blob(subsetFace);
+  const ttf = Buffer.from(heap().subarray(w.hb_blob_get_data(out, 0), w.hb_blob_get_data(out, 0) + w.hb_blob_get_length(out)));
+  w.hb_blob_destroy(out);
+  w.hb_face_destroy(subsetFace);
+  w.hb_face_destroy(face);
+  w.free(fontPtr);
+  return ttf;
+}
+const subsetTtf = subset(characters, glyphs);
+
+// ---- 4. the assistant's answers: AI text can hold ANY Hindi word, so its font has every Devanagari letter and
+// every joined form the font can make. The browser downloads it only when an answer with Hindi is shown.
+const ANSWER_CHARS = [...Array.from({ length: 0x80 }, (_, i) => String.fromCodePoint(0x900 + i)), '\u200C', '\u200D', '\u25CC'];
+const answerWoff2 = await fontverter.convert(subset(ANSWER_CHARS, null), 'woff2', 'truetype');
 
 const subsetWoff2 = await fontverter.convert(subsetTtf, 'woff2', 'truetype');
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(join(OUT_DIR, 'anek-devanagari-subset.woff2'), subsetWoff2);
+writeFileSync(join(OUT_DIR, 'anek-devanagari-answers.woff2'), answerWoff2);
 writeFileSync(join(OUT_DIR, 'subset-manifest.json'), JSON.stringify({
   from: SOURCE, sourceFiles: files.length, words: [...words].sort(), characters, glyphs: glyphs.size,
 }, null, 1) + '\n');
 console.log(`subset-font: ${words.size} Hindi words, ${characters.length} characters, ${glyphs.size} glyphs `
   + `(at ${WEIGHTS.length * WIDTHS.length} weight/width settings); `
-  + `${(fullWoff2.length / 1024).toFixed(0)} KB -> ${(subsetWoff2.length / 1024).toFixed(0)} KB`);
+  + `${(fullWoff2.length / 1024).toFixed(0)} KB -> ${(subsetWoff2.length / 1024).toFixed(0)} KB; `
+  + `answers font (all Devanagari, loaded only for an assistant answer): ${(answerWoff2.length / 1024).toFixed(0)} KB`);

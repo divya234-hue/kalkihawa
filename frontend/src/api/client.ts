@@ -121,3 +121,26 @@ export function useApi<T>(path: string | null): Loadable<T> & { retry: () => voi
   const value: Loadable<T> = result?.key === key ? result.value : { state: 'loading' };
   return { ...value, retry };
 }
+
+/** POST a JSON body (only the assistant uses this). Errors are reported like getJson's; no waking retries,
+ *  because the page only asks after the API has already answered. */
+export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal, timeoutMs = 45_000): Promise<T> {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST', signal: combined, body: JSON.stringify(body),
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError('unreachable', null);
+  }
+  if (!response.ok) throw new ApiError(kindForStatus(response.status), response.status);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError('server', response.status);
+  }
+}

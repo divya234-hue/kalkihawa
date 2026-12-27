@@ -50,10 +50,13 @@ def test_a_full_question_sends_tools_system_prompt_and_the_models_own_turn_back(
     assert reply.mode == "llm" and "150" in reply.text
     first, second = http.requests[0], http.requests[1]
     assert first["url"].endswith("/models/gemini-test:generateContent")
-    assert first["body"]["systemInstruction"]["parts"][0]["text"].startswith("You are the KalKiHawa assistant")
+    system = first["body"]["systemInstruction"]["parts"][0]["text"]
+    assert system.startswith("You are the KalKiHawa assistant") and system.endswith("English. Answer only in it.")
     assert [f["name"] for f in first["body"]["tools"][0]["functionDeclarations"]] == [t["name"] for t in TOOL_SPECS]
     assert first["body"]["generationConfig"]["maxOutputTokens"] == MAX_OUTPUT_TOKENS
-    assert first["body"]["toolConfig"]["functionCallingConfig"]["mode"] == "AUTO"
+    # the first turn must call a tool (the question names a city); later turns may answer with text
+    assert first["body"]["toolConfig"]["functionCallingConfig"]["mode"] == "ANY"
+    assert second["body"]["toolConfig"]["functionCallingConfig"]["mode"] == "AUTO"
     model_turn, tool_turn = second["body"]["contents"][1], second["body"]["contents"][2]
     # the model's turn goes back exactly as received, thought signature included
     assert model_turn == {"role": "model", "parts": [call_part("get_forecast", {"city": "Jaipur"})]}

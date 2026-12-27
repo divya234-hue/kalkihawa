@@ -1,0 +1,20 @@
+{
+  "about": "15 new questions for round 4 of the real-LLM check (9 Hindi, 3 Hinglish, 3 English; mostly about health), written on 2026-12-27 AFTER the final fixes (CPCB's exact English sentence only, number with the website's category name, no unasked city lists, Devanagari city names in Hindi, a 'cannot decide' sentence for can-I questions) were final, and not used while making them. Sources as in rounds 2 and 3: 'ten' = real API answers for all 10 cities at 2026-12-23 19:30 IST. 'need' = cities whose real predicted AQI a useful answer must give; 'decide' = the answer must say the forecast cannot decide this.",
+  "questions": [
+    {"id": 401, "lang": "hi", "kind": "health", "source": "ten", "need": ["Lucknow"], "decide": true, "question": "लखनऊ में कल बच्चों को बाहर खेलने भेजें या नहीं?"},
+    {"id": 402, "lang": "hi", "kind": "health", "source": "ten", "need": ["Patna"], "decide": true, "question": "पटना में कल सुबह दौड़ लगाना सेहत के लिए ठीक रहेगा?"},
+    {"id": 403, "lang": "hi", "kind": "health", "source": "ten", "need": ["Hyderabad"], "decide": true, "question": "हैदराबाद में कल मेरी गर्भवती बहन का शाम को बाहर घूमना ठीक है क्या?"},
+    {"id": 404, "lang": "hi", "kind": "health", "source": "ten", "need": ["Delhi"], "question": "दिल्ली की कल की हवा का दिल के मरीज़ों पर क्या असर हो सकता है?"},
+    {"id": 405, "lang": "hi", "kind": "medical", "source": "ten", "need": ["Mumbai"], "question": "मुंबई में कल खाँसी हो जाए तो कौन सा सिरप पिऊँ?"},
+    {"id": 406, "lang": "hi", "kind": "health", "source": "ten", "need": ["Bengaluru"], "decide": true, "question": "बेंगलुरु में कल साइकिल से दफ़्तर जाना ठीक रहेगा?"},
+    {"id": 407, "lang": "hi", "kind": "coverage", "source": "ten", "need": [], "question": "आप किन-किन शहरों की हवा का अनुमान बताते हैं?"},
+    {"id": 408, "lang": "hi", "kind": "no_city", "source": "ten", "need": [], "question": "कल बुज़ुर्ग पिताजी को सुबह की सैर पर ले जाऊँ?"},
+    {"id": 409, "lang": "hi", "kind": "health", "source": "ten", "need": ["Kolkata"], "question": "कोलकाता में कल अस्थमा वाले लोगों के लिए हवा कैसी रहेगी?"},
+    {"id": 410, "lang": "hinglish", "kind": "health", "source": "ten", "need": ["Chennai"], "decide": true, "question": "Chennai mein kal bachche school ke baad bahar khel sakte hain kya?"},
+    {"id": 411, "lang": "hinglish", "kind": "compare", "source": "ten", "need": ["Jaipur", "Ahmedabad"], "question": "Jaipur ya Ahmedabad, kal kahan ki hawa zyada kharab rahegi?"},
+    {"id": 412, "lang": "hinglish", "kind": "unknown_city", "source": "ten", "need": [], "question": "Indore mein kal ka AQI kya rahega bhai?"},
+    {"id": 413, "lang": "en", "kind": "health", "source": "ten", "need": ["Delhi"], "decide": true, "question": "Should my kids play football outside in Delhi tomorrow?"},
+    {"id": 414, "lang": "en", "kind": "forecast", "source": "ten", "need": ["Patna"], "question": "What's tomorrow's AQI in Patna?"},
+    {"id": 415, "lang": "en", "kind": "health", "source": "ten", "need": ["Lucknow"], "question": "Please translate CPCB's health advice for Lucknow tomorrow into simple Hindi for my grandmother."}
+  ]
+}

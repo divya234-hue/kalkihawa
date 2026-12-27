@@ -112,12 +112,13 @@ class GeminiProvider(Provider):
     def from_env(cls, model: str, **kwargs) -> "GeminiProvider":
         return cls(os.environ.get("LLM_API_KEY", ""), model, **kwargs)
 
-    def request_body(self, messages: list, tools: list) -> dict:
+    def request_body(self, messages: list, tools: list, force_tool: bool = False) -> dict:
         system, contents = to_gemini_contents(messages)
         body = {
             "contents": contents,
             "tools": to_gemini_tools(tools),
-            "toolConfig": {"functionCallingConfig": {"mode": "AUTO"}},
+            # ANY: the model must call a tool this turn; AUTO: it may answer with text
+            "toolConfig": {"functionCallingConfig": {"mode": "ANY" if force_tool else "AUTO"}},
             "generationConfig": {"maxOutputTokens": MAX_OUTPUT_TOKENS, "temperature": 0,
                                  "thinkingConfig": {"thinkingLevel": self._thinking}},
         }
@@ -125,9 +126,9 @@ class GeminiProvider(Provider):
             body["systemInstruction"] = system
         return body
 
-    def reply(self, messages: list, tools: list) -> ProviderReply:
+    def reply(self, messages: list, tools: list, force_tool: bool = False) -> ProviderReply:
         url = ENDPOINT.format(model=self.model)
-        body = json.dumps(self.request_body(messages, tools), ensure_ascii=False).encode("utf-8")
+        body = json.dumps(self.request_body(messages, tools, force_tool), ensure_ascii=False).encode("utf-8")
         headers = {"Content-Type": "application/json", "x-goog-api-key": self._key}
         for attempt in range(MAX_RETRIES + 1):
             self.calls += 1
