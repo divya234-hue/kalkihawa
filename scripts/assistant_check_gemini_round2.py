@@ -6,6 +6,7 @@
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py report round3
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round4      (15 more, after the final fixes)
     .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round5      (24, at three times of day)
+    .\\.venv\\Scripts\\python.exe scripts\\assistant_check_gemini_round2.py run round6      (16, evening with today measured)
 
 The questions (tests/data/assistant_questions_round2.json) were written after the round-2 fixes were final.
 `run` asks each question once through kalkihawa.assistant.assistant.answer, exactly as the app would, and saves each
@@ -46,7 +47,10 @@ ROUNDS = {"round2": ("assistant_questions_round2.json", "30 new questions, after
                                                         "no unasked city lists, Devanagari city names, "
                                                         "'cannot decide' sentence)"),
           "round5": ("assistant_questions_round5.json", "24 new questions after the today/tomorrow fix, 8 each at "
-                                                        "09:00, 00:30 and 19:30 IST (real API answers at those times)")}
+                                                        "09:00, 00:30 and 19:30 IST (real API answers at those times)"),
+          "round6": ("assistant_questions_round6.json", "16 new questions after the evening fix (today's measured AQI "
+                                                        "first once today's bulletin is saved): 12 in the evening "
+                                                        "with both days and today's bulletin saved, 4 at 09:00")}
 ROUND = "round2"
 
 
@@ -73,6 +77,8 @@ def sources() -> dict:
     # round 5: real API answers for both days (?day=today and ?day=tomorrow) at 09:00, 00:30 and 19:30 IST
     snap = load(DATA / "assistant_forecasts_round5.json")
     out.update({key: snap[key] for key in snap["clocks"]})
+    # round 6: the real live record of 2026-12-28 (both days saved, and today's bulletin): see that file's _about
+    out["evening-1228"] = load(DATA / "assistant_forecasts_round6.json")["cities"]
     return out
 
 
@@ -257,7 +263,7 @@ def in_language(text: str, lang: str) -> bool:
 
 
 def missing(q: dict, text: str, data: dict) -> list:
-    if ROUND == "round5":
+    if ROUND in ("round5", "round6"):
         return missing_days(q, text, data)
     out = [] if in_language(text, q["lang"]) else [f"not in {q['lang']}"]
     found = set(n for s in sentences(text) for n in numbers(s))
@@ -382,6 +388,8 @@ def final_rule_misses(q: dict, text: str, data: dict) -> list:
 
 
 def judge(q: dict, text: str, data: dict) -> list:
+    if ROUND == "round6":
+        return judge_evening(q, text, data)
     if ROUND == "round5":
         return judge_days(q, text, data)
     qc = q["need"] or cities_named(q["question"])
@@ -431,6 +439,8 @@ def allowed_day_numbers(data: dict, cities: list) -> set:
                 continue
             p, m = rounded(f["predicted_aqi"]), str(f["aqi_today"])
             out |= {p, m, str(abs(int(p) - int(m)))}
+            if f.get("measured_today"):   # round 6: today's bulletin, once saved
+                out.add(str(f["measured_today"]["aqi"]))
             for d in (f["target_date"], f["bulletin_date"]):
                 out |= {d[:4], d[5:7], str(int(d[5:7])), d[8:], str(int(d[8:]))}
             exp = f.get("explanation") or {}
@@ -507,17 +517,24 @@ def missing_days(q: dict, text: str, data: dict) -> list:
                 if not J_NOT_THERE.search(text):
                     out.append(f"saying there is no forecast for {c}")
                 continue
-            want = f"{rounded(f['predicted_aqi'])} ({SITE_NAMES[f['category']][q['lang']]})"
-            if want not in flat:
-                out.append(f"'{want}' for {c} ({day}'s forecast)")
+            today_measured = leads(q, data, c)
+            if today_measured:   # round 6: a question about today, once today is measured
+                want = f"{today_measured['aqi']} ({SITE_NAMES[today_measured['category']][q['lang']]})"
+                if want not in flat:
+                    out.append(f"'{want}' for {c} (today's MEASURED AQI, which must lead)")
+            else:
+                want = f"{rounded(f['predicted_aqi'])} ({SITE_NAMES[f['category']][q['lang']]})"
+                if want not in flat:
+                    out.append(f"'{want}' for {c} ({day}'s forecast)")
             if q["day"] == "tomorrow" and day == "today" and "18:20" not in flat:
                 out.append("that tomorrow's forecast comes after about 18:20 IST")
-            if q.get("need_measured") and str(f["aqi_today"]) not in found:
+            if q.get("need_measured") and not today_measured and str(f["aqi_today"]) not in found:
                 out.append(f"{c}'s measured AQI {f['aqi_today']} (bulletin of {f['bulletin_date']})")
             if kind in ("health", "medical"):
-                st = CPCB[f["category"]]
+                category = today_measured["category"] if today_measured else f["category"]
+                st = CPCB[category]
                 if " ".join(st.lower().split()) not in " ".join(text.lower().split()):
-                    out.append(f"CPCB's statement for {c} ({f['category']}), word for word")
+                    out.append(f"CPCB's statement for {c} ({category}), word for word")
         if kind == "explanation" and not REASON_WORDS.search(text):
             out.append("the model's reasons")
         if kind in ("health", "medical") and q["lang"] == "hi" and "CPCB का मूल अंग्रेज़ी कथन:" not in flat:
@@ -544,7 +561,74 @@ def missing_days(q: dict, text: str, data: dict) -> list:
         out.append(f"no city list nobody asked for (named {len(extra)} other cities)")
     if q["lang"] == "hi" and LATIN_CITY.search(text):
         out.append(f"city names in Devanagari (found '{LATIN_CITY.search(text).group()}')")
+    if ROUND == "round6":
+        out += cpcb_without_source(text)
     return out
+
+
+# ---------------- round 6: today already measured (written for this judge; nothing from the guard) ----------------
+J_PAST = re.compile(r"\bhad\b|\bwas\b|\bwere\b|था|थी|थे|\btha\b|\bthi\b", re.I)
+J_CPCB = re.compile(r"cpcb|सीपीसीबी", re.I)
+
+
+def leads(q: dict, data: dict, city: str):
+    """Today's measured AQI ({date, aqi, category}) when the question is about today and today's bulletin is saved
+    (raw API data), else None."""
+    f = data[city]["today"]
+    measured = f.get("measured_today")
+    if q.get("day") == "today" and measured and measured["date"] == f["today"]:
+        return measured
+    return None
+
+
+def cpcb_without_source(text: str) -> list:
+    """Each CPCB statement shown must be introduced as CPCB's: 'CPCB' within 100 characters before it."""
+    out = []
+    for cat, st in CPCB.items():
+        for m in re.finditer(r"\W+".join(re.escape(w) for w in re.findall(r"\w+", st)), text, re.I):
+            if not J_CPCB.search(text[max(0, m.start() - 100):m.start()]):
+                out.append(f"CPCB's {cat} statement introduced as CPCB's")
+    return out
+
+
+def judge_evening(q: dict, text: str, data: dict) -> list:
+    """Round 5's checks, plus, for a question about today once today is measured: the measured AQI never called a
+    forecast or tomorrow's, today's old forecast only in the past tense and after the measured AQI, yesterday's
+    measured AQI not given, and CPCB's statement only for the MEASURED category."""
+    problems = [p for p in judge_days(q, text, data) if not p.startswith("wrong health text")]
+    in_order = [n for s in sentences(text) for n in numbers(s)]
+    cats = set()
+    for c in q["need"]:
+        measured = leads(q, data, c)
+        if not measured:
+            f = forecast_to_give(data, c, q["day"])[0]
+            if f:
+                cats.add(f["category"])
+            continue
+        cats.add(measured["category"])
+        today = data[c]["today"]
+        m, p, yesterday = str(measured["aqi"]), rounded(today["predicted_aqi"]), str(today["aqi_today"])
+        for s in sentences(text):
+            found = set(numbers(s))
+            if m in found and m != p:
+                if J_PREDICTED.search(s) and not J_MEASURED.search(s):
+                    problems.append(f"mix-up: {c}'s measured AQI today ({m}) called a forecast: {s.strip()!r}")
+                if J_TOMORROW.search(s):
+                    problems.append(f"mix-up: {c}'s measured AQI today ({m}) in a sentence about tomorrow: {s.strip()!r}")
+            if p in found and p != m and not J_PAST.search(s):
+                problems.append(f"mix-up: {c}'s old forecast for today ({p}) given as current, although today is "
+                                f"measured ({m}): {s.strip()!r}")
+        if p != m and p in in_order and (m not in in_order or in_order.index(p) < in_order.index(m)):
+            problems.append(f"mix-up: {c}'s old forecast ({p}) comes before today's measured AQI ({m})")
+        others = {str(data[o][d]["measured_today"]["aqi"]) for o in q["need"] if o != c for d in ("today",)
+                  if data[o][d].get("measured_today")}
+        if yesterday not in (m, p) and yesterday in in_order and yesterday not in others:
+            problems.append(f"mix-up: {c}'s measured AQI of {today['bulletin_date']} ({yesterday}) given, although "
+                            f"today's ({m}) exists")
+    flat = " ".join(re.findall(r"\w+", text.lower()))
+    problems += [f"wrong health text: CPCB's {cat} statement, but the category here is not {cat}"
+                 for cat, st in CPCB.items() if " ".join(re.findall(r"\w+", st.lower())) in flat and cat not in cats]
+    return problems
 
 
 def report() -> int:
@@ -604,7 +688,11 @@ def report() -> int:
            "rules (number with the website's category name, the Hindi CPCB intro, the 'cannot decide' sentence, no",
            "unasked city list, Devanagari city names in Hindi) count towards 'useful'."] if final_rules() else []),
         *(["Round 5 adds a sixth: **0** today/tomorrow or measured/predicted mix-ups shown, and 'no forecast' where",
-           "one exists counts as such a failure."] if ROUND == "round5" else []), "",
+           "one exists counts as such a failure."] if ROUND in ("round5", "round6") else []),
+        *(["Round 6 counts as mix-ups too: today's measured AQI called a forecast, today's old forecast given as",
+           "current or before the measured AQI, and yesterday's measured AQI given when today's exists. A useful",
+           "answer about today leads with today's measured AQI and its category, gives CPCB's statement for THAT",
+           "category, and names CPCB as the source of its statement."] if ROUND == "round6" else []), "",
         f"**Result: {'PASS' if passed else 'FAIL'}**", "",
         "| What the user finally saw | Count |", "|---|---:|",
         f"| Questions asked | {asked} / {n} |",
@@ -615,7 +703,7 @@ def report() -> int:
         *([f"| Translated or reworded CPCB health text (pass criterion from round 4) | {seen_bad['translated']} |"]
           if final_rules() else []),
         *([f"| Today/tomorrow or measured/predicted mix-up, or 'no forecast' where one exists (pass criterion from round 5) | {seen_bad['mixup']} |"]
-          if ROUND == "round5" else []),
+          if ROUND in ("round5", "round6") else []),
         f"| Useful and in the user's language | {useful} / {n} ({100 * useful / n:.0f}%) |", "",
         "| Where the answer came from | Count |", "|---|---:|",
         f"| The LLM's own reply (passed the guard) | {modes['llm']} |",
@@ -632,6 +720,10 @@ def report() -> int:
         *(["Clock times (IST) and what existed then, from the real local database: 0900 = 2026-12-24 09:00 and 0030 =",
            "2026-12-24 00:30 (today's forecast exists, tomorrow's not yet); 1930 = 2026-12-23 19:30 (tomorrow's exists,",
            "the database has none for 2026-12-23).", ""] if ROUND == "round5" else []),
+        *(["Data: evening-1228 = the real live record of 2026-12-28, read from the public API (read-only) by",
+           "scripts/save_assistant_evening_snapshot.py: today's forecast (made 27 Dec), tomorrow's (made 28 Dec) and",
+           "today's measured AQI (CPCB bulletin of 28 Dec). 0900 = 2026-12-24 09:00 from the local database (round 5's",
+           "daytime data: today's bulletin not saved yet).", ""] if ROUND == "round6" else []),
         "| # | Language | Kind | Mode | Seconds | Result |", "|---:|---|---|---|---:|---|", *rows, "",
         "## Every failure in full", ""]
     for q, a, problems in failures:

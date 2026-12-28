@@ -127,6 +127,7 @@ Details: `reports/phase3a_model_selection.md`, `reports/phase3b_seed_study.md`, 
   *pushes AQI up or down compared with today*. These are the model's reasons, not proven causes.
 
 ## Results on the locked 2026 test
+
 From `reports/phase3b_test_results.md` (3,550 rows: 355 days in each of 10 cities, 2026-01-01 to 2026-12-23,
 predicted afterwards from saved data, so not a live record).
 

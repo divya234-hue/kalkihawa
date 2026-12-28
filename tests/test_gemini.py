@@ -1,6 +1,8 @@
 """GeminiProvider, tested with FAKE HTTP answers: no network and no real key. The real-LLM check is
 scripts/assistant_check_gemini.py (run by hand, never in CI)."""
 import json
+import threading
+import time
 
 import pytest
 
@@ -127,6 +129,25 @@ def test_a_timeout_is_not_retried_and_the_assistant_falls_back():
     reply = answer("What will Jaipur's AQI be tomorrow?", Tools(DictForecastSource(LIVE)), p, enabled=True)
     assert len(http.requests) == 1
     assert reply.mode == "fallback" and "TimeoutError" in reply.reason and "150" in reply.text
+
+
+def test_a_request_that_hangs_is_given_up_after_the_timeout_and_the_fixed_answer_is_used():
+    # like the DNS lookup in check round 6: the post ignores its timeout (urllib's does not cover the DNS lookup)
+    network_is_back, requests = threading.Event(), []
+
+    def hanging_post(url, body, headers, timeout):
+        requests.append(url)
+        network_is_back.wait(10)         # ends by itself, so a missing limit fails this test instead of blocking it
+        return ok([{"text": "too late"}])
+
+    p = GeminiProvider(KEY, "gemini-test", post=hanging_post, timeout=0.3)
+    started = time.monotonic()
+    reply = answer("What will Jaipur's AQI be tomorrow?", Tools(DictForecastSource(LIVE)), p, enabled=True)
+    seconds = time.monotonic() - started
+    network_is_back.set()
+    assert seconds < 3
+    assert reply.mode == "fallback" and "TimeoutError" in reply.reason and "150" in reply.text
+    assert len(requests) == 1            # not retried
 
 
 @pytest.mark.parametrize("finish", ["MAX_TOKENS", "SAFETY", "MALFORMED_FUNCTION_CALL", ""])

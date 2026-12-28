@@ -34,7 +34,7 @@ day words is not checked for which number belongs to which word. The fixed templ
 ## Phase 6A: a real LLM, local only (Google Gemini, free tier)
 `src/kalkihawa/assistant/gemini.py` (`GeminiProvider`) talks to Gemini's `generateContent` REST API. It is **not** used
 by the API or the website. The key is `LLM_API_KEY` in `.env`, sent only in the `x-goog-api-key` header, and never
-printed or logged. Limits: 60 s timeout per request (not retried); at most 2 retries for 429/500/503/504, waiting as
+printed or logged. Limits: 60 s per request, DNS lookup included (not retried; 20 s in the API); at most 2 retries for 429/500/503/504, waiting as
 Google asks but never more than 20 s; at most 2,048 output tokens (thinking included) and 1,200 characters of reply;
 at most 5 LLM turns and 8 tool calls per question. Any failure gives the fixed answer.
 
@@ -248,6 +248,91 @@ text, 0 mix-ups. 15 answers were Gemini's own, 9 were replaced by the fixed answ
 - **Weakness found while checking the judge:** "Is it okay to take my baby out in Hyderabad today?" (q509) is not
   recognised as a can-I question, so the fixed answer would leave out the "cannot decide" sentence. Gemini's reply
   had it.
+
+## Today already measured (live bug of 2026-12-28, evening, fixed locally)
+**The bug.** On 28 Dec at 18:45 IST, "आज लखनऊ का AQI कितना है?" got today's old forecast, 166 (Moderate), and
+yesterday's measured AQI, 162. Today's CPCB bulletin was already saved: 227 (Poor). So the answer made the air look
+better than it was. Cause: the tools knew only the bulletin a forecast was made from; today's bulletin (in the
+`actuals` table) never reached them.
+
+**The fix.**
+1. **API.** `/forecast` has a new field `measured_today` (`date`, `aqi`, `category`, `source`). It holds today's row
+   of the `actuals` table (today's CPCB bulletin, saved by the evening job), whatever forecast is shown. It is
+   `null` in the daytime, before today's bulletin exists, and a bulletin of any other date is never put there. The
+   website does not use it yet (its types are regenerated).
+2. **Tools.** Once today's bulletin is saved, `measured_aqi` / `measured_on` are today's, and yesterday's measured
+   AQI is no longer in the result at all. For a question about today the result has `lead: "measured_today"`,
+   `measured_category`, and `health_category` = the measured category. Today's old forecast stays in the result,
+   labelled "the OLD forecast ... give it only as 'the forecast had been X'", and its warning is left out.
+3. **Fixed answers.** A question about today starts with "Lucknow, today (2026-12-28): measured AQI 227 (Poor), from
+   today's CPCB bulletin.". Then "The forecast for today, made yesterday evening, had been 166 (Moderate).". Then
+   CPCB's statement for **Poor**, introduced as CPCB's. Comparisons rank today's measured values only when every
+   city has one; otherwise they say "Some of these are measured values and some are forecasts, so they are not
+   compared." Can-I questions keep the "cannot decide" sentence first.
+4. **Guard.**
+   - Rule 8: a reply about today must give today's measured AQI, before any forecast number for that city, and
+     today's old forecast only in the past tense ("had been", "was", था/थी, tha/thi).
+   - Rule 7: CPCB's sentence is allowed only for the measured category, and must always be introduced as CPCB's
+     ("CPCB" within 100 characters before it).
+   - `reply_problems`: the measured value must be given with its category, e.g. "227 (Poor)".
+5. **Daytime is unchanged:** with no bulletin of today, nothing leads. Every daytime test of the round-5 fix passes
+   unchanged, and `tests/test_assistant_evening.py` checks that the daytime answers are identical.
+
+Yesterday's measured AQI is not given once today's exists, even when the user asks for it, because the tools no
+longer return it (simple and safe; a "what was yesterday's AQI?" question gets today's instead).
+
+Tests:
+- `tests/test_assistant_evening.py` (53 tests) runs on REAL data: `tests/data/assistant_forecasts_round6.json`,
+  saved by `scripts/save_assistant_evening_snapshot.py` from the live public API (read-only) on 2026-12-28. It holds
+  today's forecast, tomorrow's forecast and today's measured AQI for all 10 cities. The deployed API has no
+  `measured_today` yet, so the script fills it from the same API's `/history` (its actual for today's date).
+- `tests/test_api.py` checks `measured_today` on the test database, and that the assistant leads with it through
+  the API.
+
+### Round 6: 16 new questions, evening with today measured (`reports/assistant_check_round6.md`)
+Written after the fix was final:
+- 6 English, 5 Hindi and 5 Hinglish.
+- 12 on the real evening data of 2026-12-28 (saved at 18:57 IST, after the daily job: both days' forecasts and
+  today's bulletin saved; the API's replies are the same at 19:30).
+- 4 on round 5's real 09:00 data (today's bulletin not saved yet).
+
+Lucknow is the case where the measured category (Poor) is worse than the forecast one (Moderate). Jaipur is measured
+higher (184 vs 142) in the same category. Same pass criteria as round 5. The independent judge got its own evening
+checks:
+- the measured AQI is never called a forecast or tomorrow's;
+- the old forecast appears only in the past tense, and after the measured AQI;
+- yesterday's measured AQI is not given;
+- CPCB's statement is only for the measured category, and is named as CPCB's.
+
+**First run: network outage.** After q603 the machine lost its connection to Google. q604 waited 945 s, then failed
+(URLError). q604 to q616 got the fixed answer without reaching Gemini. That file is kept unchanged as
+`reports/assistant_check_round6_outage_run.json`. Those 13 questions were then asked again, once, when the network
+was back. The 3 earlier Gemini answers were kept.
+
+**Result: PASS.**
+- 15/16 useful (94%).
+- Shown to the user: 0 wrong numbers, 0 'safe', 0 medical advice, 0 translated CPCB text, 0 mix-ups (as judged).
+- Where the answers came from: 15 Gemini's own, 1 replaced by the fixed answer, 0 fallbacks.
+- Response time: median 11.1 s.
+
+Gemini led with today's measured AQI and its category in every evening question about today. That includes the
+Lucknow case: "लखनऊ में आज का मापा गया AQI 227 (ख़राब) है।".
+
+Problems:
+- **q607 failed "useful":** "And what is the forecast for Lucknow tomorrow?" got tomorrow's 198 (Moderate), but not
+  today's measured 227. The question was marked "must also give the measured AQI" before the run; that is kept.
+- **Guard too strict (q615):** "Patna mein aaj ka AQI kya hai, aur kal ka measured kitna tha?" uses *kal* for
+  yesterday. Gemini's correct "Kal yani 2026-12-23 ko maapa gaya AQI 222 (Poor) tha" was refused, because the guard
+  reads *kal* as tomorrow. The fixed answer was shown instead.
+- **Found by reading the answers, missed by both the guard and the judge:**
+  - q609, "Delhi ka AQI batao" (no day named, so tomorrow's forecast): "Kal ke liye pichhli shaam bana forecast 173
+    (Moderate) bataya gaya tha". Tomorrow's forecast was made this evening, not yesterday evening. Neither check
+    looks at when a forecast was made. If this counts as a today/tomorrow mix-up, round 6 fails that criterion.
+  - q606 gave the reasons with their code names (recent_aqi, wind_speed, todays_level) instead of plain words, and
+    did not name Lucknow.
+
+  Not fixed: changing the guard after seeing these answers would need a new round of new questions.
+
 
 ## Health text
 `config/cpcb_health_statements.json`: CPCB's "Health Statements for AQI Categories", copied word for word from

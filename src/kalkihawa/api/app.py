@@ -111,15 +111,20 @@ def _job_run(row):
                                      "status": row["status"]}
 
 
-def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime, day: str = None) -> Forecast:
+def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime, day: str = None,
+                   measured=None) -> Forecast:
     """Which saved forecast is current:
     - tomorrow's, as soon as it exists (status "ok", showing "tomorrow");
     - otherwise TODAY's, made yesterday evening, clearly labelled as today's (showing "today");
     - otherwise none (showing "none"). A forecast for any earlier date is never shown as current.
     `status` always describes tomorrow's forecast: ok, not_yet (before 21:00 IST) or missing (after).
-    day: "today" or "tomorrow" asks for that day's forecast only (the assistant uses it); None is the website's rule."""
+    day: "today" or "tomorrow" asks for that day's forecast only (the assistant uses it); None is the website's rule.
+    measured: today's row of the actuals table (today's CPCB bulletin), or None. It is returned as measured_today
+    whatever forecast is shown, because in the evening today's measured AQI is newer than today's old forecast."""
     today = now_ist.date()
     tomorrow = today + timedelta(days=1)
+    measured_today = (None if measured is None or measured["date"] != today else   # only TODAY's bulletin
+                      {"date": today, "aqi": measured["aqi"], "category": aqi_category(measured["aqi"])})
     if tomorrows is not None and tomorrows["target_date"] != tomorrow:
         tomorrows = None   # defensive: only a forecast FOR tomorrow is tomorrow's
     if todays is not None and todays["target_date"] != today:
@@ -136,7 +141,8 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime,
     if day == "today" and todays is None and status == "ok":
         return Forecast(city=city, showing="none", available=False, stale=True, status=status,
                         message_en=f"There is no forecast for today ({today}). {about_tomorrow}", today=today,
-                        tomorrow=tomorrow, last_available_target_date=last_target, model_version=MODEL_VERSION)
+                        tomorrow=tomorrow, last_available_target_date=last_target, measured_today=measured_today,
+                        model_version=MODEL_VERSION)
     if tomorrows is None and todays is None:
         latest = (f"The latest saved forecast is for {last_target}; it is not shown, because it is older than today."
                   if last_target else "No forecast has been saved yet.")
@@ -148,7 +154,7 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime,
             message += f"There is no forecast for today ({today}) either. {latest}"
         return Forecast(city=city, showing="none", available=False, stale=True, status=status, message_en=message,
                         today=today, tomorrow=tomorrow, last_available_target_date=last_target,
-                        model_version=MODEL_VERSION)
+                        measured_today=measured_today, model_version=MODEL_VERSION)
     showing = "tomorrow" if tomorrows is not None else "today"
     prediction = tomorrows if tomorrows is not None else todays
     bulletin = prediction["bulletin_date"]
@@ -172,7 +178,8 @@ def build_forecast(city: str, tomorrows, todays, last_target, now_ist: datetime,
                      **explain(prediction["shap_values"], prediction["shap_base"], prediction["predicted_change"],
                                base_day=base_day)},
         created_at=prediction["created_at"].astimezone(IST), is_live=prediction["is_live"],
-        weather_hours_not_day1=prediction["weather_hours_not_day1"], model_version=MODEL_VERSION,
+        weather_hours_not_day1=prediction["weather_hours_not_day1"], measured_today=measured_today,
+        model_version=MODEL_VERSION,
     )
 
 
@@ -279,7 +286,8 @@ def create_app(settings: Settings = None, clock=None, database=None, test_result
         today, tomorrow = now.date(), now.date() + timedelta(days=1)
         return build_forecast(name, db.predictions_for(tomorrow, MODEL_VERSION).get(name),
                               db.predictions_for(today, MODEL_VERSION).get(name),
-                              db.last_target_dates(MODEL_VERSION).get(name), now, day)
+                              db.last_target_dates(MODEL_VERSION).get(name), now, day,
+                              measured=db.actuals_on(today).get(name))
 
     @app.get(f"{PREFIX}/forecast", response_model=Forecast)
     def forecast(request: Request, city: str = Query(..., min_length=1, max_length=40),

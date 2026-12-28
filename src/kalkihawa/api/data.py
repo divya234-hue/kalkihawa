@@ -55,6 +55,11 @@ class LiveDatabase:
                           [target, version])
         return {r["city"]: r for r in rows}
 
+    def actuals_on(self, day: date) -> dict:
+        """{city: {"date", "aqi"}}: the measured AQI of one day's CPCB bulletin, as the daily job saved it."""
+        rows = self._rows("SELECT city, date, aqi FROM actuals WHERE date = %s", [day])
+        return {r["city"]: r for r in rows}
+
     def last_target_dates(self, version: str) -> dict:
         rows = self._rows("SELECT city, max(target_date) AS last FROM predictions WHERE model_version = %s "
                           "GROUP BY city", [version])

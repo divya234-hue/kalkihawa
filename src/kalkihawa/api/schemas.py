@@ -59,6 +59,15 @@ class WarningInfo(BaseModel):
     rule: str
 
 
+class MeasuredToday(BaseModel):
+    """Today's MEASURED AQI: the CPCB bulletin of today, once the daily job has saved it (in the evening).
+    A measurement, never a forecast."""
+    date: date
+    aqi: int
+    category: str
+    source: str = "CPCB daily AQI bulletin"
+
+
 Showing = Literal["tomorrow", "today", "none"]
 
 
@@ -84,6 +93,8 @@ class Forecast(BaseModel):
     created_at: Optional[datetime] = None
     is_live: Optional[bool] = None        # false = saved after 21:00 IST (late; not counted in live accuracy)
     weather_hours_not_day1: Optional[int] = None
+    # today's measured AQI (today's CPCB bulletin), when it is saved; null in the daytime, before the bulletin
+    measured_today: Optional[MeasuredToday] = None
     model_version: str
 
 

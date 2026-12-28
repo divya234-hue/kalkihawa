@@ -27,6 +27,8 @@ TOOL_SPECS = [
                     "measured_aqi, the latest MEASURED AQI from the CPCB bulletin of measured_on (a measurement, not "
                     "a forecast); and tomorrow_forecast, whether tomorrow's forecast is ready yet. In the daytime "
                     "only today's forecast exists (made yesterday evening); tomorrow's comes after about 18:20 IST. "
+                    "In the evening, once today's CPCB bulletin is saved, measured_aqi is TODAY's measured AQI; then "
+                    "lead = measured_today means: answer a question about today with the measured AQI first. "
                     "The ONLY source of AQI numbers.",
      "input_schema": {"type": "object", "properties": {"city": {"type": "string", "enum": CITY_NAMES}, "day": DAY},
                       "required": ["city"]}},
@@ -44,6 +46,14 @@ TOOL_SPECS = [
 ]
 # the API's status field always describes TOMORROW's forecast
 TOMORROW_STATUS = {"ok": "ready", "not_yet": "not ready yet", "missing": "missing: none was saved"}
+
+
+def _measured_today_fields(measured_today: dict) -> dict:
+    """The fields that make an answer about today lead with today's measured AQI."""
+    return {"lead": "measured_today", "measured_aqi": measured_today["aqi"], "measured_on": measured_today["date"],
+            "measured_category": measured_today["category"], "health_category": measured_today["category"],
+            "measured_aqi_is": f"TODAY's MEASURED AQI, from today's CPCB bulletin ({measured_today['date']}); a "
+                               "measurement, not a forecast"}
 
 
 def is_tomorrows(forecast: dict) -> bool:
@@ -133,13 +143,21 @@ class Tools:
             return {"error": "unknown_city", "supported_cities": CITY_NAMES}
         f, asked = self._find(official, day)
         tomorrow_status = TOMORROW_STATUS.get(f.get("status"), "not ready yet")
+        # today's MEASURED AQI, once today's bulletin is saved (evening); None in the daytime
+        measured_today = f.get("measured_today")
+        if measured_today and measured_today["date"] != f.get("today"):
+            measured_today = None
         if not f.get("available"):
             out = {"city": official, "available": False, "today": f.get("today"), "tomorrow": f.get("tomorrow"),
                    "tomorrow_forecast": tomorrow_status, "today_forecast": "none",
                    "last_available_target_date": f.get("last_available_target_date"),
-                   "note": "There is no forecast for this city for today or tomorrow. Give no AQI number for it."}
+                   "note": "There is no forecast for this city for today or tomorrow. Give no predicted AQI for it."}
             if f.get("status") == "not_yet":
                 out["tomorrow_forecast_arrives"] = f"after about {NEXT_FORECAST_AT}"
+            if measured_today and asked != "tomorrow":
+                out.update(_measured_today_fields(measured_today))
+                out["note"] = ("There is no forecast for this city for today or tomorrow, but today's measured AQI "
+                               "is known: give it first, with measured_category and CPCB's statement for it.")
             return out
         shown = f["showing"]   # "today" or "tomorrow": the day this forecast is FOR
         made = "yesterday evening" if shown == "today" else "this evening"
@@ -166,6 +184,25 @@ class Tools:
                            f"{NEXT_FORECAST_AT}), then give this clearly as TODAY's forecast."
                            if asked == "tomorrow" else
                            "There is no forecast for today: say so, then give this clearly as TOMORROW's forecast.")
+        out["health_category"] = f["category"]   # the category CPCB's health statement is for
+        if measured_today:
+            # today's bulletin is saved: it replaces the older measured AQI (yesterday's is no longer given)
+            out.update({"measured_aqi": measured_today["aqi"], "measured_on": measured_today["date"],
+                        "measured_aqi_is": f"TODAY's MEASURED AQI, from today's CPCB bulletin "
+                                           f"({measured_today['date']}); a measurement, not a forecast",
+                        "measured_category": measured_today["category"]})
+            if (asked or shown) == "today":   # a question about today: the measurement comes first
+                out.update(_measured_today_fields(measured_today))
+                if shown == "today":
+                    out["predicted_aqi_is"] = ("the OLD forecast for TODAY, made yesterday evening, before today's "
+                                               "bulletin; give it only as 'the forecast had been X', after the "
+                                               "measured AQI")
+                    out.pop("warning_level")   # the old forecast's warning is not given once today is measured
+                out["note"] = ((out["note"] + " ") if "note" in out else "") + (
+                    "Today's measured AQI is known: start with it (measured_aqi, with measured_category in brackets), "
+                    "then CPCB's statement for measured_category. "
+                    + ("Today's predicted_aqi may follow only as 'the forecast had been X'."
+                       if shown == "today" else "Tomorrow's forecast may follow, clearly as tomorrow's."))
         return out
 
     def get_explanation(self, city: str, day: str = None) -> dict:
@@ -177,10 +214,15 @@ class Tools:
             return {"city": official, "available": False}
         e = f["explanation"]
         reasons = [e["todays_level"]] + e["top_reasons"]
-        return {"city": official, "available": True, "forecast_for": f["showing"], "target_date": f["target_date"],
-                "compared_with": f"the measured AQI of {f['bulletin_date']} (CPCB bulletin)",
-                "measured_on": f["bulletin_date"], "note": e["note"],
-                "reasons": [{"group": r["group"], "direction": r["direction"], "size": r["size"]} for r in reasons]}
+        out = {"city": official, "available": True, "forecast_for": f["showing"], "target_date": f["target_date"],
+               "compared_with": f"the measured AQI of {f['bulletin_date']} (CPCB bulletin)",
+               "measured_on": f["bulletin_date"], "note": e["note"],
+               "reasons": [{"group": r["group"], "direction": r["direction"], "size": r["size"]} for r in reasons]}
+        measured_today = f.get("measured_today")
+        if f["showing"] == "today" and measured_today and measured_today["date"] == f.get("today"):
+            out["note"] += (" These are the reasons for the OLD forecast for today, made yesterday evening; today's "
+                            "measured AQI is known now and comes first (get_forecast).")
+        return out
 
     def get_health_guidance(self, category: str) -> dict:
         statement = self._health["statements"].get(category)

@@ -642,6 +642,16 @@
             ],
             "title": "Weather Hours Not Day1"
           },
+          "measured_today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeasuredToday"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "model_version": {
             "type": "string",
             "title": "Model Version"
@@ -931,6 +941,36 @@
           "persistence_mae"
         ],
         "title": "LiveCityAccuracy"
+      },
+      "MeasuredToday": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "aqi": {
+            "type": "integer",
+            "title": "Aqi"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "CPCB daily AQI bulletin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "aqi",
+          "category"
+        ],
+        "title": "MeasuredToday",
+        "description": "Today's MEASURED AQI: the CPCB bulletin of today, once the daily job has saved it (in the evening).\nA measurement, never a forecast."
       },
       "MissedDay": {
         "properties": {

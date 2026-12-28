@@ -626,3 +626,31 @@ def test_the_assistant_tools_pick_the_day_asked_for_through_the_api(db):
     assert f"Delhi, today (2026-12-23): predicted AQI {today['predicted_aqi']}" in asked_today
     assert f"Delhi, tomorrow (2026-12-24): predicted AQI {tomorrow['predicted_aqi']}" in asked_tomorrow
     assert str(tomorrow["predicted_aqi"]) not in asked_today and str(today["predicted_aqi"]) not in asked_tomorrow
+
+
+@needs_db
+def test_todays_measured_aqi_reaches_the_assistant_through_the_api(db):
+    """Live bug of 2026-12-28: in the evening, a question about today must lead with today's MEASURED AQI."""
+    from kalkihawa.assistant.assistant import answer
+    from kalkihawa.assistant.tools import Tools
+
+    owner, api_url = db
+    add_prediction(owner, "Lucknow", "2026-12-22", today=162)   # today's old forecast (target 2026-12-23)
+    add_prediction(owner, "Lucknow", "2026-12-23", today=227)   # tomorrow's forecast (target 2026-12-24)
+    add_actual(owner, "Lucknow", "2026-12-22", 162)            # yesterday's bulletin
+    morning = client(api_url, clock="2026-12-23 09:00").get("/api/v1/forecast?city=Lucknow").json()
+    assert morning["measured_today"] is None                  # daytime: today's bulletin is not saved yet
+    add_actual(owner, "Lucknow", "2026-12-23", 227)            # today's bulletin, saved by the evening job
+    api = client(api_url, clock="2026-12-23 19:30")
+    today = api.get("/api/v1/forecast?city=Lucknow&day=today").json()
+    assert today["measured_today"] == {"date": "2026-12-23", "aqi": 227, "category": "Poor",
+                                       "source": "CPCB daily AQI bulletin"}
+    assert today["aqi_today"] == 162 and today["showing"] == "today"   # the forecast itself is unchanged
+
+    class ThroughApi:
+        def forecast(self, city, day=None):
+            return api.get("/api/v1/forecast", params={"city": city, **({"day": day} if day else {})}).json()
+
+    reply = answer("What is Lucknow's AQI today?", Tools(ThroughApi()), None).text
+    assert reply.startswith("Lucknow, today (2026-12-23): measured AQI 227 (Poor), from today's CPCB bulletin.")
+    assert "had been" in reply and "162" not in reply

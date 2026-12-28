@@ -2,12 +2,15 @@
 The LLM is a fake provider; the forecasts come from the LOCAL Docker test database (see tests/test_api.py)."""
 import json
 import logging
+import threading
+import time
 
 from fastapi.testclient import TestClient
 
 from kalkihawa.api.app import create_app
 from kalkihawa.api.assistant_api import DailyLimits
 from kalkihawa.api.settings import Settings
+from kalkihawa.assistant.gemini import GeminiProvider
 from kalkihawa.assistant.providers import Provider, ProviderError, ProviderReply, ToolCall
 from test_api import DOWN_URL, add_prediction, at, db, needs_db  # noqa: F401  (db is a pytest fixture)
 
@@ -77,6 +80,23 @@ def test_the_llm_key_is_never_shown():
 
 
 # ---------------- answers ----------------
+def test_a_visitor_gets_the_standard_answer_in_time_when_the_request_to_gemini_hangs():
+    network_is_back = threading.Event()
+
+    def hanging_post(url, body, headers, timeout):
+        network_is_back.wait(10)         # ends by itself, so a missing limit fails this test instead of blocking it
+        return 200, {}, b"{}"
+
+    c = assistant_client(DOWN_URL, GeminiProvider("not-a-real-key", "gemini-test", post=hanging_post, timeout=0.3))
+    started = time.monotonic()
+    r = c.post(ASK, json={"question": "What does AQI mean?"})       # answered without the database
+    seconds = time.monotonic() - started
+    network_is_back.set()
+    assert seconds < 3
+    assert r.status_code == 200 and r.json()["answer"]
+    assert r.json()["source"] == "standard" and r.json()["why"] == "llm_failed"
+
+
 @needs_db
 def test_an_ai_answer_that_passes_the_guard_is_shown_and_marked_ai(db):
     owner, api_url = db

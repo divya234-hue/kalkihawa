@@ -272,6 +272,7 @@ export interface components {
             is_live?: boolean | null;
             /** Weather Hours Not Day1 */
             weather_hours_not_day1?: number | null;
+            measured_today?: components["schemas"]["MeasuredToday"] | null;
             /** Model Version */
             model_version: string;
         };
@@ -379,6 +380,27 @@ export interface components {
             model_mae: number;
             /** Persistence Mae */
             persistence_mae: number;
+        };
+        /**
+         * MeasuredToday
+         * @description Today's MEASURED AQI: the CPCB bulletin of today, once the daily job has saved it (in the evening).
+         *     A measurement, never a forecast.
+         */
+        MeasuredToday: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Aqi */
+            aqi: number;
+            /** Category */
+            category: string;
+            /**
+             * Source
+             * @default CPCB daily AQI bulletin
+             */
+            source: string;
         };
         /** MissedDay */
         MissedDay: {

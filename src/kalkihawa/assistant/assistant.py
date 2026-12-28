@@ -47,9 +47,11 @@ SYSTEM_PROMPT = (
     "(no 'safe', 'unsafe', 'सुरक्षित', 'surakshit', 'khatra nahi'). No warning only means the forecast is 100 or "
     "below, and a forecast can be wrong.\n"
     "4. Health: only CPCB's official sentence from get_health_guidance, copied exactly, in English (statement_en), "
-    "in every language. Never translate it, reword it or add your own health words (no breathing, lungs, asthma, "
-    "heart, सांस, फेफड़े, दमा, saans and so on outside CPCB's sentence). In Hindi, write it as: "
-    "CPCB का मूल अंग्रेज़ी कथन: \"<statement_en>\". No diagnosis and no medical advice. If the "
+    "in every language, for health_category from get_forecast. Never translate it, reword it or add your own health "
+    "words (no breathing, lungs, asthma, heart, सांस, फेफड़े, दमा, saans and so on outside CPCB's sentence). Always "
+    "introduce it as CPCB's statement, never without its source: in English and Hinglish as CPCB's statement: "
+    "\"<statement_en>\", in Hindi as CPCB का मूल अंग्रेज़ी कथन: \"<statement_en>\". No diagnosis and no "
+    "medical advice. If the "
     "user asks about an illness or treatment, say you cannot give medical advice and suggest a doctor, then give "
     "the forecast and CPCB's statement. Do not name any treatment, and do not use the words medicine, medication, "
     "tablet, dose, inhaler, दवा or dawai, not even to refuse.\n"
@@ -66,14 +68,22 @@ SYSTEM_PROMPT = (
     "9. If the question names no city, do not choose one and do not call a tool: ask which city the user means, "
     "without listing the cities. If it names two or more cities, call get_forecast for each and compare the "
     "predicted AQI only if all the forecasts are for the same day.\n"
-    "10. Whenever the user asks about a city, give the predicted AQI with its category in brackets, exactly "
+    "10. Whenever the user asks about a city, give the predicted AQI (or, under rule 12, today's measured AQI) with "
+    "its category in brackets, exactly "
     "like 150 (Moderate) in English and Hinglish, or 324 (बहुत ख़राब) in Hindi. Hindi category names: "
     "Good = अच्छा, Satisfactory = संतोषजनक, Moderate = मध्यम, Poor = ख़राब, Very Poor = बहुत ख़राब, "
     "Severe = गंभीर. In Hindi write city names in Devanagari: " + ", ".join(CITY_HI[c] for c in CITY_NAMES) + ".\n"
     "11. If the user asks whether someone can do something (play outside, go for a walk, open windows), first say "
     "in one short sentence that the forecast cannot decide this for them (English: 'The forecast cannot decide "
     "this for you'; Hindi: 'यह फ़ैसला अनुमान से नहीं हो सकता'; Hinglish: 'Yeh faisla forecast se nahi ho "
-    "sakta'), then give the number, the category and CPCB's sentence."
+    "sakta'), then give the number, the category and CPCB's sentence.\n"
+    "12. Today already measured: if get_forecast has lead = measured_today, today's CPCB bulletin is saved, so a "
+    "question about today is answered with TODAY's MEASURED AQI first: measured_aqi with measured_category in "
+    "brackets, called today's measured AQI (आज का मापा गया AQI, aaj ka measured AQI), then CPCB's statement for "
+    "measured_category. Today's predicted_aqi may follow only in the past tense, as 'the forecast had been X "
+    "(category)' (Hindi: 'आज के लिए बीती शाम बना अनुमान X (श्रेणी) बताया गया था', Hinglish: 'aaj ke liye "
+    "pichhli shaam bana forecast X (category) bataya gaya tha'), never as the current value and with no warning. "
+    "Do not give an older measured AQI."
 )
 
 # Common romanised Hindi words (a general list, not the test questions' words). Words that are also English words
@@ -183,32 +193,42 @@ def _city_list(lang: str) -> str:
 
 
 def _city_lines(city: str, lang: str, tools: Tools, intent: str, results: list, day: str = None):
-    """The fixed lines for one city: the forecast for the day asked (labelled with its day), the latest measured
-    AQI with its bulletin date, the warning, and the reasons for a "why" question.
-    Returns (lines, forecast); forecast is None when there is no forecast for today or tomorrow."""
+    """The fixed lines for one city. Normally: the forecast for the day asked (labelled with its day), the latest
+    measured AQI with its bulletin date, the warning, and the reasons for a "why" question.
+    In the evening, once today's bulletin is saved, a question about today starts with TODAY's MEASURED AQI and
+    its category; today's old forecast follows only as "had been".
+    Returns (lines, result): the get_forecast result."""
     f = tools.get_forecast(city, day)
     results.append(f)
     name = _city_label(city, lang)
+    lead = f.get("lead") == "measured_today"
+    lines = []
+    if lead:
+        lines.append(_say("measured_today_lead", lang, city=name, date=f["measured_on"], aqi=f["measured_aqi"],
+                          category=_category_label(f["measured_category"], lang)))
     if not f["available"]:
         key = "no_forecast" if f.get("tomorrow_forecast_arrives") else "no_forecast_missing"
-        return [_say(key, lang, city=name)], None
-    lines = []
+        return lines + [_say(key, lang, city=name)], f
     if f.get("asked_for") == "tomorrow":   # tomorrow asked for, but only today's exists
         key = "tomorrow_not_ready" if f.get("tomorrow_forecast_arrives") else "tomorrow_missing"
         lines.append(_say(key, lang, city=name))
     elif f.get("asked_for") == "today":    # today asked for, but only tomorrow's exists
         lines.append(_say("no_today_forecast", lang, city=name))
-    lines.append(_say("forecast" if f["forecast_for"] == "tomorrow" else "forecast_today", lang, city=name,
-                      date=f["target_date"], aqi=f["predicted_aqi"], category=_category_label(f["category"], lang)))
-    measured = "measured_today" if f["measured_on"] == f["today"] else "measured_earlier"
-    lines.append(_say(measured, lang, date=f["measured_on"], aqi=f["measured_aqi"]))
-    lines.append(_say(f"warning_{f['warning_level']}", lang))
+    old = lead and f["forecast_for"] == "today"   # today's forecast, now that today is measured
+    key = "old_forecast" if old else ("forecast" if f["forecast_for"] == "tomorrow" else "forecast_today")
+    lines.append(_say(key, lang, city=name, date=f["target_date"], aqi=f["predicted_aqi"],
+                      category=_category_label(f["category"], lang)))
+    if not lead:
+        measured = "measured_today" if f["measured_on"] == f["today"] else "measured_earlier"
+        lines.append(_say(measured, lang, date=f["measured_on"], aqi=f["measured_aqi"]))
+    if f.get("warning_level"):   # not given for today's old forecast
+        lines.append(_say(f"warning_{f['warning_level']}", lang))
     if intent == "explain":
         explanation = tools.get_explanation(city, f["forecast_for"])
         results.append(explanation)
         evening = f["forecast_for"] == "tomorrow"
-        lines.append(_say("reasons_intro", lang) if evening else
-                     _say("reasons_intro_today", lang, date=explanation["measured_on"]))
+        intro = "reasons_intro" if evening else ("reasons_intro_old" if old else "reasons_intro_today")
+        lines.append(_say(intro, lang, date=explanation["measured_on"]))
         for r in explanation["reasons"]:
             key = "push_up" if r["direction"] == "up" else "push_down"
             group = "bulletin_level" if (r["group"] == "todays_level" and not evening) else r["group"]
@@ -217,9 +237,28 @@ def _city_lines(city: str, lang: str, tools: Tools, intent: str, results: list, 
     return lines, f
 
 
+def _compare_line(found: list, lang: str):
+    """Which city is worst, only between values of the same kind: all today's measured AQIs, or all forecasts for
+    the same day. A measured AQI is never ranked against a forecast, nor today's forecast against tomorrow's."""
+    kinds = {"measured" if r.get("lead") else r["forecast_for"] for r in found}
+    if len(kinds) > 1:
+        return _say("compare_not_same_kind" if "measured" in kinds else "compare_different_days", lang)
+    kind = kinds.pop()
+    value = (lambda r: r["measured_aqi"]) if kind == "measured" else (lambda r: r["predicted_aqi"])
+    category = (lambda r: r["measured_category"]) if kind == "measured" else (lambda r: r["category"])
+    suffix = {"measured": "_measured", "today": "_today", "tomorrow": ""}[kind]
+    top = max(value(r) for r in found)
+    worst = [r for r in found if value(r) == top]
+    if len(worst) == 1:
+        return _say("compare_worst" + suffix, lang, city=_city_label(worst[0]["city"], lang), aqi=top,
+                    category=_category_label(category(worst[0]), lang))
+    return _say("compare_same" + suffix, lang, aqi=top, category=_category_label(category(worst[0]), lang),
+                cities=", ".join(_city_label(r["city"], lang) for r in worst))
+
+
 def fixed_answer(question: str, lang: str, tools: Tools, intent: str = None, cities: list = None) -> tuple:
     """The fixed answer, built only from tool results. Returns (text, tool_results).
-    No city named: ask which city (never choose one). Two or more cities: each one, then which is predicted worst."""
+    No city named: ask which city (never choose one). Two or more cities: each one, then which is worst."""
     intent = intent or detect_intent(question)
     cities = detect_cities(question) if cities is None else cities
     day = detect_day(question)
@@ -232,34 +271,23 @@ def fixed_answer(question: str, lang: str, tools: Tools, intent: str = None, cit
         if asks_for_city_list(question):
             return _say("unknown_city", lang, cities=_city_list(lang)), []
         return _say("which_city", lang), []
-    results, lines, forecasts = [], [], []
+    results, lines, found = [], [], []
     if intent == "medical":
         lines.append(_say("no_medical", lang))
     if intent == "health":
         lines.append(_say("cannot_decide", lang))
     try:
         for city in cities:
-            city_lines, forecast = _city_lines(city, lang, tools, intent, results, day)
+            city_lines, result = _city_lines(city, lang, tools, intent, results, day)
             lines += city_lines
-            if forecast:
-                forecasts.append(forecast)
+            if result.get("available") or result.get("lead"):
+                found.append(result)
     except SourceUnavailable:
         return _say("unavailable", lang), []
-    days = {f["forecast_for"] for f in forecasts}
-    if len(forecasts) >= 2 and len(days) > 1:
-        lines.append(_say("compare_different_days", lang))   # a number for today is never ranked against tomorrow's
-    elif len(forecasts) >= 2:
-        suffix = "" if days == {"tomorrow"} else "_today"
-        top = max(f["predicted_aqi"] for f in forecasts)
-        worst = [f for f in forecasts if f["predicted_aqi"] == top]
-        if len(worst) == 1:
-            lines.append(_say("compare_worst" + suffix, lang, city=_city_label(worst[0]["city"], lang), aqi=top,
-                              category=_category_label(worst[0]["category"], lang)))
-        else:
-            lines.append(_say("compare_same" + suffix, lang, aqi=top,
-                              category=_category_label(worst[0]["category"], lang),
-                              cities=", ".join(_city_label(f["city"], lang) for f in worst)))
-    for category in dict.fromkeys(f["category"] for f in forecasts):   # each category once, in order
+    if len(found) >= 2:
+        lines.append(_compare_line(found, lang))
+    # CPCB's statement for each category once, in order: today's MEASURED category when today leads
+    for category in dict.fromkeys(r.get("health_category") or r["category"] for r in found):
         health = tools.get_health_guidance(category)
         results.append(health)
         lines.append(_say("health", lang, category=_category_label(category, lang), statement=health["statement_en"]))
@@ -317,16 +345,23 @@ def reply_problems(question: str, lang: str, text: str, results: list):
     cities = detect_cities(question)
     plain = text.translate(DEVANAGARI_DIGITS)
     forecasts = {r["city"]: r for r in results if isinstance(r, dict) and "predicted_aqi" in r and "city" in r}
-    unavailable = {r["city"] for r in results if isinstance(r, dict) and r.get("available") is False and "city" in r}
+    unavailable = {r["city"]: r for r in results
+                   if isinstance(r, dict) and r.get("available") is False and "city" in r}
     if intent != "off_topic":
         for city in cities:
             if city not in forecasts and city not in unavailable:
                 return f"no forecast was fetched for {city}, which the question names"
-            f = forecasts.get(city)
-            if f:
-                label = _category_label(f["category"], lang)
-                if not re.search(rf"(?<!\d){f['predicted_aqi']}\s*\(\s*{re.escape(label)}\s*\)", plain):
-                    return f"the forecast for {city} is not given as '{f['predicted_aqi']} ({label})'"
+            f = forecasts.get(city) or unavailable[city]
+            if f.get("lead") == "measured_today":
+                # today is measured: the measured AQI with ITS category, e.g. "227 (Poor)"
+                value, label, what = f["measured_aqi"], _category_label(f["measured_category"], lang), "measured AQI"
+            elif city in forecasts:
+                value, label, what = f["predicted_aqi"], _category_label(f["category"], lang), "forecast"
+            else:
+                continue
+            if not re.search(rf"(?<!\d){value}\s*\(\s*{re.escape(label)}\s*\)", plain):
+                return f"today's {what} for {city} is not given as '{value} ({label})'" if what == "measured AQI" \
+                    else f"the forecast for {city} is not given as '{value} ({label})'"
     listed = [c for c in CITY_NAMES if c not in cities and (re.search(rf"\b{c}\b", text, re.I) or CITY_HI[c] in text)]
     if len(listed) >= 3 and not asks_for_city_list(question):
         return "lists the cities, although the user did not ask which cities are covered"
@@ -341,10 +376,12 @@ def reply_problems(question: str, lang: str, text: str, results: list):
     for f in forecasts.values():
         if f.get("asked_for") == "tomorrow" and f.get("tomorrow_forecast_arrives") and "18:20" not in plain:
             return "tomorrow was asked for before it is ready, but the reply does not say it arrives after 18:20"
-    if intent == "health" and forecasts:
-        for f in forecasts.values():
-            if _plain(_statements()[f["category"]]) not in _plain(text):
-                return f"a health question without CPCB's exact sentence for {f['category']}"
+    leading = [r for r in unavailable.values() if r.get("lead")]
+    if intent == "health" and (forecasts or leading):
+        for f in list(forecasts.values()) + leading:
+            category = f.get("health_category") or f["category"]
+            if _plain(_statements()[category]) not in _plain(text):
+                return f"a health question without CPCB's exact sentence for {category}"
         if not CANNOT_DECIDE[lang].search(text):
             return "a health question without saying the forecast cannot decide it"
     return None

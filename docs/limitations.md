@@ -110,8 +110,18 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
   website shows it, but the assistant looked only for tomorrow's. So "Aaj Delhi mein bachhe bahar khel sakte hain
   kya?" got no AQI at all, while the page showed Delhi today 249 (Poor). Fixed locally (`docs/assistant.md`,
   "Today and tomorrow"); the live site still has the old assistant until it is redeployed.
-- The local database holds forecasts for one day only (2026-12-24), so the normal evening case "today's and
-  tomorrow's both exist" is tested with data built in the tests, not with real saved answers.
+- **Live bug found on 2026-12-28 (18:45 IST):** once today's CPCB bulletin was saved, "आज लखनऊ का AQI कितना है?"
+  still got today's old forecast 166 (Moderate) and yesterday's measured 162, while today's measured AQI was 227
+  (Poor). The answer made the air look better than it was. Fixed locally (`docs/assistant.md`, "Today already
+  measured"); the live site still has the old assistant until it is redeployed.
+- Once today is measured, yesterday's measured AQI is not given even when the user asks for it.
+- The local database holds forecasts for one day only (2026-12-24). The evening case "both days and today's
+  bulletin saved" is tested on real data read from the live public API (`tests/data/assistant_forecasts_round6.json`);
+  in that data only Lucknow has a measured category worse than its forecast one.
+- In round 6 a broken network made one assistant question wait 945 s (urllib's timeout does not cover the DNS
+  lookup). Fixed: each Gemini request now has a hard time limit (20 s in the API). The 25 s limit for the whole
+  question is still only checked between LLM turns, so a request that starts just before it can end after it, and
+  retries after a 429 or 5xx error add to that.
 - The number guard checks that every number came from a tool, and (rule 5) that the predicted and measured
   numbers are each labelled with the right day and kind. One sentence holding both numbers is not checked for
   which word belongs to which number.

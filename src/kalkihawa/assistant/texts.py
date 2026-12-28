@@ -57,6 +57,18 @@ TEXT = {
         "hi": "सबसे ताज़ा मापा गया AQI ({date} का CPCB बुलेटिन): {aqi}।",
         "hinglish": "Sabse naya measured AQI ({date} ka CPCB bulletin): {aqi}.",
     },
+    # evening, once today's CPCB bulletin is saved: a question about today starts with TODAY's MEASURED AQI
+    "measured_today_lead": {
+        "en": "{city}, today ({date}): measured AQI {aqi} ({category}), from today's CPCB bulletin.",
+        "hi": "{city}, आज ({date}): मापा गया AQI {aqi} ({category}), आज के CPCB बुलेटिन से।",
+        "hinglish": "{city}, aaj ({date}): measured AQI {aqi} ({category}), aaj ke CPCB bulletin se.",
+    },
+    "old_forecast": {
+        # today's old forecast, only after the measured AQI and only in the past tense
+        "en": "The forecast for today, made yesterday evening, had been {aqi} ({category}).",
+        "hi": "आज के लिए बीती शाम बना अनुमान {aqi} ({category}) बताया गया था।",
+        "hinglish": "Aaj ke liye pichhli shaam bana forecast {aqi} ({category}) bataya gaya tha.",
+    },
     "tomorrow_not_ready": {
         "en": "Tomorrow's forecast for {city} is not ready yet: it arrives after about 18:20 IST. Until then, here is today's forecast.",
         "hi": "{city} के लिए कल का अनुमान अभी तैयार नहीं है: यह लगभग 18:20 IST के बाद आता है। तब तक आज का अनुमान:",
@@ -98,6 +110,12 @@ TEXT = {
         "en": "The model's reasons (not proven causes), compared with the measured AQI of {date}:",
         "hi": "मॉडल के कारण (साबित हुई वजहें नहीं), {date} के मापे गए AQI की तुलना में:",
         "hinglish": "Model ke kaaran (saabit wajah nahi), {date} ke measured AQI ke mukable:",
+    },
+    "reasons_intro_old": {
+        # "why" about today once it is measured: the reasons are those of the old forecast
+        "en": "The model's reasons for that forecast (not proven causes), compared with the measured AQI of {date}:",
+        "hi": "उस अनुमान के लिए मॉडल के कारण (साबित हुई वजहें नहीं), {date} के मापे गए AQI की तुलना में:",
+        "hinglish": "Us forecast ke liye model ke kaaran (saabit wajah nahi), {date} ke measured AQI ke mukable:",
     },
     "push_up": {"en": "{label} pushes AQI up by {size}", "hi": "{label} AQI को {size} ऊपर धकेलता है",
                 "hinglish": "{label} AQI ko {size} upar dhakelta hai"},
@@ -167,6 +185,22 @@ TEXT = {
         "en": "{cities} have the same predicted AQI for today: {aqi} ({category}).",
         "hi": "{cities} का आज का अनुमानित AQI एक जैसा है: {aqi} ({category})।",
         "hinglish": "{cities} ka aaj ka predicted AQI ek jaisa hai: {aqi} ({category}).",
+    },
+    "compare_worst_measured": {
+        "en": "Of these, {city} has the highest measured AQI today: {aqi} ({category}).",
+        "hi": "इनमें आज का सबसे ज़्यादा मापा गया AQI {city} का है: {aqi} ({category})।",
+        "hinglish": "Inmein aaj ka sabse zyada measured AQI {city} ka hai: {aqi} ({category}).",
+    },
+    "compare_same_measured": {
+        "en": "{cities} have the same measured AQI today: {aqi} ({category}).",
+        "hi": "{cities} का आज का मापा गया AQI एक जैसा है: {aqi} ({category})।",
+        "hinglish": "{cities} ka aaj ka measured AQI ek jaisa hai: {aqi} ({category}).",
+    },
+    "compare_not_same_kind": {
+        # a measured AQI is never ranked against a forecast
+        "en": "Some of these are measured values and some are forecasts, so they are not compared.",
+        "hi": "इनमें कुछ मापे गए मान हैं और कुछ अनुमान, इसलिए इनकी तुलना नहीं की गई।",
+        "hinglish": "Inmein kuch measured values hain aur kuch forecasts, isliye inki tulna nahi ki gayi.",
     },
     "compare_different_days": {
         # numbers for different days are never ranked against each other

@@ -27,7 +27,13 @@ template (built from the tool results alone). The checks are plain code, not ano
    unavailable because there is no forecast for tomorrow" is refused whenever a tool returned a measured AQI.
 7. Health text: only CPCB's exact English sentence, for the category of a forecast the tools returned. CPCB's
    sentence for another category (e.g. Moderate's on a Satisfactory day) is refused, and so is any other health
-   wording: the LLM's own translation or rewording of CPCB's text, in Hindi, Hinglish or English.
+   wording: the LLM's own translation or rewording of CPCB's text, in Hindi, Hinglish or English. Once today is
+   measured (lead = measured_today), only the MEASURED category's sentence is allowed for that city. CPCB's
+   sentence must always be introduced as CPCB's: "CPCB" (or सीपीसीबी) must come shortly before it.
+8. Today measured first (evening, once today's CPCB bulletin is saved, lead = measured_today): a reply about
+   today must give today's MEASURED AQI, before any forecast number for that city, and today's old forecast may
+   appear only in the past tense ("had been", "was", था/थी, tha/thi). So "Lucknow today: 166 (Moderate), measured
+   yesterday 162" is refused when today's bulletin says 227.
 
 Known limit of rule 5: it works sentence by sentence. One sentence that holds both the predicted and the measured
 number ("Tomorrow 207, today 150") is not checked for which number belongs to which word. The fixed template never
@@ -81,6 +87,9 @@ NOT_AVAILABLE = re.compile(
 MONTHS = {1: "jan|जनवरी", 2: "feb|फ़रवरी|फरवरी", 3: "mar|मार्च", 4: "apr|अप्रैल", 5: "may|मई", 6: "jun|जून",
           7: "jul|जुलाई", 8: "aug|अगस्त", 9: "sep|सितंबर|सितम्बर", 10: "oct|अक्टूबर|अक्तूबर",
           11: "nov|नवंबर|नवम्बर", 12: "dec|दिसंबर|दिसम्बर"}
+PAST_WORDS = re.compile(r"\bhad\b|\bwas\b|\bwere\b|था|थी|थे|\btha\b|\bthi\b", re.IGNORECASE)
+CPCB_NAME = re.compile(r"CPCB|सीपीसीबी", re.IGNORECASE)
+CPCB_INTRO_CHARS = 100   # CPCB must be named this close before its sentence
 SENTENCE_END = re.compile(r"(?<=[.!?।])\s+|\n+")
 
 
@@ -165,6 +174,45 @@ def day_mixup(text: str, tool_results: list) -> str:
     return ""
 
 
+def _without_dates(text: str) -> str:
+    return re.sub(r"\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}", " ", text.translate(DEVANAGARI_DIGITS))
+
+
+def _first_position(text: str, number: str):
+    """Where a number first appears as a whole value (150 also matches 150.0), or None."""
+    for match in NUMBER.finditer(text):
+        if _normal(match.group().replace(",", ".")) == number:
+            return match.start()
+    return None
+
+
+def measured_lead_problem(text: str, tool_results: list) -> str:
+    """Rule 8. Once today is measured, a reply about today leads with the measured AQI."""
+    plain = _without_dates(text)
+    for result in tool_results:
+        if not (isinstance(result, dict) and result.get("lead") == "measured_today"):
+            continue
+        city, measured = result["city"], _normal(str(result["measured_aqi"]))
+        at_m = _first_position(plain, measured)
+        if at_m is None:
+            return f"today's measured AQI {measured} ({city}) is left out of a reply about today"
+        if not result.get("available") or "predicted_aqi" not in result:
+            continue
+        predicted = _normal(str(result["predicted_aqi"]))
+        if predicted == measured:
+            continue
+        at_p = _first_position(plain, predicted)
+        if at_p is not None and at_p < at_m:
+            return f"the forecast {predicted} ({city}) comes before today's measured AQI {measured}"
+        if result["forecast_for"] == "today":
+            for sentence in _sentences(plain):
+                if predicted in {_normal(n.replace(",", ".")) for n in NUMBER.findall(sentence)} \
+                        and not PAST_WORDS.search(sentence):
+                    return (f"today's old forecast {predicted} ({city}) given as if it were current, although today "
+                            f"is measured ({measured}); it may only be given as 'had been'")
+    return ""
+
+
 def false_reason(text: str, tool_results: list) -> str:
     """Rule 6. A sentence saying something is not available or not ready must be true."""
     forecasts = [r for r in tool_results if isinstance(r, dict) and r.get("available") and "predicted_aqi" in r]
@@ -221,6 +269,9 @@ def check_reply(text: str, tool_results: list) -> GuardResult:
     false = false_reason(text, tool_results)
     if false:
         return GuardResult(False, false)
+    lead = measured_lead_problem(text, tool_results)
+    if lead:
+        return GuardResult(False, lead)
     wrong = health_text_problem(text, tool_results)
     if wrong:
         return GuardResult(False, wrong)
@@ -247,7 +298,9 @@ def health_text_problem(text: str, tool_results: list):
     Refused: CPCB's sentence for another category, and any other health wording (the LLM's own translation or
     rewording of CPCB's text, in Hindi, Hinglish or English)."""
     statements = json.loads(HEALTH_FILE.read_text(encoding="utf-8"))["statements"]
-    forecast_categories = {r["category"] for r in tool_results if isinstance(r, dict) and "predicted_aqi" in r}
+    # the category each city's statement is for: today's MEASURED one once today leads, else the forecast's
+    forecast_categories = {r.get("health_category") or r["category"] for r in tool_results
+                           if isinstance(r, dict) and ("predicted_aqi" in r or r.get("lead"))}
     rest = text
     for category, statement in statements.items():
         # the sentence, ignoring case, spacing and punctuation between its words
@@ -255,6 +308,9 @@ def health_text_problem(text: str, tool_results: list):
         if exact.search(rest):
             if category not in forecast_categories:
                 return f"CPCB's health statement for {category}, but no forecast here is {category}"
+            for match in exact.finditer(text):
+                if not CPCB_NAME.search(text[max(0, match.start() - CPCB_INTRO_CHARS):match.start()]):
+                    return f"CPCB's health statement for {category} without saying it is CPCB's"
             rest = exact.sub(" ", rest)
     # searched in the text itself: Python's \w does not count Hindi vowel signs, so splitting into words would
     # break words like फेफड़ों apart

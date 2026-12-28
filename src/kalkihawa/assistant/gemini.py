@@ -4,8 +4,8 @@ not used by the API or the website.
 Safety around the LLM is in assistant.py and guard.py; this file only talks to Gemini, and fails cleanly:
 - The key is read from LLM_API_KEY in .env and sent only in the x-goog-api-key header. It is never put in a URL,
   an error message or a log line.
-- Every request has a timeout. A timeout is not retried (the user is already waiting); the assistant then uses
-  its fixed answer.
+- Every request has a hard time limit (post_with_limit), DNS lookup included. A timeout is not retried
+  (the user is already waiting); the assistant then uses its fixed answer.
 - Rate limits (429) and server errors (500, 503, 504) are retried at most MAX_RETRIES times, waiting as long as
   Google asks (Retry-After header or RetryInfo), but never more than MAX_WAIT_SECONDS.
 - Output is capped (MAX_OUTPUT_TOKENS). A reply that stopped for any reason other than a normal finish (cut off,
@@ -17,7 +17,9 @@ received (ProviderReply.raw) and sent back unchanged with the tool results.
 """
 import json
 import os
+import queue
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -40,6 +42,30 @@ def urllib_post(url: str, body: bytes, headers: dict, timeout: float) -> tuple:
             return response.status, dict(response.headers), response.read()
     except urllib.error.HTTPError as error:
         return error.code, dict(error.headers or {}), error.read()
+
+
+def post_with_limit(post, url: str, body: bytes, headers: dict, timeout: float) -> tuple:
+    """post(...), but never waiting longer than `timeout` seconds in total: then TimeoutError.
+
+    urllib's own timeout does not cover the DNS lookup, so a request can hang for minutes when the network is down.
+    The request therefore runs in its own thread, and we stop waiting for it. Python cannot kill a thread: a hung one
+    ends by itself later and its answer is ignored. It is a daemon thread, so it never keeps the program running."""
+    outcome = queue.Queue()
+
+    def run():
+        try:
+            outcome.put((post(url, body, headers, timeout), None))
+        except Exception as error:      # handed over, and raised again below in the caller's thread
+            outcome.put((None, error))
+
+    threading.Thread(target=run, name="gemini-request", daemon=True).start()
+    try:
+        answer, error = outcome.get(timeout=timeout)
+    except queue.Empty:
+        raise TimeoutError(f"no answer within {timeout} s") from None
+    if error is not None:
+        raise error
+    return answer
 
 
 def to_gemini_contents(messages: list) -> tuple:
@@ -133,7 +159,8 @@ class GeminiProvider(Provider):
         for attempt in range(MAX_RETRIES + 1):
             self.calls += 1
             try:
-                status, response_headers, response_body = self._post(url, body, headers, self._timeout)
+                status, response_headers, response_body = post_with_limit(
+                    self._post, url, body, headers, self._timeout)
             except (TimeoutError, urllib.error.URLError, OSError) as error:
                 raise ProviderError(f"no answer from Gemini ({type(error).__name__})") from None
             if status == 200:
