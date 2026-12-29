@@ -47,9 +47,9 @@ TEXT = {
     },
     # the latest MEASURED AQI, always with its bulletin date; never called a forecast
     "measured_today": {
-        "en": "Today's measured AQI (CPCB bulletin of {date}): {aqi}.",
-        "hi": "आज का मापा गया AQI ({date} का CPCB बुलेटिन): {aqi}।",
-        "hinglish": "Aaj ka measured AQI ({date} ka CPCB bulletin): {aqi}.",
+        "en": "Today's measured AQI (CPCB bulletin of {date}): {aqi} ({category}).",
+        "hi": "आज का मापा गया AQI ({date} का CPCB बुलेटिन): {aqi} ({category})।",
+        "hinglish": "Aaj ka measured AQI ({date} ka CPCB bulletin): {aqi} ({category}).",
     },
     "measured_earlier": {
         # daytime: the newest bulletin is from an earlier day, so it is not called today's
@@ -126,6 +126,18 @@ TEXT = {
         # Hindi: CPCB's exact English sentence, introduced as such; never a translation
         "hi": "{category} श्रेणी के लिए CPCB का मूल अंग्रेज़ी कथन: \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
         "hinglish": "{category} ke liye CPCB ka original English statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
+    },
+    "health_today": {
+        # both sentences are given (no single day named): this one is for today's measured AQI
+        "en": "CPCB's health statement for today's measured AQI ({category}): \"{statement}\" (source: CPCB daily AQI bulletin).",
+        "hi": "आज के मापे गए AQI ({category}) के लिए CPCB का मूल अंग्रेज़ी कथन: \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
+        "hinglish": "Aaj ke measured AQI ({category}) ke liye CPCB ka original English statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
+    },
+    "health_tomorrow": {
+        # today's measured category differs from tomorrow's forecast: say which day CPCB's sentence is for
+        "en": "CPCB's health statement for tomorrow's forecast ({category}): \"{statement}\" (source: CPCB daily AQI bulletin).",
+        "hi": "कल के अनुमान ({category}) के लिए CPCB का मूल अंग्रेज़ी कथन: \"{statement}\" (स्रोत: CPCB दैनिक AQI बुलेटिन)।",
+        "hinglish": "Kal ke forecast ({category}) ke liye CPCB ka original English statement: \"{statement}\" (source: CPCB daily AQI bulletin).",
     },
     "no_medical": {
         "en": "I can't give medical advice, a diagnosis or medicine advice. Please ask a doctor.",

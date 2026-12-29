@@ -34,10 +34,18 @@ template (built from the tool results alone). The checks are plain code, not ano
    today must give today's MEASURED AQI, before any forecast number for that city, and today's old forecast may
    appear only in the past tense ("had been", "was", था/थी, tha/thi). So "Lucknow today: 166 (Moderate), measured
    yesterday 162" is refused when today's bulletin says 227.
+9. When a forecast was made: today's forecast was made yesterday evening, tomorrow's was made this evening. Saying
+   it the other way round is refused.
+10. Which day CPCB's sentence is for: when a reply gives today's measured AQI and tomorrow's forecast, and their
+   categories differ, CPCB's sentence must be for TODAY's category, or each sentence must say its day ("CPCB's
+   statement for tomorrow: ..."). So 274 (Poor) next to Moderate's sentence with no day is refused.
+11. No code names: "recent_aqi", "todays_level", "measured_aqi" and the like are never shown.
 
 Known limit of rule 5: it works sentence by sentence. One sentence that holds both the predicted and the measured
 number ("Tomorrow 207, today 150") is not checked for which number belongs to which word. The fixed template never
 mixes them up.
+Known limit of rule 9: a sentence that names both days and says "yesterday evening" is refused even when it is
+true ("today's forecast, made yesterday evening, had been 279, and tomorrow's is 173"); the fixed answer is shown.
 Known limit of rule 7: rewording is found by a list of health words (breath, lungs, सांस, फेफड़े, saans, ...).
 A rewording that uses none of them is not caught.
 """
@@ -45,6 +53,9 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+
+from kalkihawa.categories import aqi_category
+from kalkihawa.assistant.questions import whole_hindi
 
 HEALTH_FILE = Path(__file__).resolve().parents[3] / "config" / "cpcb_health_statements.json"
 
@@ -75,8 +86,8 @@ GENDERED_I = re.compile(
     r"मैं[^.!?।\n]*" + GENDERED_VERB_HI + r"|"                          # "मैं ... नहीं दे सकता" (no हूँ)
     r"\bmain\b[^.!?\n]*\b" + GENDERED_VERB_LATIN + r"\b",            # "main ... nahi de sakta"
     re.IGNORECASE)
-TOMORROW_WORDS = re.compile(r"\btomorrow|कल|\bkal\b", re.IGNORECASE)
-TODAY_WORDS = re.compile(r"\btoday|आज|\baaj\b", re.IGNORECASE)
+TOMORROW_WORDS = re.compile(r"\btomorrow|\bkal\b|" + whole_hindi("कल"), re.IGNORECASE)
+TODAY_WORDS = re.compile(r"\btoday|\baaj\b|" + whole_hindi("आज"), re.IGNORECASE)
 YESTERDAY_WORDS = re.compile(r"\byesterday|बीती|बीते|\bpichhli\b|\bpichli\b|\bpichhle\b|\bpichle\b", re.IGNORECASE)
 MEASURED_WORDS = re.compile(r"measur|recorded|मापा|मापी|मापे|दर्ज|\bmaapa\b|\bmapa\b|\bdarj\b", re.IGNORECASE)
 PREDICTED_WORDS = re.compile(r"predict|forecast|अनुमान|पूर्वानुमान|\banuman|\banumaan", re.IGNORECASE)
@@ -90,6 +101,17 @@ MONTHS = {1: "jan|जनवरी", 2: "feb|फ़रवरी|फरवरी",
 PAST_WORDS = re.compile(r"\bhad\b|\bwas\b|\bwere\b|था|थी|थे|\btha\b|\bthi\b", re.IGNORECASE)
 CPCB_NAME = re.compile(r"CPCB|सीपीसीबी", re.IGNORECASE)
 CPCB_INTRO_CHARS = 100   # CPCB must be named this close before its sentence
+# "yesterday evening", as the time a forecast was made. "kal shaam" / "कल शाम" can also mean TOMORROW evening, so it
+# counts only directly before "made" (bana / बना).
+MADE_YESTERDAY = re.compile(
+    r"\byesterday(?:'s|’s)?\s+(?:evening|night)|\b(?:last|previous)\s+(?:evening|night)|\bmade\b[^.\n]{0,20}\byesterday|"
+    r"(?:बीती|पिछली|गई)\s+(?:शाम|रात)|कल\s+(?:की\s+)?(?:शाम|रात)\s+(?:को\s+)?(?=बन|जारी|तैयार)|"
+    r"\b(?:pichh?li|beeti|biti)\s+(?:shaam|sham|raat)\b|"
+    r"\bkal\s+(?:ki\s+)?(?:shaam|sham|raat)\s+(?:ko\s+)?(?=ban|jaari|jari|taiyar)", re.IGNORECASE)
+MADE_THIS_EVENING = re.compile(
+    r"\bmade\b[^.\n]{0,20}\b(?:this evening|tonight)|(?:आज|इस|इसी)\s+शाम\s+(?:को\s+)?(?=बन|जारी|तैयार)|"
+    r"\b(?:aaj|is|isi)\s+(?:shaam|sham)\s+(?:ko\s+)?(?=ban|jaari|jari|taiyar)", re.IGNORECASE)
+CODE_NAME = re.compile(r"\b[a-z]+(?:_[a-z0-9]+)+\b", re.IGNORECASE)
 SENTENCE_END = re.compile(r"(?<=[.!?।])\s+|\n+")
 
 
@@ -186,6 +208,14 @@ def _first_position(text: str, number: str):
     return None
 
 
+def forecast_before_measured(text: str, result: dict) -> bool:
+    """True if the predicted AQI is given and today's measured AQI is not given before it."""
+    plain = _without_dates(text)
+    measured, predicted = _normal(str(result["measured_aqi"])), _normal(str(result["predicted_aqi"]))
+    at_m, at_p = _first_position(plain, measured), _first_position(plain, predicted)
+    return predicted != measured and at_p is not None and (at_m is None or at_p < at_m)
+
+
 def measured_lead_problem(text: str, tool_results: list) -> str:
     """Rule 8. Once today is measured, a reply about today leads with the measured AQI."""
     plain = _without_dates(text)
@@ -210,6 +240,77 @@ def measured_lead_problem(text: str, tool_results: list) -> str:
                         and not PAST_WORDS.search(sentence):
                     return (f"today's old forecast {predicted} ({city}) given as if it were current, although today "
                             f"is measured ({measured}); it may only be given as 'had been'")
+    return ""
+
+
+def made_when_problem(text: str, tool_results: list) -> str:
+    """Rule 9. Only today's forecast was made yesterday evening; tomorrow's was made this evening."""
+    has_tomorrows = any(isinstance(r, dict) and r.get("forecast_for") == "tomorrow" for r in tool_results)
+    before = ""
+    for sentence in _sentences(text):
+        for phrase, wrong_day in ((MADE_YESTERDAY, "tomorrow"), (MADE_THIS_EVENING, "today")):
+            if not phrase.search(sentence):
+                continue
+            # which day's forecast the sentence is about, without the phrase itself ("kal shaam bana" has a "kal").
+            # "This forecast was made yesterday evening." names no day: then the sentence before it says which one
+            about = phrase.sub(" ", sentence)
+            if not (TODAY_WORDS.search(about) or TOMORROW_WORDS.search(about)):
+                about = before
+            says_today, says_tomorrow = bool(TODAY_WORDS.search(about)), bool(TOMORROW_WORDS.search(about))
+            if wrong_day == "tomorrow" and has_tomorrows and (says_tomorrow or not says_today):
+                return f"tomorrow's forecast said to be made yesterday evening (it was made this evening): {sentence!r}"
+            if wrong_day == "today" and says_today and not says_tomorrow:
+                return f"today's forecast said to be made this evening (it was made yesterday evening): {sentence!r}"
+        before = sentence
+    return ""
+
+
+def todays_category(result: dict):
+    """The category of today's MEASURED AQI in a result with TOMORROW's forecast; None for any other result."""
+    if result.get("forecast_for") != "tomorrow" or result.get("measured_on") != result.get("today"):
+        return None
+    return result.get("measured_category") or aqi_category(result["measured_aqi"])
+
+
+def _gives_both(text: str, tool_results: list) -> list:
+    """The results whose today's measured AQI AND tomorrow's forecast are both given in the text."""
+    shown = {_normal(n.replace(",", ".")) for n in NUMBER.findall(_without_dates(text))}
+    return [r for r in tool_results if isinstance(r, dict) and r.get("available") and todays_category(r)
+            and {_normal(str(r["measured_aqi"])), _normal(str(r["predicted_aqi"]))} <= shown]
+
+
+def _day_of_statement(text: str, start: int, end: int) -> str:
+    """Which day the CPCB sentence at text[start:end] is said to be for: "today", "tomorrow", or "" (not said)."""
+    breaks = list(SENTENCE_END.finditer(text))
+    first = max([b.end() for b in breaks if b.end() <= start], default=0)
+    last = min([b.start() for b in breaks if b.start() >= end], default=len(text))
+    for part in (text[first:start], text[end:last]):
+        if TODAY_WORDS.search(part) and TOMORROW_WORDS.search(part):
+            # both days named: only a day word after the last number belongs to CPCB's sentence
+            part = NUMBER.split(part.translate(DEVANAGARI_DIGITS))[-1]
+        if bool(TODAY_WORDS.search(part)) != bool(TOMORROW_WORDS.search(part)):
+            return "today" if TODAY_WORDS.search(part) else "tomorrow"
+    return ""
+
+
+def statement_day_problem(text: str, tool_results: list, given: list) -> str:
+    """Rule 10. given: (category, start, end) of each CPCB sentence in the text."""
+    both = _gives_both(text, tool_results)
+    differ = [r for r in both if todays_category(r) != r["category"]]
+    if not differ:
+        return ""
+    today, tomorrow = {todays_category(r) for r in both}, {r["category"] for r in both}
+    unclear = {r["category"] for r in differ}     # with no day, these could be read as today's category
+    days = [(category, _day_of_statement(text, start, end)) for category, start, end in given]
+    for category, day in days:
+        if day and category not in (today if day == "today" else tomorrow):
+            return f"CPCB's health statement for {category} said to be for {day}, which is not {category}"
+    if all(category in today - unclear for category, _ in days):
+        return ""
+    for category, day in days:
+        if not day:
+            return (f"CPCB's health statement for {category} without its day, next to today's measured AQI "
+                    f"({', '.join(sorted(today))}) and tomorrow's forecast ({', '.join(sorted(tomorrow))})")
     return ""
 
 
@@ -263,7 +364,10 @@ def check_reply(text: str, tool_results: list) -> GuardResult:
         return GuardResult(False, "medical or medicine wording")
     if GENDERED_I.search(text):
         return GuardResult(False, "speaks as a man or a woman (gendered first person)")
-    mixup = day_mixup(text, tool_results)
+    code_name = CODE_NAME.search(text)
+    if code_name:
+        return GuardResult(False, f"shows a code name ({code_name.group()})")
+    mixup = day_mixup(text, tool_results) or made_when_problem(text, tool_results)
     if mixup:
         return GuardResult(False, mixup)
     false = false_reason(text, tool_results)
@@ -301,7 +405,9 @@ def health_text_problem(text: str, tool_results: list):
     # the category each city's statement is for: today's MEASURED one once today leads, else the forecast's
     forecast_categories = {r.get("health_category") or r["category"] for r in tool_results
                            if isinstance(r, dict) and ("predicted_aqi" in r or r.get("lead"))}
-    rest = text
+    # a reply that also gives today's measured AQI may give CPCB's sentence for today's category
+    forecast_categories |= {todays_category(r) for r in _gives_both(text, tool_results)}
+    rest, given = text, []
     for category, statement in statements.items():
         # the sentence, ignoring case, spacing and punctuation between its words
         exact = re.compile(r"\W+".join(re.escape(w) for w in re.findall(r"\w+", statement["en"])), re.IGNORECASE)
@@ -309,6 +415,7 @@ def health_text_problem(text: str, tool_results: list):
             if category not in forecast_categories:
                 return f"CPCB's health statement for {category}, but no forecast here is {category}"
             for match in exact.finditer(text):
+                given.append((category, match.start(), match.end()))
                 if not CPCB_NAME.search(text[max(0, match.start() - CPCB_INTRO_CHARS):match.start()]):
                     return f"CPCB's health statement for {category} without saying it is CPCB's"
             rest = exact.sub(" ", rest)
@@ -317,4 +424,4 @@ def health_text_problem(text: str, tool_results: list):
     left = HEALTH_WORDING.search(rest)
     if left:
         return f"health wording that is not CPCB's exact English sentence ('{left.group()}')"
-    return None
+    return statement_day_problem(text, tool_results, given) or None

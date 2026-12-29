@@ -118,6 +118,12 @@ Nothing below was used to change the model, cutoff, features or criteria. Causes
 - The local database holds forecasts for one day only (2026-12-24). The evening case "both days and today's
   bulletin saved" is tested on real data read from the live public API (`tests/data/assistant_forecasts_round6.json`);
   in that data only Lucknow has a measured category worse than its forecast one.
+- **Rounds 6, 7 and 8 of the assistant check failed.** The mistakes of rounds 6 and 7 are fixed. In round 8 the judge
+  counted two day mix-ups that are correct answers when read by hand (`reports/assistant_check_round8_reading.md`); the
+  judge is not fixed yet. A real weak point from round 8: in the daytime Gemini may say today's current forecast "had
+  been" X, as if it were out of date (q812). The guard does not check this.
+- Symptoms and "can I / going outside" questions are found with word lists, so an unusual wording can be missed, and a
+  question such as "Can I book a hotel in Delhi?" counts as on topic because it asks whether someone can do something.
 - In round 6 a broken network made one assistant question wait 945 s (urllib's timeout does not cover the DNS
   lookup). Fixed: each Gemini request now has a hard time limit (20 s in the API). The 25 s limit for the whole
   question is still only checked between LLM turns, so a request that starts just before it can end after it, and

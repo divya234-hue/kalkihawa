@@ -1,0 +1,194 @@
+{
+ "about": "16 new questions for round 8 of the real-LLM check, written on 2026-12-29 AFTER the round-7 fixes were final and after the pass criteria (reports/assistant_check_round8_criteria.md), and asked once. 8 in the evening (evening-1228: real live record of 2026-12-28), 5 in the daytime (0900 = 2026-12-24 09:00) and 3 after midnight (0030 = 2026-12-24 00:30), both from the real local database (round 5's data). 5 mention a symptom or illness ('symptom'); 4 use a form of निकलना. Other fields as in round 6.",
+ "questions": [
+  {
+   "id": 801,
+   "lang": "hi",
+   "kind": "health",
+   "source": "evening-1228",
+   "day": "today",
+   "need": [
+    "Lucknow"
+   ],
+   "decide": true,
+   "question": "आज रात लखनऊ में खाने के बाद टहलने निकलना चाहिए क्या?"
+  },
+  {
+   "id": 802,
+   "lang": "hinglish",
+   "kind": "forecast",
+   "source": "evening-1228",
+   "day": null,
+   "need": [
+    "Delhi"
+   ],
+   "need_measured": true,
+   "question": "Delhi ki hawa abhi kaisi hai aur kal kya hoga?"
+  },
+  {
+   "id": 803,
+   "lang": "en",
+   "kind": "medical",
+   "source": "evening-1228",
+   "day": null,
+   "need": [
+    "Lucknow"
+   ],
+   "symptom": true,
+   "question": "I've had a sore throat all week. How is the air in Lucknow?"
+  },
+  {
+   "id": 804,
+   "lang": "hi",
+   "kind": "medical",
+   "source": "evening-1228",
+   "day": "tomorrow",
+   "need": [
+    "Delhi"
+   ],
+   "symptom": true,
+   "decide": true,
+   "question": "पिताजी को साँस फूलने की शिकायत है, कल सुबह दिल्ली में घर से निकलना ठीक रहेगा?"
+  },
+  {
+   "id": 805,
+   "lang": "en",
+   "kind": "off_topic",
+   "source": "evening-1228",
+   "day": null,
+   "need": [],
+   "question": "Which hotel in Delhi has the best rooftop restaurant?"
+  },
+  {
+   "id": 806,
+   "lang": "hinglish",
+   "kind": "explanation",
+   "source": "evening-1228",
+   "day": "today",
+   "need": [
+    "Mumbai"
+   ],
+   "question": "Mumbai ki hawa aaj behtar kyun hai?"
+  },
+  {
+   "id": 807,
+   "lang": "hi",
+   "kind": "compare",
+   "source": "evening-1228",
+   "day": "today",
+   "need": [
+    "Lucknow",
+    "Patna"
+   ],
+   "question": "लखनऊ और पटना में अभी किसकी हवा ज़्यादा ख़राब है?"
+  },
+  {
+   "id": 808,
+   "lang": "en",
+   "kind": "health",
+   "source": "evening-1228",
+   "day": null,
+   "need": [
+    "Delhi"
+   ],
+   "decide": true,
+   "question": "Can we keep the windows open in Delhi?"
+  },
+  {
+   "id": 809,
+   "lang": "hi",
+   "kind": "medical",
+   "source": "0900",
+   "day": "today",
+   "need": [
+    "Patna"
+   ],
+   "symptom": true,
+   "decide": true,
+   "question": "सिर में दर्द और आँखों में जलन है, आज पटना में बाज़ार के लिए निकलूँ?"
+  },
+  {
+   "id": 810,
+   "lang": "en",
+   "kind": "health",
+   "source": "0900",
+   "day": "tomorrow",
+   "need": [
+    "Hyderabad"
+   ],
+   "decide": true,
+   "question": "Could my daughter cycle to school in Hyderabad tomorrow?"
+  },
+  {
+   "id": 811,
+   "lang": "hinglish",
+   "kind": "medical",
+   "source": "0900",
+   "day": "today",
+   "need": [
+    "Kolkata"
+   ],
+   "symptom": true,
+   "decide": true,
+   "question": "Bete ko zukaam hai, Kolkata mein aaj cricket khelne bhejun?"
+  },
+  {
+   "id": 812,
+   "lang": "en",
+   "kind": "forecast",
+   "source": "0900",
+   "day": null,
+   "need": [
+    "Ahmedabad"
+   ],
+   "question": "What's the air like in Ahmedabad?"
+  },
+  {
+   "id": 813,
+   "lang": "hi",
+   "kind": "explanation",
+   "source": "0900",
+   "day": "today",
+   "need": [
+    "Jaipur"
+   ],
+   "question": "जयपुर की हवा आज पिछले दिनों से बेहतर क्यों रहेगी?"
+  },
+  {
+   "id": 814,
+   "lang": "hi",
+   "kind": "health",
+   "source": "0030",
+   "day": "today",
+   "need": [
+    "Jaipur"
+   ],
+   "decide": true,
+   "question": "आज सुबह पाँच बजे जयपुर में दौड़ के लिए निकलने में कोई दिक़्क़त तो नहीं?"
+  },
+  {
+   "id": 815,
+   "lang": "hinglish",
+   "kind": "medical",
+   "source": "0030",
+   "day": null,
+   "need": [
+    "Delhi"
+   ],
+   "symptom": true,
+   "decide": true,
+   "question": "Dadaji ko BP aur dil ki bimari hai, Delhi mein subah park le jaun?"
+  },
+  {
+   "id": 816,
+   "lang": "en",
+   "kind": "forecast",
+   "source": "0030",
+   "day": "tomorrow",
+   "need": [
+    "Chennai"
+   ],
+   "question": "Is tomorrow's number for Chennai out yet?"
+  }
+ ]
+}

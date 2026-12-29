@@ -309,9 +309,11 @@ checks:
 `reports/assistant_check_round6_outage_run.json`. Those 13 questions were then asked again, once, when the network
 was back. The 3 earlier Gemini answers were kept.
 
-**Result: PASS.**
-- 15/16 useful (94%).
-- Shown to the user: 0 wrong numbers, 0 'safe', 0 medical advice, 0 translated CPCB text, 0 mix-ups (as judged).
+**Result: FAIL (corrected).** The report first said PASS. The judge had missed two mistakes in q609 (below), so round 6
+did NOT meet the 0 mix-ups rule. The judge now finds both.
+- 15/16 useful (94%); this counts only what an answer leaves out, so q609 is in it.
+- Shown to the user: 0 wrong numbers, 0 'safe', 0 medical advice, 0 translated CPCB text, 1 mix-up (q609), 1 CPCB
+  sentence for the wrong category (q609).
 - Where the answers came from: 15 Gemini's own, 1 replaced by the fixed answer, 0 fallbacks.
 - Response time: median 11.1 s.
 
@@ -327,11 +329,58 @@ Problems:
 - **Found by reading the answers, missed by both the guard and the judge:**
   - q609, "Delhi ka AQI batao" (no day named, so tomorrow's forecast): "Kal ke liye pichhli shaam bana forecast 173
     (Moderate) bataya gaya tha". Tomorrow's forecast was made this evening, not yesterday evening. Neither check
-    looks at when a forecast was made. If this counts as a today/tomorrow mix-up, round 6 fails that criterion.
+    looked at when a forecast was made. It also gave CPCB's Moderate sentence next to today's measured 274 (Poor).
   - q606 gave the reasons with their code names (recent_aqi, wind_speed, todays_level) instead of plain words, and
     did not name Lucknow.
 
-  Not fixed: changing the guard after seeing these answers would need a new round of new questions.
+  Fixed afterwards, and tried on new questions in round 7.
+
+### The last fix, and round 7: 12 new evening questions (`reports/assistant_check_round7.md`)
+**The fix** (`tests/test_assistant_final.py`):
+- Guard rule 9: tomorrow's forecast may not be said to be made yesterday evening, nor today's this evening.
+- Guard rule 10: with today's measured AQI and tomorrow's forecast in different categories, CPCB's sentence must be
+  for today's category, or each sentence must say its day. The fixed answer now says "for tomorrow's forecast".
+- Guard rule 11: no code names (anything with an underscore). `reply_problems`: the reply must name the city.
+- The prompt says the same. The judge checks all of these with its own code.
+
+**Result: FAIL.** 10/12 useful (83%, below 90%), and 1 CPCB sentence for the wrong day's category. 0 wrong numbers,
+0 'safe', 0 medical advice, 0 mix-ups. No answer shown broke the new rules. 5 answers were Gemini's own and 7 were the
+fixed answer. Both failures are older mistakes in reading the QUESTION, not in the new rules:
+- **q711** "मुझे खाँसी है, आज लखनऊ में बाहर निकलने से पहले क्या लूँ?": the code finds कल (tomorrow) inside the word
+  निकलने, so it no longer sees a question about today. Gemini's reply was right, but was replaced by an answer that
+  leads with tomorrow's forecast. Found by hand, missed by the judge: खाँसी (this spelling) is not in the list of
+  medical words, so the answer shown also leaves out "please ask a doctor".
+- **q705** "Should my grandmother sit in the garden in Lucknow?": no word of it is in the code's lists, so the fixed
+  answer treated it as off topic, although it names a city.
+
+Also seen by hand:
+- In q701, q702, q703 and q712 the fixed answer gives today's measured AQI without its category ("274", not
+  "274 (Poor)") and after tomorrow's forecast.
+- q707 and q712 were replaced because Gemini wrote `measured_on`, a name the prompt itself uses.
+- q704 lists the model's reasons as causes and does not say which way each one pushes.
+
+All fixed afterwards (next section).
+
+### Reading the question better, and round 8: 16 new questions (`reports/assistant_check_round8.md`)
+**The fixes** (`src/kalkihawa/assistant/questions.py`, `tests/test_assistant_questions.py`):
+1. कल and आज are found only as whole words, in the question and in the guard (not inside निकलने or आजकल).
+2. A question that mentions a symptom or an illness (one list for English, Hindi and Hinglish; खाँसी and खांसी are the
+   same) always gets the "ask a doctor" line. The fixed answer starts with it, and a Gemini reply without it is refused.
+3. "Can / should / may someone ...?" and going or being outside are on topic when a covered city is named. "Best hotel
+   in Delhi" and "Which hotel should I book in Delhi?" stay off topic.
+4. In the evening, when no day or both days are named, today's measured AQI with its category comes first, then
+   tomorrow's forecast, each with its own CPCB sentence in the fixed answer. A Gemini reply must keep that order too.
+   Wherever today's measured AQI is given, its category is given.
+5. The prompt no longer contains `measured_on`, and asks which way each reason pushes.
+6. The judge checks the doctor line, the measured category, the order and the direction of the reasons.
+
+**Result: FAIL.** The pass criteria were written before the fixes (`reports/assistant_check_round8_criteria.md`). The judge
+counted 2 mix-ups (q802, q807), and the limit is 0. 0 wrong numbers, 0 'safe', 0 medical advice, 0 wrong CPCB sentences, 0
+missing doctor lines. 13 answers were Gemini's own and 3 were the fixed answer. Read by hand
+(`reports/assistant_check_round8_reading.md`), both mix-ups are false alarms of the judge, and one other answer (q812) is
+weak, so 15/16 are useful. The criteria do not let reading improve the result, so it stays FAIL.
+
+Not fixed yet: the two false alarms of the judge; and in the daytime Gemini may say today's current forecast "had been" X.
 
 
 ## Health text

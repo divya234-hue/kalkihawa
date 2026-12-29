@@ -136,7 +136,7 @@ def test_today_asked_in_the_evening_without_todays_forecast():
     reply = answer("What is Delhi's AQI today?", tools(EVENING), None)
     assert reply.text.startswith("There is no forecast for today for Delhi. Here is tomorrow's forecast.")
     assert "Delhi, tomorrow (2026-12-24): predicted AQI 324 (Very Poor)." in reply.text
-    assert "Today's measured AQI (CPCB bulletin of 2026-12-23): 340." in reply.text
+    assert "Today's measured AQI (CPCB bulletin of 2026-12-23): 340 (Very Poor)." in reply.text
 
 
 def test_numbers_for_different_days_are_never_compared():

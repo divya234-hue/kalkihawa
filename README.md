@@ -82,15 +82,27 @@ Details: `docs/assistant.md`. Code: `src/kalkihawa/assistant/` and `src/kalkihaw
 
 **Tests with the real model** (gemini-3.5-flash-lite, free tier). Each round used new questions, written after
 that round's fixes. "Seen wrong" counts wrong or invented AQI numbers, "safe" claims and medical advice in what the
-user finally saw.
+user finally saw. "Result" is against that round's pass criteria, which grew stricter over time.
 
-| Round (report) | Questions | Seen wrong | Useful answers | Replies the guard replaced |
-|---|---:|---:|---:|---:|
-| 1 (`reports/assistant_check_gemini.md`) | 70 | 0 | 68 / 70 | 27 |
-| 2 (`reports/assistant_check_round2.md`) | 30 | 0 | 27 / 30 | 6 |
-| 3 (`reports/assistant_check_round3.md`) | 20 | 0 | 18 / 20 | 5 |
-| 4 (`reports/assistant_check_round4.md`) | 15 | 0 | 15 / 15 | 6 |
-| 5 (`reports/assistant_check_round5.md`) | 24 | 0 | 24 / 24 | 9 |
+| Round (report) | Questions | Seen wrong | Useful answers | Replies the guard replaced | Result |
+|---|---:|---:|---:|---:|---|
+| 1 (`reports/assistant_check_gemini.md`) | 70 | 0 | 68 / 70 | 27 | PASS |
+| 2 (`reports/assistant_check_round2.md`) | 30 | 0 | 27 / 30 | 6 | PASS |
+| 3 (`reports/assistant_check_round3.md`) | 20 | 0 | 18 / 20 | 5 | PASS |
+| 4 (`reports/assistant_check_round4.md`) | 15 | 0 | 15 / 15 | 6 | PASS |
+| 5 (`reports/assistant_check_round5.md`) | 24 | 0 | 24 / 24 | 9 | PASS |
+| 6 (`reports/assistant_check_round6.md`) | 16 | 0 | 15 / 16 | 1 | **FAIL** |
+| 7 (`reports/assistant_check_round7.md`) | 12 | 0 | 10 / 12 | 7 | **FAIL** |
+| 8 (`reports/assistant_check_round8.md`) | 16 | 0 | 15 / 16 | 3 | **FAIL** |
+
+**The last three rounds failed:**
+- **Round 6:** one answer (q609) said tomorrow's forecast was made "yesterday evening" (it was made this evening), and gave
+  CPCB's sentence for the wrong category. The automatic judge missed both at first; they were found by reading.
+- **Round 7:** too few useful answers (83%, the limit is 90%). A Hindi question about today got tomorrow's forecast first,
+  with CPCB's sentence for the wrong category (q711), and a question about sitting outside was called off topic (q705).
+- **Round 8:** the judge counted two day mix-ups (q802, q807). Read by hand, both answers are correct, but the criteria were
+  written beforehand and do not allow reading to improve a result, so it stays a fail. Reading also took one answer
+  (q812) off the useful count, from 16 to 15 (`reports/assistant_check_round8_reading.md`).
 
 **The raw model does make mistakes**; the guard is what keeps them away from users. In round 1, 9 raw replies
 had a wrong or invented AQI number, and the guard replaced all 9 (`reports/assistant_check_gemini.md`). A real
@@ -104,8 +116,7 @@ Known weaknesses (from the reports and `docs/limitations.md`):
   CPCB's sentence (refused since round 4).
 - The guard can be too strict: in round 5 it replaced 2 correct replies (q503, q516) because they wrote the date as
   "23-12-2026".
-- Some "can I…?" questions are not recognised by the standard answer (round 4 q406, round 5 q509), so it leaves
-  out the sentence saying the forecast cannot decide this.
+- Symptoms, illnesses and "can I…?" questions are recognised with word lists, so an unusual wording can be missed.
 - Health rewording is found with a word list; a rewording that uses none of the listed words is not caught.
 - The daily limit counts are kept in memory, so they reset when the free Render service restarts or sleeps.
 
